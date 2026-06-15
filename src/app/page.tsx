@@ -25,6 +25,7 @@ import WhatsAppButton from '@/components/n10k/WhatsAppButton';
 import InstallBanner from '@/components/n10k/InstallBanner';
 import WishlistSection from '@/components/n10k/WishlistSection';
 import { Marquee } from '@/components/n10k/TextAnimations';
+import ScrollVideoHero from '@/components/n10k/ScrollVideoHero';
 import dynamic from 'next/dynamic';
 
 // Lazy-load Plasma WebGL component — requires client-side only
@@ -58,6 +59,8 @@ export default function Home() {
         {/* Wishlist horizontal section — below header */}
         <WishlistSection />
         <main id="main-content" className="flex-1">
+          {/* Scroll-driven video hero — appears after loading screen */}
+          <ScrollVideoHero />
           <HeroSection />
 
           {/* Marquee 1: Between Hero and Collection - RED banner */}

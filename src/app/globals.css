@@ -2313,3 +2313,42 @@ textarea:focus-visible {
 .animate-truck {
   animation: n10k-truck 1.5s ease-in-out infinite;
 }
+
+/* ========================================
+   SCROLL VIDEO HERO
+   ======================================== */
+
+@keyframes scroll-indicator {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 0.3;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-scroll-indicator {
+  animation: scroll-indicator 1.8s ease-in-out infinite;
+}
+
+/* Scroll video hero — ensure smooth 3D rendering */
+#scroll-video-hero {
+  perspective: 1200px;
+  -webkit-perspective: 1200px;
+}
+
+#scroll-video-hero video {
+  -webkit-transform: scale(1.05);
+  transform: scale(1.05);
+}
+
+/* Smooth scroll snap hint for the video section */
+#scroll-video-hero .scroll-hint {
+  transition: opacity 0.5s ease;
+}
