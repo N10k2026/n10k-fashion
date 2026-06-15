@@ -76,8 +76,6 @@ function FloatingNavBar() {
           px-3 sm:px-6 py-2.5 sm:py-3
           rounded-[28px]
           shadow-[0_8px_32px_rgba(0,0,0,0.4)]
-          dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)]
-          shadow-[0_8px_32px_rgba(0,0,0,0.08)]
           sm:min-w-[480px]
         "
       >

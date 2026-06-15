@@ -3,7 +3,7 @@ import { Montserrat } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import LoadingScreen from "@/components/n10k/LoadingScreen";
-import { ThemeProvider } from "@/components/ThemeProvider";
+
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
@@ -39,20 +39,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" suppressHydrationWarning className="dark">
+    <html lang="es">
       <body
         className={`${montserrat.variable} antialiased bg-background text-foreground`}
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem={false}
-          disableTransitionOnChange={false}
-        >
-          <LoadingScreen />
+        <LoadingScreen />
           {children}
           <Toaster />
-        </ThemeProvider>
       </body>
     </html>
   );

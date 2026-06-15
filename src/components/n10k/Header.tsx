@@ -2,11 +2,11 @@
 
 import { useCartStore, selectTotalItems } from '@/lib/store';
 import { useAuthStore } from '@/lib/auth-store';
-import { ShoppingCart, Menu, X, Search, User, Heart, Sun, Moon } from 'lucide-react';
+import { ShoppingCart, Menu, X, Search, User, Heart } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
-import { useTheme } from 'next-themes';
+
 
 export default function Header() {
   // Zustand selectors — subscribe only to what we need
@@ -18,8 +18,6 @@ export default function Header() {
   const user = useAuthStore((state) => state.user);
   const setAuthModalOpen = useAuthStore((state) => state.setAuthModalOpen);
   const setAuthMode = useAuthStore((state) => state.setAuthMode);
-
-  const { setTheme } = useTheme();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -61,12 +59,6 @@ export default function Header() {
     setAuthModalOpen(true);
   };
 
-  const toggleTheme = () => {
-    // Toggle between dark and light by checking the current class on html
-    const isDark = document.documentElement.classList.contains('dark');
-    setTheme(isDark ? 'light' : 'dark');
-  };
-
   return (
     <header
       ref={headerRef}
@@ -89,7 +81,7 @@ export default function Header() {
               alt="N10K Caballero"
               width={400}
               height={132}
-              className="h-9 sm:h-11 w-auto object-contain group-hover:drop-shadow-[0_0_8px_rgba(227,6,19,0.5)] transition-all duration-300 dark:drop-shadow-none"
+              className="h-9 sm:h-11 w-auto object-contain group-hover:drop-shadow-[0_0_8px_rgba(227,6,19,0.5)] transition-all duration-300"
               priority
             />
           </a>
@@ -119,18 +111,6 @@ export default function Header() {
               aria-label="Buscar"
             >
               <Search className="h-5 w-5" />
-            </Button>
-
-            {/* Theme Toggle — CSS-based to avoid hydration mismatch */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-muted-foreground hover:text-[#E30613] hover:bg-transparent transition-colors duration-300"
-              onClick={toggleTheme}
-              aria-label="Cambiar tema"
-            >
-              <Sun className="h-5 w-5 transition-transform duration-300 hover:rotate-45 hidden dark:block" />
-              <Moon className="h-5 w-5 transition-transform duration-300 hover:-rotate-12 block dark:hidden" />
             </Button>
 
             {/* Account */}
@@ -240,17 +220,6 @@ export default function Header() {
 
               {/* Divider */}
               <div className="h-px bg-border my-2" />
-
-              {/* Theme toggle in mobile menu */}
-              <button
-                onClick={toggleTheme}
-                className="flex items-center gap-3 text-sm font-montserrat-bold text-muted-foreground hover:text-[#E30613] transition-colors duration-300 py-3 px-3 rounded-xl hover:bg-accent/10 tracking-[0.06em] cursor-pointer"
-              >
-                <Sun className="h-4 w-4 hidden dark:block" />
-                <Moon className="h-4 w-4 block dark:hidden" />
-                <span className="dark:hidden">Modo Oscuro</span>
-                <span className="hidden dark:inline">Modo Claro</span>
-              </button>
 
               {/* Account */}
               <button

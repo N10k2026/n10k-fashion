@@ -1,0 +1,1687 @@
+     1→@import "tailwindcss";
+     2→@import "tw-animate-css";
+     3→
+     4→@custom-variant dark (&:is(.dark *));
+     5→
+     6→@theme inline {
+     7→  --color-background: var(--background);
+     8→  --color-foreground: var(--foreground);
+     9→  --font-sans: var(--font-montserrat);
+    10→  --font-mono: var(--font-montserrat);
+    11→  --font-display: var(--font-montserrat);
+    12→  --font-body: var(--font-montserrat);
+    13→  --color-chart-5: var(--chart-5);
+    14→  --color-chart-4: var(--chart-4);
+    15→  --color-chart-3: var(--chart-3);
+    16→  --color-chart-2: var(--chart-2);
+    17→  --color-chart-1: var(--chart-1);
+    18→  --color-ring: var(--ring);
+    19→  --color-input: var(--input);
+    20→  --color-border: var(--border);
+    21→  --color-destructive: var(--destructive);
+    22→  --color-accent-foreground: var(--accent-foreground);
+    23→  --color-accent: var(--accent);
+    24→  --color-muted-foreground: var(--muted-foreground);
+    25→  --color-muted: var(--muted);
+    26→  --color-secondary-foreground: var(--secondary-foreground);
+    27→  --color-secondary: var(--secondary);
+    28→  --color-primary-foreground: var(--primary-foreground);
+    29→  --color-primary: var(--primary);
+    30→  --color-popover-foreground: var(--popover-foreground);
+    31→  --color-popover: var(--popover);
+    32→  --color-card-foreground: var(--card-foreground);
+    33→  --color-card: var(--card);
+    34→  --radius-sm: calc(var(--radius) - 4px);
+    35→  --radius-md: calc(var(--radius) - 2px);
+    36→  --radius-lg: var(--radius);
+    37→  --radius-xl: calc(var(--radius) + 4px);
+    38→  --color-n10k-red: #E30613;
+    39→  --color-n10k-black: #000000;
+    40→  --color-n10k-white: #FFFFFF;
+    41→  --color-n10k-gray: #1A1A1A;
+    42→  --color-n10k-light-gray: #2A2A2A;
+    43→  --color-n10k-offwhite: #F5F5F5;
+    44→  --color-n10k-darktext: #1A1A1A;
+    45→}
+    46→
+    47→/* ========================================
+    48→   LIGHT THEME — N10K White Label
+    49→   Clean, crisp, premium light mode
+    50→   ======================================== */
+    51→
+    52→:root {
+    53→  --radius: 0.625rem;
+    54→  --background: oklch(0.985 0 0);
+    55→  --foreground: oklch(0.145 0 0);
+    56→  --card: oklch(1 0 0);
+    57→  --card-foreground: oklch(0.145 0 0);
+    58→  --popover: oklch(1 0 0);
+    59→  --popover-foreground: oklch(0.145 0 0);
+    60→  --primary: oklch(0.55 0.25 27);
+    61→  --primary-foreground: oklch(1 0 0);
+    62→  --secondary: oklch(0.95 0 0);
+    63→  --secondary-foreground: oklch(0.145 0 0);
+    64→  --muted: oklch(0.96 0 0);
+    65→  --muted-foreground: oklch(0.5 0 0);
+    66→  --accent: oklch(0.96 0 0);
+    67→  --accent-foreground: oklch(0.145 0 0);
+    68→  --destructive: oklch(0.577 0.245 27.325);
+    69→  --border: oklch(0.88 0 0);
+    70→  --input: oklch(0.88 0 0);
+    71→  --ring: oklch(0.55 0.25 27);
+    72→  --chart-1: oklch(0.55 0.25 27);
+    73→  --chart-2: oklch(0.6 0.118 184.704);
+    74→  --chart-3: oklch(0.398 0.07 227.392);
+    75→  --chart-4: oklch(0.828 0.189 84.429);
+    76→  --chart-5: oklch(0.769 0.188 70.08);
+    77→}
+    78→
+    79→/* ========================================
+    80→   DARK THEME — N10K Original
+    81→   ======================================== */
+    82→
+    83→.dark {
+    84→  --background: oklch(0.07 0 0);
+    85→  --foreground: oklch(0.985 0 0);
+    86→  --card: oklch(0.12 0 0);
+    87→  --card-foreground: oklch(0.985 0 0);
+    88→  --popover: oklch(0.12 0 0);
+    89→  --popover-foreground: oklch(0.985 0 0);
+    90→  --primary: oklch(0.55 0.25 27);
+    91→  --primary-foreground: oklch(1 0 0);
+    92→  --secondary: oklch(0.16 0 0);
+    93→  --secondary-foreground: oklch(0.985 0 0);
+    94→  --muted: oklch(0.16 0 0);
+    95→  --muted-foreground: oklch(0.6 0 0);
+    96→  --accent: oklch(0.55 0.25 27);
+    97→  --accent-foreground: oklch(1 0 0);
+    98→  --destructive: oklch(0.577 0.245 27.325);
+    99→  --border: oklch(1 0 0 / 10%);
+   100→  --input: oklch(1 0 0 / 15%);
+   101→  --ring: oklch(0.55 0.25 27);
+   102→  --chart-1: oklch(0.55 0.25 27);
+   103→  --chart-2: oklch(0.6 0.118 184.704);
+   104→  --chart-3: oklch(0.398 0.07 227.392);
+   105→  --chart-4: oklch(0.828 0.189 84.429);
+   106→  --chart-5: oklch(0.769 0.188 70.08);
+   107→}
+   108→
+   109→/* Theme transition — smooth switch between light/dark */
+   110→html {
+   111→  transition: background-color 0.3s ease, color 0.3s ease;
+   112→}
+   113→
+   114→@layer base {
+   115→  * {
+   116→    @apply border-border outline-ring/50;
+   117→  }
+   118→  body {
+   119→    @apply bg-background text-foreground;
+   120→    font-family: var(--font-montserrat), 'Montserrat', sans-serif;
+   121→    font-weight: 500;
+   122→  }
+   123→  /* Crisp rendering for brand logos on retina displays */
+   124→  img[alt*="N10K"],
+   125→  img[alt*="Caballero"],
+   126→  img[alt*="Panda"] {
+   127→    image-rendering: -webkit-optimize-contrast;
+   128→    image-rendering: crisp-edges;
+   129→  }
+   130→  /* Keep SplitText words together — prevent mid-word line breaks on desktop */
+   131→  .n10k-word {
+   132→    display: inline-block;
+   133→    white-space: nowrap;
+   134→  }
+   135→  /* On very small screens, allow long words in headings to wrap */
+   136→  @media (max-width: 480px) {
+   137→    h1 .n10k-word,
+   138→    h2 .n10k-word,
+   139→    h3 .n10k-word {
+   140→      white-space: normal;
+   141→      overflow-wrap: break-word;
+   142→      word-break: break-word;
+   143→    }
+   144→  }
+   145→  /* Prevent SplitText chars from causing overflow on small screens */
+   146→  .n10k-char {
+   147→    display: inline-block;
+   148→  }
+   149→  /* Global mobile text overflow protection */
+   150→  h1, h2, h3, h4, h5, h6, p, span, a, button, li {
+   151→    overflow-wrap: break-word;
+   152→    word-break: break-word;
+   153→  }
+   154→}
+   155→
+   156→/* ========================================
+   157→   N10K TYPOGRAPHY — Montserrat System
+   158→   Strong, bold, eye-catching text styles
+   159→   ======================================== */
+   160→
+   161→/* ===== MONTSEerrat WEIGHT VARIANTS ===== */
+   162→
+   163→/* Medium — para cuerpo de texto destacado */
+   164→.font-montserrat-medium {
+   165→  font-family: var(--font-montserrat), 'Montserrat', sans-serif;
+   166→  font-weight: 500;
+   167→  line-height: 1.6;
+   168→}
+   169→
+   170→/* SemiBold — para subtitulos y botones */
+   171→.font-montserrat-semibold {
+   172→  font-family: var(--font-montserrat), 'Montserrat', sans-serif;
+   173→  font-weight: 600;
+   174→  letter-spacing: 0.03em;
+   175→}
+   176→
+   177→/* Bold — para CTAs y precios */
+   178→.font-montserrat-bold {
+   179→  font-family: var(--font-montserrat), 'Montserrat', sans-serif;
+   180→  font-weight: 700;
+   181→  letter-spacing: 0.04em;
+   182→}
+   183→
+   184→/* ExtraBold — para headings de sección */
+   185→.font-montserrat-extrabold {
+   186→  font-family: var(--font-montserrat), 'Montserrat', sans-serif;
+   187→  font-weight: 800;
+   188→  letter-spacing: 0.06em;
+   189→  text-transform: uppercase;
+   190→}
+   191→
+   192→/* Black — para títulos hero impactantes */
+   193→.font-montserrat-black {
+   194→  font-family: var(--font-montserrat), 'Montserrat', sans-serif;
+   195→  font-weight: 900;
+   196→  letter-spacing: 0.1em;
+   197→  text-transform: uppercase;
+   198→  line-height: 0.95;
+   199→}
+   200→
+   201→/* Accessibility: Skip Link */
+   202→.skip-link {
+   203→  position: absolute;
+   204→  top: -40px;
+   205→  left: 0;
+   206→  background: #E30613;
+   207→  color: white;
+   208→  padding: 8px 16px;
+   209→  z-index: 9999;
+   210→  transition: top 0.2s;
+   211→}
+   212→.skip-link:focus {
+   213→  top: 0;
+   214→}
+   215→
+   216→/* Accessibility: Focus Visible */
+   217→*:focus-visible {
+   218→  outline: 2px solid #E30613;
+   219→  outline-offset: 2px;
+   220→  border-radius: 4px;
+   221→}
+   222→
+   223→/* Accessibility: Reduced Motion */
+   224→@media (prefers-reduced-motion: reduce) {
+   225→  .animate-float, .animate-pulse-red, .animate-slide-up {
+   226→    animation: none !important;
+   227→  }
+   228→  /* Orvian text animations reduced motion */
+   229→  [style*="marquee-scroll"] {
+   230→    animation: none !important;
+   231→  }
+   232→}
+   233→
+   234→/* Custom scrollbar - theme-aware */
+   235→html {
+   236→  overflow-y: auto;
+   237→  overflow-x: hidden;
+   238→  scroll-behavior: smooth;
+   239→}
+   240→body {
+   241→  overflow-x: hidden;
+   242→}
+   243→.dark ::-webkit-scrollbar { width: 6px; }
+   244→.dark ::-webkit-scrollbar-track { background: #000000; }
+   245→.dark ::-webkit-scrollbar-thumb { background: #E30613; border-radius: 3px; }
+   246→.dark ::-webkit-scrollbar-thumb:hover { background: #ff1a22; }
+   247→::-webkit-scrollbar { width: 6px; }
+   248→::-webkit-scrollbar-track { background: #F5F5F5; }
+   249→::-webkit-scrollbar-thumb { background: #E30613; border-radius: 3px; }
+   250→::-webkit-scrollbar-thumb:hover { background: #ff1a22; }
+   251→
+   252→/* Thin scrollbar for horizontal scroll areas */
+   253→.scrollbar-thin {
+   254→  scrollbar-width: thin;
+   255→  scrollbar-color: rgba(255,255,255,0.1) transparent;
+   256→}
+   257→.dark .scrollbar-thin {
+   258→  scrollbar-color: rgba(255,255,255,0.1) transparent;
+   259→}
+   260→.scrollbar-thin {
+   261→  scrollbar-color: rgba(0,0,0,0.15) transparent;
+   262→}
+   263→.scrollbar-thin::-webkit-scrollbar { height: 4px; }
+   264→.scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+   265→.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+   266→.scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 2px; }
+   267→.scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.25); }
+   268→
+   269→/* ========================================
+   270→   GLASSMORPHISM (Orvian-inspired)
+   271→   Theme-aware glass effects
+   272→   ======================================== */
+   273→
+   274→.glass-card {
+   275→  background: rgba(255, 255, 255, 0.03);
+   276→  backdrop-filter: blur(12px);
+   277→  -webkit-backdrop-filter: blur(12px);
+   278→  border: 1px solid rgba(255, 255, 255, 0.06);
+   279→  border-radius: 20px;
+   280→  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+   281→}
+   282→.dark .glass-card {
+   283→  background: rgba(255, 255, 255, 0.03);
+   284→  border-color: rgba(255, 255, 255, 0.06);
+   285→}
+   286→
+   287→.glass-card {
+   288→  background: rgba(0, 0, 0, 0.02);
+   289→  border-color: rgba(0, 0, 0, 0.06);
+   290→}
+   291→
+   292→/* Desktop hover only */
+   293→@media (hover: hover) {
+   294→  .glass-card:hover {
+   295→    background: rgba(0, 0, 0, 0.04);
+   296→    border-color: rgba(227, 30, 36, 0.2);
+   297→    transform: translateY(-4px);
+   298→    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08),
+   299→                0 0 30px rgba(227, 30, 36, 0.05);
+   300→  }
+   301→  .dark .glass-card:hover {
+   302→    background: rgba(255, 255, 255, 0.06);
+   303→    border-color: rgba(227, 30, 36, 0.2);
+   304→    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3),
+   305→                0 0 30px rgba(227, 30, 36, 0.05);
+   306→  }
+   307→}
+   308→
+   309→.glass-card-strong {
+   310→  background: rgba(0, 0, 0, 0.03);
+   311→  backdrop-filter: blur(20px);
+   312→  -webkit-backdrop-filter: blur(20px);
+   313→  border: 1px solid rgba(0, 0, 0, 0.08);
+   314→  border-radius: 24px;
+   315→  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+   316→}
+   317→.dark .glass-card-strong {
+   318→  background: rgba(255, 255, 255, 0.06);
+   319→  border-color: rgba(255, 255, 255, 0.1);
+   320→}
+   321→
+   322→/* Desktop hover only */
+   323→@media (hover: hover) {
+   324→  .glass-card-strong:hover {
+   325→    background: rgba(0, 0, 0, 0.05);
+   326→    border-color: rgba(227, 30, 36, 0.3);
+   327→    transform: translateY(-6px);
+   328→    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1),
+   329→                0 0 40px rgba(227, 30, 36, 0.08);
+   330→  }
+   331→  .dark .glass-card-strong:hover {
+   332→    background: rgba(255, 255, 255, 0.1);
+   333→    border-color: rgba(227, 30, 36, 0.3);
+   334→    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4),
+   335→                0 0 40px rgba(227, 30, 36, 0.08);
+   336→  }
+   337→}
+   338→
+   339→/* Mouse glow effect on glass cards */
+   340→.glass-glow {
+   341→  position: relative;
+   342→  overflow: hidden;
+   343→}
+   344→
+   345→.glass-glow::before {
+   346→  content: '';
+   347→  position: absolute;
+   348→  top: var(--glow-y, 50%);
+   349→  left: var(--glow-x, 50%);
+   350→  width: 300px;
+   351→  height: 300px;
+   352→  background: radial-gradient(circle, rgba(227, 30, 36, 0.12) 0%, transparent 70%);
+   353→  transform: translate(-50%, -50%);
+   354→  opacity: 0;
+   355→  transition: opacity 0.4s ease;
+   356→  pointer-events: none;
+   357→  z-index: 0;
+   358→}
+   359→
+   360→/* Desktop hover only */
+   361→@media (hover: hover) {
+   362→  .glass-glow:hover::before {
+   363→    opacity: 1;
+   364→  }
+   365→}
+   366→
+   367→/* ========================================
+   368→   GRADIENT ACCENTS (Orvian-inspired)
+   369→   ======================================== */
+   370→
+   371→.gradient-border {
+   372→  position: relative;
+   373→}
+   374→
+   375→/* Only apply default bg/border-radius when NOT paired with glass-card-strong */
+   376→.gradient-border:not(.glass-card-strong) {
+   377→  border-radius: 20px;
+   378→  background: rgba(0, 0, 0, 0.02);
+   379→}
+   380→.dark .gradient-border:not(.glass-card-strong) {
+   381→  background: rgba(255, 255, 255, 0.02);
+   382→}
+   383→
+   384→.gradient-border::before {
+   385→  content: '';
+   386→  position: absolute;
+   387→  inset: -1px;
+   388→  border-radius: inherit;
+   389→  padding: 1px;
+   390→  background: linear-gradient(135deg, rgba(227,30,36,0.3), transparent 40%, transparent 60%, rgba(227,30,36,0.1));
+   391→  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+   392→  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+   393→  -webkit-mask-composite: xor;
+   394→  mask-composite: exclude;
+   395→  pointer-events: none;
+   396→}
+   397→
+   398→/* ========================================
+   399→   FROSTED HOVER EFFECT (Orvian-inspired)
+   400→   Blur empañado al pasar el mouse
+   401→   ======================================== */
+   402→
+   403→/* The frosted overlay that appears on hover (desktop only) */
+   404→.frost-overlay {
+   405→  position: absolute;
+   406→  inset: 0;
+   407→  background: rgba(10, 10, 10, 0.35);
+   408→  backdrop-filter: blur(2px) saturate(1.2);
+   409→  -webkit-backdrop-filter: blur(2px) saturate(1.2);
+   410→  opacity: 0;
+   411→  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+   412→  pointer-events: none;
+   413→  z-index: 1;
+   414→}
+   415→/* Desktop hover only */
+   416→@media (hover: hover) {
+   417→  .group:hover .frost-overlay {
+   418→    opacity: 1;
+   419→  }
+   420→}
+   421→
+   422→/* Content that slides in through the frosted glass (desktop only hover) */
+   423→.frost-content {
+   424→  position: absolute;
+   425→  inset: 0;
+   426→  z-index: 2;
+   427→  display: flex;
+   428→  flex-direction: column;
+   429→  align-items: center;
+   430→  justify-content: center;
+   431→  padding: 1.5rem;
+   432→  opacity: 0;
+   433→  transform: translateY(20px) scale(0.96);
+   434→  filter: blur(4px);
+   435→  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+   436→              transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+   437→              filter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+   438→  pointer-events: none;
+   439→}
+   440→/* Desktop hover only */
+   441→@media (hover: hover) {
+   442→  .group:hover .frost-content {
+   443→    opacity: 1;
+   444→    transform: translateY(0) scale(1);
+   445→    filter: blur(0);
+   446→    pointer-events: auto;
+   447→  }
+   448→}
+   449→
+   450→/* Staggered items inside frost content */
+   451→.frost-content-item {
+   452→  opacity: 0;
+   453→  transform: translateY(12px);
+   454→  filter: blur(3px);
+   455→  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+   456→              transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+   457→              filter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+   458→}
+   459→/* Desktop hover only */
+   460→@media (hover: hover) {
+   461→  .group:hover .frost-content-item {
+   462→    opacity: 1;
+   463→    transform: translateY(0);
+   464→    filter: blur(0);
+   465→  }
+   466→  .group:hover .frost-content-item:nth-child(1) { transition-delay: 0.08s; }
+   467→  .group:hover .frost-content-item:nth-child(2) { transition-delay: 0.16s; }
+   468→  .group:hover .frost-content-item:nth-child(3) { transition-delay: 0.24s; }
+   469→  .group:hover .frost-content-item:nth-child(4) { transition-delay: 0.32s; }
+   470→  .group:hover .frost-content-item:nth-child(5) { transition-delay: 0.40s; }
+   471→}
+   472→
+   473→/* Frosted glass pill button */
+   474→.frost-pill {
+   475→  background: rgba(0, 0, 0, 0.05);
+   476→  backdrop-filter: blur(16px);
+   477→  -webkit-backdrop-filter: blur(16px);
+   478→  border: 1px solid rgba(0, 0, 0, 0.1);
+   479→  border-radius: 50px;
+   480→  padding: 0.5rem 1.25rem;
+   481→  color: inherit;
+   482→  font-weight: 600;
+   483→  font-size: 0.75rem;
+   484→  letter-spacing: 0.1em;
+   485→  text-transform: uppercase;
+   486→  cursor: pointer;
+   487→  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+   488→}
+   489→.dark .frost-pill {
+   490→  background: rgba(255, 255, 255, 0.08);
+   491→  border-color: rgba(255, 255, 255, 0.12);
+   492→  color: white;
+   493→}
+   494→
+   495→/* Desktop hover only */
+   496→@media (hover: hover) {
+   497→  .frost-pill:hover {
+   498→    background: rgba(227, 30, 36, 0.85);
+   499→    border-color: rgba(227, 30, 36, 0.6);
+   500→    transform: scale(1.05);
+   501→    box-shadow: 0 4px 20px rgba(227, 30, 36, 0.3);
+   502→    color: white;
+   503→  }
+   504→}
+   505→
+   506→/* Frosted glass icon button */
+   507→.frost-icon-btn {
+   508→  width: 2.5rem;
+   509→  height: 2.5rem;
+   510→  border-radius: 50%;
+   511→  background: rgba(0, 0, 0, 0.05);
+   512→  backdrop-filter: blur(12px);
+   513→  -webkit-backdrop-filter: blur(12px);
+   514→  border: 1px solid rgba(0, 0, 0, 0.08);
+   515→  display: flex;
+   516→  align-items: center;
+   517→  justify-content: center;
+   518→  color: inherit;
+   519→  cursor: pointer;
+   520→  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+   521→}
+   522→.dark .frost-icon-btn {
+   523→  background: rgba(255, 255, 255, 0.08);
+   524→  border-color: rgba(255, 255, 255, 0.1);
+   525→  color: white;
+   526→}
+   527→
+   528→/* Desktop hover only */
+   529→@media (hover: hover) {
+   530→  .frost-icon-btn:hover {
+   531→    background: rgba(227, 30, 36, 0.8);
+   532→    border-color: rgba(227, 30, 36, 0.5);
+   533→    transform: scale(1.1);
+   534→    box-shadow: 0 4px 16px rgba(227, 30, 36, 0.25);
+   535→    color: white;
+   536→  }
+   537→}
+   538→
+   539→/* Frost divider line */
+   540→.frost-divider {
+   541→  width: 2rem;
+   542→  height: 1px;
+   543→  background: linear-gradient(90deg, transparent, rgba(227, 30, 36, 0.6), transparent);
+   544→}
+   545→
+   546→/* Reduced motion: disable frosted animations */
+   547→@media (prefers-reduced-motion: reduce) {
+   548→  .frost-overlay,
+   549→  .frost-content,
+   550→  .frost-content-item,
+   551→  .frost-pill,
+   552→  .frost-icon-btn {
+   553→    transition: none !important;
+   554→    filter: none !important;
+   555→  }
+   556→  .frost-content {
+   557→    opacity: 1 !important;
+   558→    transform: none !important;
+   559→  }
+   560→}
+   561→
+   562→/* ========================================
+   563→   N10K BRAND ANIMATIONS
+   564→   ======================================== */
+   565→
+   566→@keyframes pulse-red {
+   567→  0%, 100% { opacity: 1; }
+   568→  50% { opacity: 0.7; }
+   569→}
+   570→
+   571→@keyframes slide-up {
+   572→  from { opacity: 0; transform: translateY(30px); }
+   573→  to { opacity: 1; transform: translateY(0); }
+   574→}
+   575→
+   576→@keyframes float {
+   577→  0%, 100% { transform: translateY(0); }
+   578→  50% { transform: translateY(-10px); }
+   579→}
+   580→
+   581→.animate-pulse-red {
+   582→  animation: pulse-red 2s ease-in-out infinite;
+   583→}
+   584→
+   585→.animate-slide-up {
+   586→  animation: slide-up 0.6s ease-out forwards;
+   587→}
+   588→
+   589→.animate-slide-in-right {
+   590→  animation: slide-in-right 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+   591→}
+   592→
+   593→.animate-fade-in {
+   594→  animation: fade-in 0.2s ease-out forwards;
+   595→}
+   596→
+   597→@keyframes slide-in-right {
+   598→  0% { transform: translateX(100%); opacity: 0; }
+   599→  100% { transform: translateX(0); opacity: 1; }
+   600→}
+   601→
+   602→@keyframes fade-in {
+   603→  0% { opacity: 0; }
+   604→  100% { opacity: 1; }
+   605→}
+   606→
+   607→.animate-float {
+   608→  animation: float 3s ease-in-out infinite;
+   609→}
+   610→
+   611→@keyframes heart-pop {
+   612→  0% { transform: scale(1); }
+   613→  15% { transform: scale(1.5); }
+   614→  30% { transform: scale(0.85); }
+   615→  50% { transform: scale(1.25); }
+   616→  70% { transform: scale(0.95); }
+   617→  100% { transform: scale(1); }
+   618→}
+   619→
+   620→@keyframes heart-burst {
+   621→  0% { transform: scale(0); opacity: 0.9; }
+   622→  40% { transform: scale(1.8); opacity: 0.4; }
+   623→  70% { transform: scale(2.2); opacity: 0.1; }
+   624→  100% { transform: scale(2.5); opacity: 0; }
+   625→}
+   626→
+   627→.heart-animate {
+   628→  animation: heart-pop 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.28) forwards;
+   629→}
+   630→
+   631→.heart-burst-ring {
+   632→  animation: heart-burst 0.7s ease-out forwards;
+   633→}
+   634→
+   635→@keyframes marquee-scroll {
+   636→  0% { transform: translateX(0); }
+   637→  100% { transform: translateX(-25%); }
+   638→}
+   639→
+   640→/* ========================================
+   641→   RED SECTION VARIANTS (Red bg)
+   642→   Glass cards adapted for red backgrounds
+   643→   ======================================== */
+   644→
+   645→.glass-card-strong-red {
+   646→  background: rgba(0, 0, 0, 0.2);
+   647→  backdrop-filter: blur(20px);
+   648→  -webkit-backdrop-filter: blur(20px);
+   649→  border: 1px solid rgba(255, 255, 255, 0.15);
+   650→  border-radius: 24px;
+   651→  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+   652→}
+   653→
+   654→/* Desktop hover only for red glass card */
+   655→@media (hover: hover) {
+   656→  .glass-card-strong-red:hover {
+   657→    background: rgba(0, 0, 0, 0.25);
+   658→    border-color: rgba(255, 255, 255, 0.3);
+   659→    transform: translateY(-6px);
+   660→    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4),
+   661→                0 0 40px rgba(255, 255, 255, 0.05);
+   662→  }
+   663→}
+   664→
+   665→/* Red section frost pill */
+   666→.frost-pill-red {
+   667→  background: rgba(0, 0, 0, 0.2);
+   668→  backdrop-filter: blur(16px);
+   669→  -webkit-backdrop-filter: blur(16px);
+   670→  border: 1px solid rgba(255, 255, 255, 0.15);
+   671→  border-radius: 50px;
+   672→  padding: 0.5rem 1.25rem;
+   673→  color: white;
+   674→  font-weight: 600;
+   675→  font-size: 0.75rem;
+   676→  letter-spacing: 0.1em;
+   677→  text-transform: uppercase;
+   678→  cursor: pointer;
+   679→  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+   680→}
+   681→/* Desktop hover only */
+   682→@media (hover: hover) {
+   683→  .frost-pill-red:hover {
+   684→    background: rgba(0, 0, 0, 0.4);
+   685→    border-color: rgba(255, 255, 255, 0.3);
+   686→    transform: scale(1.05);
+   687→    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+   688→  }
+   689→}
+   690→
+   691→/* Red section frost icon button */
+   692→.frost-icon-btn-red {
+   693→  width: 2.5rem;
+   694→  height: 2.5rem;
+   695→  border-radius: 50%;
+   696→  background: rgba(0, 0, 0, 0.15);
+   697→  backdrop-filter: blur(12px);
+   698→  -webkit-backdrop-filter: blur(12px);
+   699→  border: 1px solid rgba(255, 255, 255, 0.12);
+   700→  display: flex;
+   701→  align-items: center;
+   702→  justify-content: center;
+   703→  color: white;
+   704→  cursor: pointer;
+   705→  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+   706→}
+   707→/* Desktop hover only */
+   708→@media (hover: hover) {
+   709→  .frost-icon-btn-red:hover {
+   710→    background: rgba(0, 0, 0, 0.35);
+   711→    border-color: rgba(255, 255, 255, 0.25);
+   712→    transform: scale(1.1);
+   713→    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+   714→  }
+   715→}
+   716→
+   717→/* Red section gradient border */
+   718→.gradient-border-red {
+   719→  position: relative;
+   720→}
+   721→
+   722→.gradient-border-red:not(.glass-card-strong-red) {
+   723→  border-radius: 20px;
+   724→  background: rgba(0, 0, 0, 0.08);
+   725→}
+   726→
+   727→.gradient-border-red::before {
+   728→  content: '';
+   729→  position: absolute;
+   730→  inset: -1px;
+   731→  border-radius: inherit;
+   732→  padding: 1px;
+   733→  background: linear-gradient(135deg, rgba(255,255,255,0.25), transparent 40%, transparent 60%, rgba(255,255,255,0.1));
+   734→  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+   735→  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+   736→  -webkit-mask-composite: xor;
+   737→  mask-composite: exclude;
+   738→  pointer-events: none;
+   739→}
+   740→
+   741→/* ========================================
+   742→   STAGGERED CASCADE GRID LAYOUT
+   743→   Creates a diagonal waterfall visual effect
+   744→   ======================================== */
+   745→
+   746→/* Base stagger card with CSS custom property for offset */
+   747→.stagger-card {
+   748→  transform: translateY(var(--stagger-offset, 0px));
+   749→  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+   750→}
+   751→
+   752→/* Stagger card hover: lift up slightly from its offset position (desktop only) */
+   753→@media (hover: hover) {
+   754→  .stagger-card:hover {
+   755→    transform: translateY(calc(var(--stagger-offset, 0px) - 6px));
+   756→  }
+   757→}
+   758→
+   759→/* Responsive: on mobile (2 cols), disable stagger offset entirely */
+   760→@media (max-width: 767px) {
+   761→  .stagger-card {
+   762→    transform: translateY(0) !important;
+   763→  }
+   764→}
+   765→
+   766→/* Reduced motion: disable stagger effect */
+   767→@media (prefers-reduced-motion: reduce) {
+   768→  .stagger-card {
+   769→    transform: none !important;
+   770→  }
+   771→}
+   772→
+   773→/* ========================================
+   774→   ORVIAN-STYLE PRODUCT CARDS
+   775→   Minimal image cards with bottom overlay on hover
+   776→   ======================================== */
+   777→
+   778→/* The card itself - minimal, no visible chrome */
+   779→.orvian-card {
+   780→  position: relative;
+   781→  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+   782→}
+   783→/* Desktop hover only */
+   784→@media (hover: hover) {
+   785→  .orvian-card:hover {
+   786→    transform: translateY(-4px);
+   787→  }
+   788→}
+   789→
+   790→/* Bottom gradient overlay - fades in on hover (desktop only) */
+   791→.orvian-card-overlay {
+   792→  position: absolute;
+   793→  bottom: 0;
+   794→  left: 0;
+   795→  right: 0;
+   796→  height: 60%;
+   797→  background: linear-gradient(
+   798→    to top,
+   799→    rgba(0, 0, 0, 0.75) 0%,
+   800→    rgba(0, 0, 0, 0.4) 40%,
+   801→    transparent 100%
+   802→  );
+   803→  opacity: 0;
+   804→  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+   805→  pointer-events: none;
+   806→  z-index: 1;
+   807→  border-radius: inherit;
+   808→}
+   809→/* On touch/mobile devices: always show a subtle gradient so info is readable */
+   810→@media (hover: none) {
+   811→  .orvian-card-overlay {
+   812→    opacity: 1;
+   813→    background: linear-gradient(
+   814→      to top,
+   815→      rgba(0, 0, 0, 0.85) 0%,
+   816→      rgba(0, 0, 0, 0.5) 35%,
+   817→      transparent 100%
+   818→    );
+   819→  }
+   820→}
+   821→/* Desktop hover only */
+   822→@media (hover: hover) {
+   823→  .group:hover .orvian-card-overlay {
+   824→    opacity: 1;
+   825→  }
+   826→}
+   827→
+   828→/* Info content at the bottom of the card */
+   829→.orvian-card-info {
+   830→  position: absolute;
+   831→  bottom: 0;
+   832→  left: 0;
+   833→  right: 0;
+   834→  z-index: 2;
+   835→  padding: 1rem;
+   836→  opacity: 0;
+   837→  transform: translateY(16px);
+   838→  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+   839→              transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+   840→  pointer-events: none;
+   841→}
+   842→/* On touch/mobile devices: always visible, no transform */
+   843→@media (hover: none) {
+   844→  .orvian-card-info {
+   845→    opacity: 1;
+   846→    transform: translateY(0);
+   847→    pointer-events: auto;
+   848→  }
+   849→}
+   850→/* Desktop hover only */
+   851→@media (hover: hover) {
+   852→  .group:hover .orvian-card-info {
+   853→    opacity: 1;
+   854→    transform: translateY(0);
+   855→    pointer-events: auto;
+   856→  }
+   857→}
+   858→
+   859→/* Staggered info items inside the overlay */
+   860→.orvian-info-item {
+   861→  opacity: 0;
+   862→  transform: translateY(8px);
+   863→  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+   864→              transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+   865→}
+   866→/* On touch/mobile devices: always visible */
+   867→@media (hover: none) {
+   868→  .orvian-info-item {
+   869→    opacity: 1;
+   870→    transform: translateY(0);
+   871→  }
+   872→}
+   873→/* Desktop hover only */
+   874→@media (hover: hover) {
+   875→  .group:hover .orvian-info-item {
+   876→    opacity: 1;
+   877→    transform: translateY(0);
+   878→  }
+   879→  .group:hover .orvian-info-item:nth-child(1) { transition-delay: 0.06s; }
+   880→  .group:hover .orvian-info-item:nth-child(2) { transition-delay: 0.14s; }
+   881→}
+   882→
+   883→/* Responsive: smaller padding on mobile for orvian cards */
+   884→@media (max-width: 639px) {
+   885→  .orvian-card-info {
+   886→    padding: 0.6rem;
+   887→  }
+   888→}
+   889→
+   890→/* Reduced motion: disable orvian card animations */
+   891→@media (prefers-reduced-motion: reduce) {
+   892→  .orvian-card,
+   893→  .orvian-card-overlay,
+   894→  .orvian-card-info,
+   895→  .orvian-info-item {
+   896→    transition: none !important;
+   897→    transform: none !important;
+   898→  }
+   899→  .orvian-card-overlay,
+   900→  .orvian-card-info,
+   901→  .orvian-info-item {
+   902→    opacity: 1 !important;
+   903→  }
+   904→}
+   905→
+   906→/* ========================================
+   907→   N10K LOADING SCREEN ANIMATIONS
+   908→   ======================================== */
+   909→
+   910→/* Loading screen: prevent scroll while loading */
+   911→body.is-loading {
+   912→  overflow: hidden !important;
+   913→}
+   914→
+   915→/* Reduced motion: skip loading animation */
+   916→@media (prefers-reduced-motion: reduce) {
+   917→  .loading-screen {
+   918→    transition: none !important;
+   919→    animation: none !important;
+   920→  }
+   921→}
+   922→
+   923→/* ========================================
+   924→   N10K BRAND PATTERN BACKGROUND
+   925→   Repeating N-shape tessellation pattern
+   926→   ======================================== */
+   927→
+   928→.n10k-pattern-bg {
+   929→  position: relative;
+   930→}
+   931→.n10k-pattern-bg::after {
+   932→  content: '';
+   933→  position: absolute;
+   934→  inset: 0;
+   935→  opacity: 0.02;
+   936→  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M15 5 L25 5 L25 15 L35 5 L45 5 L45 55 L35 55 L35 45 L25 55 L15 55 Z' fill='%23E30613' fill-opacity='0.8'/%3E%3C/svg%3E");
+   937→  background-repeat: repeat;
+   938→  background-size: 60px 60px;
+   939→  pointer-events: none;
+   940→  z-index: 0;
+   941→}
+   942→
+   943→.n10k-pattern-diagonal {
+   944→  position: relative;
+   945→}
+   946→.n10k-pattern-diagonal::after {
+   947→  content: '';
+   948→  position: absolute;
+   949→  inset: 0;
+   950→  opacity: 0.015;
+   951→  background-image: repeating-linear-gradient(
+   952→    45deg,
+   953→    transparent,
+   954→    transparent 20px,
+   955→    rgba(227, 6, 19, 0.3) 20px,
+   956→    rgba(227, 6, 19, 0.3) 21px
+   957→  );
+   958→  pointer-events: none;
+   959→  z-index: 0;
+   960→}
+   961→
+   962→/* ========================================
+   963→   NOVEDADES SECTION — RADIAL GRADIENT
+   964→   Dark red outer → light red center
+   965→   ======================================== */
+   966→
+   967→.novedades-bg {
+   968→  position: relative;
+   969→  background: radial-gradient(
+   970→    ellipse at center,
+   971→    #ff1a2e 0%,
+   972→    #E30613 25%,
+   973→    #a80510 50%,
+   974→    #6b030c 75%,
+   975→    #3d0106 100%
+   976→  );
+   977→}
+   978→
+   979→/* ========================================
+   980→   COLECCIÓN SECTION — BLACK BG + N10K PATTERN
+   981→   Pattern tile larger with spacing for readability
+   982→   ======================================== */
+   983→
+   984→.collection-pattern-bg {
+   985→  position: relative;
+   986→  background: var(--background);
+   987→}
+   988→
+   989→.collection-pattern-bg::before {
+   990→  content: '';
+   991→  position: absolute;
+   992→  inset: 0;
+   993→  background-image: url('/pattern-n10k.png');
+   994→  background-repeat: repeat;
+   995→  background-size: 238px 238px;
+   996→  opacity: 0.07;
+   997→  pointer-events: none;
+   998→  z-index: 0;
+   999→}
+  1000→
+  1001→/* Ensure all content sits above the pattern overlay */
+  1002→.collection-pattern-bg > * {
+  1003→  position: relative;
+  1004→  z-index: 1;
+  1005→}
+  1006→
+  1007→/* ========================================
+  1008→   PREMIUM GLASSMORPHISM — N10K PRO
+  1009→   ======================================== */
+  1010→
+  1011→.glass-card-pro {
+  1012→  background: linear-gradient(135deg, rgba(0,0,0,0.04) 0%, rgba(0,0,0,0.01) 100%);
+  1013→  backdrop-filter: blur(24px) saturate(1.4);
+  1014→  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  1015→  border: 1px solid rgba(0,0,0,0.06);
+  1016→  border-radius: 24px;
+  1017→  position: relative;
+  1018→  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  1019→}
+  1020→.dark .glass-card-pro {
+  1021→  background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
+  1022→  border-color: rgba(255,255,255,0.08);
+  1023→}
+  1024→
+  1025→/* Static gradient border accent (no rotation) */
+  1026→.glass-card-pro::before {
+  1027→  content: '';
+  1028→  position: absolute;
+  1029→  inset: -1px;
+  1030→  border-radius: inherit;
+  1031→  padding: 1px;
+  1032→  background: linear-gradient(135deg, rgba(227,6,19,0.35), transparent 40%, transparent 60%, rgba(227,6,19,0.15));
+  1033→  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  1034→  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  1035→  -webkit-mask-composite: xor;
+  1036→  mask-composite: exclude;
+  1037→  pointer-events: none;
+  1038→}
+  1039→
+  1040→@media (hover: hover) {
+  1041→  .glass-card-pro:hover {
+  1042→    border-color: rgba(227,6,19,0.25);
+  1043→    box-shadow:
+  1044→      0 30px 60px rgba(0,0,0,0.08),
+  1045→      0 0 60px rgba(227,6,19,0.08),
+  1046→      inset 0 1px 0 rgba(255,255,255,0.1);
+  1047→    transform: translateY(-6px) scale(1.01);
+  1048→  }
+  1049→  .dark .glass-card-pro:hover {
+  1050→    box-shadow:
+  1051→      0 30px 60px rgba(0,0,0,0.3),
+  1052→      0 0 60px rgba(227,6,19,0.08),
+  1053→      inset 0 1px 0 rgba(255,255,255,0.1);
+  1054→  }
+  1055→  .glass-card-pro:hover::before {
+  1056→    background: linear-gradient(135deg, rgba(227,6,19,0.5), transparent 40%, transparent 60%, rgba(227,6,19,0.3));
+  1057→  }
+  1058→}
+  1059→
+  1060→/* ========================================
+  1061→   ANIMATED GRADIENT TEXT
+  1062→   ======================================== */
+  1063→
+  1064→.text-gradient-red {
+  1065→  background: linear-gradient(135deg, #E30613 0%, #ff4d4d 50%, #E30613 100%);
+  1066→  background-size: 200% auto;
+  1067→  -webkit-background-clip: text;
+  1068→  background-clip: text;
+  1069→  -webkit-text-fill-color: transparent;
+  1070→  animation: gradient-shift 3s ease infinite;
+  1071→}
+  1072→
+  1073→@keyframes gradient-shift {
+  1074→  0% { background-position: 0% center; }
+  1075→  50% { background-position: 100% center; }
+  1076→  100% { background-position: 0% center; }
+  1077→}
+  1078→
+  1079→/* ========================================
+  1080→   CONVERSION OPTIMIZATION EFFECTS
+  1081→   ======================================== */
+  1082→
+  1083→/* Pulsing badge for urgency */
+  1084→.badge-pulse {
+  1085→  position: relative;
+  1086→}
+  1087→.badge-pulse::after {
+  1088→  content: '';
+  1089→  position: absolute;
+  1090→  inset: -2px;
+  1091→  border-radius: inherit;
+  1092→  background: inherit;
+  1093→  opacity: 0;
+  1094→  animation: badge-ripple 2s ease-out infinite;
+  1095→  z-index: -1;
+  1096→}
+  1097→
+  1098→@keyframes badge-ripple {
+  1099→  0% { opacity: 0.6; transform: scale(1); }
+  1100→  100% { opacity: 0; transform: scale(1.4); }
+  1101→}
+  1102→
+  1103→/* Shimmer effect for CTA buttons */
+  1104→.cta-shimmer {
+  1105→  position: relative;
+  1106→  overflow: hidden;
+  1107→}
+  1108→.cta-shimmer::after {
+  1109→  content: '';
+  1110→  position: absolute;
+  1111→  top: 0;
+  1112→  left: -100%;
+  1113→  width: 60%;
+  1114→  height: 100%;
+  1115→  background: linear-gradient(
+  1116→    90deg,
+  1117→    transparent 0%,
+  1118→    rgba(255,255,255,0.15) 50%,
+  1119→    transparent 100%
+  1120→  );
+  1121→  animation: shimmer-sweep 3s ease-in-out infinite;
+  1122→}
+  1123→
+  1124→@keyframes shimmer-sweep {
+  1125→  0% { left: -100%; }
+  1126→  100% { left: 200%; }
+  1127→}
+  1128→
+  1129→/* Glow ring for featured elements */
+  1130→.glow-ring {
+  1131→  box-shadow:
+  1132→    0 0 0 0 rgba(227,6,19,0.4),
+  1133→    0 0 20px rgba(227,6,19,0.1);
+  1134→  animation: glow-pulse 2.5s ease-in-out infinite;
+  1135→}
+  1136→
+  1137→@keyframes glow-pulse {
+  1138→  0%, 100% {
+  1139→    box-shadow: 0 0 0 0 rgba(227,6,19,0.4), 0 0 20px rgba(227,6,19,0.1);
+  1140→  }
+  1141→  50% {
+  1142→    box-shadow: 0 0 0 8px rgba(227,6,19,0), 0 0 30px rgba(227,6,19,0.15);
+  1143→  }
+  1144→}
+  1145→
+  1146→/* ========================================
+  1147→   N10K SECTION DIVIDERS
+  1148→   ======================================== */
+  1149→
+  1150→.section-divider {
+  1151→  height: 1px;
+  1152→  background: linear-gradient(
+  1153→    90deg,
+  1154→    transparent 0%,
+  1155→    rgba(227,6,19,0.4) 20%,
+  1156→    rgba(227,6,19,0.6) 50%,
+  1157→    rgba(227,6,19,0.4) 80%,
+  1158→    transparent 100%
+  1159→  );
+  1160→  position: relative;
+  1161→}
+  1162→.section-divider::after {
+  1163→  content: '◆';
+  1164→  position: absolute;
+  1165→  top: 50%;
+  1166→  left: 50%;
+  1167→  transform: translate(-50%, -50%);
+  1168→  color: #E30613;
+  1169→  font-size: 0.6rem;
+  1170→  background: var(--background);
+  1171→  padding: 0 0.75rem;
+  1172→}
+  1173→
+  1174→/* Reduced motion: disable new animations */
+  1175→@media (prefers-reduced-motion: reduce) {
+  1176→  .glass-card-pro::before,
+  1177→  .text-gradient-red {
+  1178→    animation: none !important;
+  1179→  }
+  1180→  .badge-pulse::after {
+  1181→    animation: none !important;
+  1182→  }
+  1183→  .cta-shimmer::after {
+  1184→    animation: none !important;
+  1185→  }
+  1186→  .glow-ring {
+  1187→    animation: none !important;
+  1188→  }
+  1189→}
+  1190→
+  1191→/* ========================================
+  1192→   SKELETON LOADING CARDS
+  1193→   Professional shimmer effect for product grid
+  1194→   ======================================== */
+  1195→
+  1196→@keyframes skeleton-shimmer {
+  1197→  0% { background-position: -200% 0; }
+  1198→  100% { background-position: 200% 0; }
+  1199→}
+  1200→
+  1201→.skeleton-card {
+  1202→  background: var(--card);
+  1203→  border-radius: 12px;
+  1204→  overflow: hidden;
+  1205→  border: 1px solid var(--border);
+  1206→}
+  1207→
+  1208→@media (min-width: 640px) {
+  1209→  .skeleton-card {
+  1210→    border-radius: 24px;
+  1211→  }
+  1212→}
+  1213→
+  1214→.skeleton-shimmer {
+  1215→  background: linear-gradient(
+  1216→    90deg,
+  1217→    var(--muted) 0%,
+  1218→    oklch(0.92 0 0) 20%,
+  1219→    oklch(0.95 0 0) 40%,
+  1220→    oklch(0.92 0 0) 60%,
+  1221→    var(--muted) 80%,
+  1222→    var(--muted) 100%
+  1223→  );
+  1224→  background-size: 200% 100%;
+  1225→  animation: skeleton-shimmer 1.8s ease-in-out infinite;
+  1226→}
+  1227→.dark .skeleton-shimmer {
+  1228→  background: linear-gradient(
+  1229→    90deg,
+  1230→    #1A1A1A 0%,
+  1231→    #252525 20%,
+  1232→    #2A2A2A 40%,
+  1233→    #252525 60%,
+  1234→    #1A1A1A 80%,
+  1235→    #1A1A1A 100%
+  1236→  );
+  1237→  background-size: 200% 100%;
+  1238→}
+  1239→
+  1240→.skeleton-image {
+  1241→  aspect-ratio: 4/5;
+  1242→  border-radius: 12px 12px 0 0;
+  1243→}
+  1244→
+  1245→@media (min-width: 640px) {
+  1246→  .skeleton-image {
+  1247→    border-radius: 24px 24px 0 0;
+  1248→  }
+  1249→}
+  1250→
+  1251→.skeleton-text {
+  1252→  height: 12px;
+  1253→  border-radius: 4px;
+  1254→  width: 70%;
+  1255→}
+  1256→
+  1257→.skeleton-text-short {
+  1258→  height: 10px;
+  1259→  border-radius: 4px;
+  1260→  width: 45%;
+  1261→}
+  1262→
+  1263→.skeleton-price {
+  1264→  height: 14px;
+  1265→  border-radius: 4px;
+  1266→  width: 35%;
+  1267→}
+  1268→
+  1269→.skeleton-dot {
+  1270→  width: 10px;
+  1271→  height: 10px;
+  1272→  border-radius: 50%;
+  1273→}
+  1274→
+  1275→/* ========================================
+  1276→   CART & WISHLIST ITEM ENTRANCE ANIMATIONS
+  1277→   ======================================== */
+  1278→
+  1279→@keyframes cart-item-enter {
+  1280→  0% {
+  1281→    opacity: 0;
+  1282→    transform: translateX(30px) scale(0.95);
+  1283→  }
+  1284→  100% {
+  1285→    opacity: 1;
+  1286→    transform: translateX(0) scale(1);
+  1287→  }
+  1288→}
+  1289→
+  1290→.cart-item-enter {
+  1291→  animation: cart-item-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  1292→}
+  1293→
+  1294→@keyframes wishlist-item-enter {
+  1295→  0% {
+  1296→    opacity: 0;
+  1297→    transform: translateY(12px) scale(0.96);
+  1298→  }
+  1299→  100% {
+  1300→    opacity: 1;
+  1301→    transform: translateY(0) scale(1);
+  1302→  }
+  1303→}
+  1304→
+  1305→.wishlist-item-enter {
+  1306→  animation: wishlist-item-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  1307→}
+  1308→
+  1309→/* Reduced motion: disable skeleton & cart animations */
+  1310→@media (prefers-reduced-motion: reduce) {
+  1311→  .skeleton-shimmer {
+  1312→    animation: none !important;
+  1313→  }
+  1314→  .cart-item-enter {
+  1315→    animation: none !important;
+  1316→    opacity: 1 !important;
+  1317→    transform: none !important;
+  1318→  }
+  1319→  .wishlist-item-enter {
+  1320→    animation: none !important;
+  1321→    opacity: 1 !important;
+  1322→    transform: none !important;
+  1323→  }
+  1324→}
+  1325→
+  1326→/* ========================================
+  1327→   PRODUCT CARD BELOW-IMAGE INFO SECTION
+  1328→   Visible info strip below product image — theme-aware
+  1329→   ======================================== */
+  1330→
+  1331→.product-card-info {
+  1332→  padding: 10px 10px 12px;
+  1333→  background: var(--card);
+  1334→  border-top: 1px solid var(--border);
+  1335→  border-radius: 0 0 12px 12px;
+  1336→}
+  1337→
+  1338→@media (min-width: 640px) {
+  1339→  .product-card-info {
+  1340→    padding: 12px 14px 14px;
+  1341→    border-radius: 0 0 24px 24px;
+  1342→  }
+  1343→}
+  1344→
+  1345→/* ========================================
+  1346→   PRODUCT CARD IMAGE ZOOM ON HOVER
+  1347→   Subtle premium zoom effect before blur
+  1348→   ======================================== */
+  1349→
+  1350→.product-card-image {
+  1351→  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+  1352→              filter 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  1353→}
+  1354→
+  1355→@media (hover: hover) {
+  1356→  .group:hover .product-card-image {
+  1357→    transform: scale(1.05);
+  1358→    filter: blur(5px) brightness(0.5);
+  1359→  }
+  1360→}
+  1361→
+  1362→/* ========================================
+  1363→   SORT DROPDOWN STYLING — Theme-aware
+  1364→   ======================================== */
+  1365→
+  1366→.sort-dropdown {
+  1367→  position: relative;
+  1368→}
+  1369→
+  1370→.sort-dropdown-menu {
+  1371→  position: absolute;
+  1372→  top: 100%;
+  1373→  right: 0;
+  1374→  margin-top: 4px;
+  1375→  min-width: 200px;
+  1376→  background: var(--card);
+  1377→  border: 1px solid var(--border);
+  1378→  border-radius: 8px;
+  1379→  padding: 4px;
+  1380→  z-index: 50;
+  1381→  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  1382→  opacity: 0;
+  1383→  transform: translateY(-8px) scale(0.96);
+  1384→  pointer-events: none;
+  1385→  transition: opacity 0.2s ease, transform 0.2s ease;
+  1386→}
+  1387→.dark .sort-dropdown-menu {
+  1388→  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  1389→}
+  1390→
+  1391→.sort-dropdown-menu.open {
+  1392→  opacity: 1;
+  1393→  transform: translateY(0) scale(1);
+  1394→  pointer-events: auto;
+  1395→}
+  1396→
+  1397→.sort-dropdown-item {
+  1398→  display: block;
+  1399→  width: 100%;
+  1400→  text-align: left;
+  1401→  padding: 8px 12px;
+  1402→  font-size: 0.7rem;
+  1403→  font-weight: 600;
+  1404→  letter-spacing: 0.04em;
+  1405→  color: var(--muted-foreground);
+  1406→  background: transparent;
+  1407→  border: none;
+  1408→  border-radius: 6px;
+  1409→  cursor: pointer;
+  1410→  transition: all 0.15s ease;
+  1411→}
+  1412→
+  1413→.sort-dropdown-item:hover {
+  1414→  background: var(--accent);
+  1415→  color: var(--foreground);
+  1416→}
+  1417→
+  1418→.sort-dropdown-item.active {
+  1419→  color: #E30613;
+  1420→  background: rgba(227, 6, 19, 0.08);
+  1421→}
+  1422→
+  1423→/* ========================================
+  1424→   NEW: ANIMATED GRADIENT BORDER FOR CTA BUTTONS
+  1425→   Shimmer gradient border that animates
+  1426→   ======================================== */
+  1427→
+  1428→.cta-gradient-border {
+  1429→  position: relative;
+  1430→  z-index: 0;
+  1431→}
+  1432→
+  1433→.cta-gradient-border::before {
+  1434→  content: '';
+  1435→  position: absolute;
+  1436→  inset: -2px;
+  1437→  border-radius: inherit;
+  1438→  padding: 2px;
+  1439→  background: linear-gradient(
+  1440→    var(--gradient-angle, 135deg),
+  1441→    #E30613 0%,
+  1442→    #ff4d4d 25%,
+  1443→    #E30613 50%,
+  1444→    #8b0000 75%,
+  1445→    #E30613 100%
+  1446→  );
+  1447→  background-size: 300% 300%;
+  1448→  animation: gradient-border-spin 4s ease infinite;
+  1449→  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  1450→  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  1451→  -webkit-mask-composite: xor;
+  1452→  mask-composite: exclude;
+  1453→  pointer-events: none;
+  1454→  z-index: -1;
+  1455→}
+  1456→
+  1457→@keyframes gradient-border-spin {
+  1458→  0% { background-position: 0% 50%; }
+  1459→  50% { background-position: 100% 50%; }
+  1460→  100% { background-position: 0% 50%; }
+  1461→}
+  1462→
+  1463→/* ========================================
+  1464→   NEW: GRADIENT UNDERLINE FOR SECTION HEADINGS
+  1465→   ======================================== */
+  1466→
+  1467→.gradient-underline {
+  1468→  position: relative;
+  1469→  display: inline-block;
+  1470→}
+  1471→
+  1472→.gradient-underline::after {
+  1473→  content: '';
+  1474→  position: absolute;
+  1475→  bottom: -6px;
+  1476→  left: 0;
+  1477→  right: 0;
+  1478→  height: 3px;
+  1479→  background: linear-gradient(90deg, #E30613, #ff4d4d, #E30613);
+  1480→  background-size: 200% auto;
+  1481→  animation: gradient-shift 3s ease infinite;
+  1482→  border-radius: 2px;
+  1483→}
+  1484→
+  1485→/* ========================================
+  1486→   NEW: PRODUCT CARD GRADIENT BORDER ON HOVER
+  1487→   ======================================== */
+  1488→
+  1489→.product-card-gradient-hover {
+  1490→  position: relative;
+  1491→  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  1492→}
+  1493→
+  1494→.product-card-gradient-hover::before {
+  1495→  content: '';
+  1496→  position: absolute;
+  1497→  inset: -1px;
+  1498→  border-radius: inherit;
+  1499→  padding: 1px;
+  1500→  background: linear-gradient(135deg, transparent, transparent);
+  1501→  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  1502→  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  1503→  -webkit-mask-composite: xor;
+  1504→  mask-composite: exclude;
+  1505→  pointer-events: none;
+  1506→  transition: background 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  1507→  z-index: 1;
+  1508→}
+  1509→
+  1510→@media (hover: hover) {
+  1511→  .product-card-gradient-hover:hover::before {
+  1512→    background: linear-gradient(135deg, rgba(227,6,19,0.5), transparent 40%, transparent 60%, rgba(227,6,19,0.3));
+  1513→  }
+  1514→}
+  1515→
+  1516→/* ========================================
+  1517→   NEW: FOOTER GRADIENT TOP BORDER
+  1518→   ======================================== */
+  1519→
+  1520→.footer-gradient-border {
+  1521→  position: relative;
+  1522→}
+  1523→
+  1524→.footer-gradient-border::before {
+  1525→  content: '';
+  1526→  position: absolute;
+  1527→  top: 0;
+  1528→  left: 0;
+  1529→  right: 0;
+  1530→  height: 3px;
+  1531→  background: linear-gradient(90deg, transparent, #E30613, #ff4d4d, #E30613, transparent);
+  1532→  background-size: 200% auto;
+  1533→  animation: gradient-shift 4s ease infinite;
+  1534→}
+  1535→
+  1536→/* ========================================
+  1537→   NEW: MICRO-INTERACTIONS — BUTTON CLICK SCALE
+  1538→   ======================================== */
+  1539→
+  1540→/* Apply active:scale-95 to all interactive elements */
+  1541→button, a, [role="button"] {
+  1542→  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+  1543→              color 0.3s ease,
+  1544→              background-color 0.3s ease,
+  1545→              border-color 0.3s ease,
+  1546→              box-shadow 0.3s ease;
+  1547→}
+  1548→
+  1549→button:active:not(:disabled),
+  1550→a:active:not(:disabled),
+  1551→[role="button"]:active:not(:disabled) {
+  1552→  transform: scale(0.96);
+  1553→}
+  1554→
+  1555→/* More pronounced scale on primary buttons */
+  1556→.btn-press:active:not(:disabled) {
+  1557→  transform: scale(0.95) !important;
+  1558→}
+  1559→
+  1560→/* ========================================
+  1561→   NEW: FOCUS RING ANIMATION
+  1562→   ======================================== */
+  1563→
+  1564→@keyframes focus-ring-pulse {
+  1565→  0% { box-shadow: 0 0 0 0 rgba(227,6,19,0.5); }
+  1566→  70% { box-shadow: 0 0 0 4px rgba(227,6,19,0); }
+  1567→  100% { box-shadow: 0 0 0 0 rgba(227,6,19,0); }
+  1568→}
+  1569→
+  1570→button:focus-visible,
+  1571→a:focus-visible,
+  1572→input:focus-visible,
+  1573→select:focus-visible,
+  1574→textarea:focus-visible {
+  1575→  animation: focus-ring-pulse 1s ease-out;
+  1576→  outline: 2px solid #E30613;
+  1577→  outline-offset: 2px;
+  1578→}
+  1579→
+  1580→/* ========================================
+  1581→   NEW: PRODUCT CARD STAGGER ENTRANCE
+  1582→   ======================================== */
+  1583→
+  1584→@keyframes card-entrance {
+  1585→  0% {
+  1586→    opacity: 0;
+  1587→    transform: translateY(24px) scale(0.97);
+  1588→  }
+  1589→  100% {
+  1590→    opacity: 1;
+  1591→    transform: translateY(0) scale(1);
+  1592→  }
+  1593→}
+  1594→
+  1595→.card-stagger-enter {
+  1596→  opacity: 0;
+  1597→  animation: card-entrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  1598→}
+  1599→
+  1600→/* Reduced motion: disable new animations */
+  1601→@media (prefers-reduced-motion: reduce) {
+  1602→  .cta-gradient-border::before,
+  1603→  .gradient-underline::after,
+  1604→  .footer-gradient-border::before {
+  1605→    animation: none !important;
+  1606→  }
+  1607→  .card-stagger-enter {
+  1608→    animation: none !important;
+  1609→    opacity: 1 !important;
+  1610→    transform: none !important;
+  1611→  }
+  1612→  button:focus-visible,
+  1613→  a:focus-visible,
+  1614→  input:focus-visible,
+  1615→  select:focus-visible,
+  1616→  textarea:focus-visible {
+  1617→    animation: none !important;
+  1618→  }
+  1619→}
+  1620→
+  1621→/* ========================================
+  1622→   NEW: FOOTER LINK HOVER ANIMATION
+  1623→   ======================================== */
+  1624→
+  1625→.footer-link {
+  1626→  position: relative;
+  1627→  transition: color 0.3s ease, transform 0.2s ease;
+  1628→  display: inline-block;
+  1629→}
+  1630→
+  1631→.footer-link:hover {
+  1632→  color: white;
+  1633→  transform: translateX(3px);
+  1634→}
+  1635→
+  1636→.footer-link::after {
+  1637→  content: '';
+  1638→  position: absolute;
+  1639→  bottom: -2px;
+  1640→  left: 0;
+  1641→  width: 0;
+  1642→  height: 1px;
+  1643→  background: rgba(255, 255, 255, 0.5);
+  1644→  transition: width 0.3s ease;
+  1645→}
+  1646→
+  1647→.footer-link:hover::after {
+  1648→  width: 100%;
+  1649→}
+  1650→
+  1651→/* ========================================
+  1652→   NEW: GLASSMORPHISM ENHANCEMENTS
+  1653→   Floating nav, header, sidebars, dialogs
+  1654→   ======================================== */
+  1655→
+  1656→/* Floating nav glass effect — enhanced */
+  1657→.glass-nav {
+  1658→  background: rgba(255, 255, 255, 0.08);
+  1659→  backdrop-filter: blur(20px) saturate(1.5);
+  1660→  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  1661→  border: 1px solid rgba(255, 255, 255, 0.1);
+  1662→}
+  1663→.dark .glass-nav {
+  1664→  background: rgba(26, 26, 26, 0.8);
+  1665→  border-color: rgba(255, 255, 255, 0.06);
+  1666→}
+  1667→
+  1668→/* Sidebar glass overlay */
+  1669→.glass-sidebar {
+  1670→  background: rgba(255, 255, 255, 0.95);
+  1671→  backdrop-filter: blur(24px) saturate(1.3);
+  1672→  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  1673→}
+  1674→.dark .glass-sidebar {
+  1675→  background: rgba(0, 0, 0, 0.95);
+  1676→}
+  1677→
+  1678→/* Dialog overlay glass effect */
+  1679→.glass-dialog-overlay {
+  1680→  background: rgba(255, 255, 255, 0.5);
+  1681→  backdrop-filter: blur(8px);
+  1682→  -webkit-backdrop-filter: blur(8px);
+  1683→}
+  1684→.dark .glass-dialog-overlay {
+  1685→  background: rgba(0, 0, 0, 0.6);
+  1686→}
+  1687→
