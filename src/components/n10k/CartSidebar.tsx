@@ -5,7 +5,7 @@ import { useCartStore, selectTotalItems, Product } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
-import { Minus, Plus, ShoppingBag, Trash2, MessageCircle, Truck, Clock, AlertTriangle } from 'lucide-react';
+import { Minus, Plus, ShoppingBag, Trash2, MessageCircle, Truck, Clock, AlertTriangle, Package } from 'lucide-react';
 
 /** Calculate estimated delivery date (3-5 business days from now) */
 function getEstimatedDelivery(): { minDate: Date; maxDate: Date; minDays: number; maxDays: number; formattedMin: string; formattedMax: string } {
@@ -237,6 +237,55 @@ const CartSidebar = function CartSidebar() {
                 <Truck className="h-4 w-4 text-[#25D366]" />
                 <span className="text-[#25D366] text-xs font-bold">Envío disponible</span>
               </div>
+
+              {/* Shipping Progress Bar */}
+              {items.length > 0 && (
+                <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-3.5 space-y-2">
+                  {totalPrice >= 100 ? (
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Package className="h-4 w-4 text-[#E30613]" />
+                        <span className="text-xs font-bold text-[#E30613]">¡Envío gratis incluido! 🎉</span>
+                      </div>
+                      <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden relative">
+                        <div className="h-full bg-[#E30613] rounded-full animate-shipping-glow transition-all duration-700 ease-out" style={{ width: '100%' }} />
+                        <div className="absolute top-1/2 -translate-y-1/2 transition-all duration-700 ease-out" style={{ left: 'calc(100% - 12px)' }}>
+                          <div className="w-5 h-5 rounded-full bg-[#E30613] flex items-center justify-center shadow-lg shadow-[#E30613]/40">
+                            <Truck className="h-3 w-3 text-white" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-1.5">
+                        <Truck className="h-3.5 w-3.5 text-white/40" />
+                        <span className="text-[11px] text-white/60">
+                          ¡Te faltan <span className="text-[#E30613] font-bold">${(100 - totalPrice).toFixed(2)}</span> para envío gratis!
+                        </span>
+                      </div>
+                      <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden relative">
+                        <div
+                          className="h-full bg-[#E30613] rounded-full animate-shipping-glow transition-all duration-700 ease-out"
+                          style={{ width: `${Math.min(100, (totalPrice / 100) * 100)}%` }}
+                        />
+                        <div
+                          className="absolute top-1/2 -translate-y-1/2 transition-all duration-700 ease-out"
+                          style={{ left: `calc(${Math.min(97, (totalPrice / 100) * 100)}% - 8px)` }}
+                        >
+                          <div className="w-5 h-5 rounded-full bg-[#E30613]/80 flex items-center justify-center shadow-lg shadow-[#E30613]/30">
+                            <Truck className="h-3 w-3 text-white" />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex justify-between text-[9px] text-white/30">
+                        <span>$0</span>
+                        <span>$100</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Estimated Delivery Countdown */}
               {items.length > 0 && (

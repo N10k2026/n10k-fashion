@@ -1,7 +1,7 @@
 'use client';
 
 import { Instagram, Mail, MapPin, Phone, CreditCard, Wallet } from 'lucide-react';
-import { useRef, useEffect, useState, useCallback } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { gsap, ScrollTrigger } from '@/lib/gsap-init';
 
@@ -98,8 +98,21 @@ export default function Footer() {
   ];
 
   return (
-    <footer ref={footerRef} id="contact" className="footer-gradient-border-animated bg-[#E30613] pt-6 sm:pt-12 pb-2 sm:pb-6 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
+    <footer ref={footerRef} id="contact" className="relative bg-[#E30613] pt-6 sm:pt-12 pb-2 sm:pb-6 px-4 sm:px-6 overflow-hidden">
+      {/* Animated gradient border at top - red to transparent */}
+      <div className="absolute top-0 left-0 right-0 h-[3px] footer-gradient-top-border" />
+
+      {/* N10K Monogram Watermark */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
+        <span
+          className="text-white/[0.03] font-montserrat-black text-[200px] sm:text-[300px] md:text-[400px] tracking-tighter leading-none"
+          aria-hidden="true"
+        >
+          N10K
+        </span>
+      </div>
+
+      <div className="max-w-7xl mx-auto relative z-10">
         {/* Mobile: Compact layout */}
         <div className="sm:hidden mb-3">
           {/* Row 1: Logo with pulsing glow + Typewriter tagline */}
@@ -120,7 +133,7 @@ export default function Footer() {
               <span className="text-white/80 text-[10px] font-montserrat-extrabold tracking-[0.25em] uppercase">
                 {displayedText}
               </span>
-              <span className="animate-cursor-blink text-white/80 text-[10px] font-montserrat-extrabold ml-0.5">|</span>
+              <span className={`text-white/80 text-[10px] font-montserrat-extrabold ml-0.5 ${isTyping ? 'animate-cursor-blink' : ''}`}>|</span>
             </div>
             {/* Social icons */}
             <div className="flex gap-2 mt-1">
@@ -128,7 +141,7 @@ export default function Footer() {
                 href="https://www.instagram.com/n10kstore?igsh=MXZmM284YWx1MXBjbA=="
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 hover:scale-110 transition-all duration-300 rounded-lg"
+                className="footer-social-link w-8 h-8 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 hover:scale-110 hover:shadow-[0_0_16px_rgba(227,6,19,0.6)] transition-all duration-300 rounded-lg"
                 aria-label="Instagram"
               >
                 <Instagram className="h-3.5 w-3.5" />
@@ -137,7 +150,7 @@ export default function Footer() {
                 href="https://www.tiktok.com/@n10kstore"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 hover:scale-110 transition-all duration-300 rounded-lg"
+                className="footer-social-link w-8 h-8 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 hover:scale-110 hover:shadow-[0_0_16px_rgba(227,6,19,0.6)] transition-all duration-300 rounded-lg"
                 aria-label="TikTok"
               >
                 <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.73a8.19 8.19 0 004.76 1.52v-3.4a4.85 4.85 0 01-1-.16z"/></svg>
@@ -149,11 +162,11 @@ export default function Footer() {
           <div className="footer-col mb-3">
             <h4 className="text-white font-montserrat-extrabold text-[10px] tracking-[0.1em] mb-2">Contacto</h4>
             <div className="flex flex-col gap-1.5 text-[10px] text-white/60">
-              <a href="mailto:info@nutrition10k.com" className="footer-link flex items-center gap-1.5 hover:text-white">
+              <a href="mailto:info@nutrition10k.com" className="footer-link flex items-center gap-1.5 hover:text-white transition-colors duration-300">
                 <Mail className="h-2.5 w-2.5 flex-shrink-0" />
                 info@nutrition10k.com
               </a>
-              <a href="https://wa.me/584122880228?text=Hola%20N10K%2C%20quiero%20información" target="_blank" rel="noopener noreferrer" className="footer-link flex items-center gap-1.5 hover:text-white">
+              <a href="https://wa.me/584122880228?text=Hola%20N10K%2C%20quiero%20información" target="_blank" rel="noopener noreferrer" className="footer-link flex items-center gap-1.5 hover:text-white transition-colors duration-300">
                 <Phone className="h-2.5 w-2.5 flex-shrink-0" />
                 +58 412-2880228
               </a>
@@ -201,7 +214,7 @@ export default function Footer() {
               <span className="text-white/80 text-xs font-montserrat-extrabold tracking-[0.3em] uppercase">
                 {displayedText}
               </span>
-              <span className="animate-cursor-blink text-white/80 text-xs font-montserrat-extrabold ml-0.5">|</span>
+              <span className={`text-white/80 text-xs font-montserrat-extrabold ml-0.5 ${isTyping ? 'animate-cursor-blink' : ''}`}>|</span>
             </div>
             <p className="text-white/70 text-sm leading-relaxed mb-4">
               Ropa masculina urbana y deportiva. Streetwear con actitud.
@@ -211,7 +224,7 @@ export default function Footer() {
                 href="https://www.instagram.com/n10kstore?igsh=MXZmM284YWx1MXBjbA=="
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 hover:scale-110 transition-all duration-300 rounded-lg"
+                className="footer-social-link w-10 h-10 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 hover:scale-110 hover:shadow-[0_0_20px_rgba(227,6,19,0.7)] transition-all duration-300 rounded-lg"
                 aria-label="Instagram"
               >
                 <Instagram className="h-4 w-4" />
@@ -220,7 +233,7 @@ export default function Footer() {
                 href="https://www.tiktok.com/@n10kstore"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 hover:scale-110 transition-all duration-300 rounded-lg"
+                className="footer-social-link w-10 h-10 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 hover:scale-110 hover:shadow-[0_0_20px_rgba(227,6,19,0.7)] transition-all duration-300 rounded-lg"
                 aria-label="TikTok"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.73a8.19 8.19 0 004.76 1.52v-3.4a4.85 4.85 0 01-1-.16z"/></svg>
@@ -301,8 +314,10 @@ export default function Footer() {
 
         {/* Bottom */}
         <div className="footer-bottom border-t border-white/15 pt-3 sm:pt-5 flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-4">
-          <p className="text-white/40 text-[10px] sm:text-xs">
-            &copy; {new Date().getFullYear()} N10K. Todos los derechos reservados.
+          <p className="text-white/40 text-[10px] sm:text-xs flex items-center gap-1.5">
+            <span>&copy; 2026 N10K</span>
+            <span className="inline-block w-1 h-1 rounded-full bg-[#E30613]" />
+            <span>Todos los derechos reservados.</span>
           </p>
           <p className="text-white/30 text-[10px] sm:text-xs tracking-wider uppercase font-montserrat-bold">
             Caballero

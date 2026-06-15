@@ -44,6 +44,7 @@ export default function ProductDetail() {
   const [lightboxPanning, setLightboxPanning] = useState(false);
   const [lightboxOffset, setLightboxOffset] = useState({ x: 0, y: 0 });
   const [lightboxShowHint, setLightboxShowHint] = useState(true);
+  const [lightboxFadeKey, setLightboxFadeKey] = useState(0);
   const lightboxPanStart = useRef({ x: 0, y: 0 });
   const lightboxOffsetStart = useRef({ x: 0, y: 0 });
   const lastTapRef = useRef(0);
@@ -210,12 +211,46 @@ export default function ProductDetail() {
 
   const isSizeOutOfStock = (size: string) => outOfStockSizes.has(size);
 
+  // Handle quick stock notification bell click
+  const handleStockNotifyBell = useCallback((size: string) => {
+    if (!selectedProduct) return;
+    // Store in localStorage
+    try {
+      const stored = JSON.parse(localStorage.getItem('n10k-stock-notifications') || '[]');
+      const entry = { productId: selectedProduct.id, size, timestamp: Date.now() };
+      const exists = stored.some((n: { productId: string; size: string }) => n.productId === entry.productId && n.size === entry.size);
+      if (!exists) {
+        stored.push(entry);
+        localStorage.setItem('n10k-stock-notifications', JSON.stringify(stored));
+      }
+    } catch {
+      // ignore localStorage errors
+    }
+    toast({ title: 'Te notificaremos cuando vuelva a estar disponible', description: `${selectedProduct.name} — Talla ${size}` });
+    setNotifySize(size);
+  }, [selectedProduct]);
+
   // Handle notify me submission
   const handleNotifySubmit = useCallback(() => {
     if (!notifyEmail || !notifySize || !selectedProduct) return;
     setNotifySubmitting(true);
     // Simulate API call
     setTimeout(() => {
+      // Store in localStorage
+      try {
+        const stored = JSON.parse(localStorage.getItem('n10k-stock-notifications') || '[]');
+        const entry = { productId: selectedProduct.id, size: notifySize, email: notifyEmail, timestamp: Date.now() };
+        const exists = stored.some((n: { productId: string; size: string }) => n.productId === entry.productId && n.size === entry.size);
+        if (!exists) {
+          stored.push(entry);
+        } else {
+          const idx = stored.findIndex((n: { productId: string; size: string }) => n.productId === entry.productId && n.size === entry.size);
+          if (idx !== -1) stored[idx] = entry;
+        }
+        localStorage.setItem('n10k-stock-notifications', JSON.stringify(stored));
+      } catch {
+        // ignore localStorage errors
+      }
       toast({ title: 'Te notificaremos cuando esté disponible', description: `${selectedProduct.name} — Talla ${notifySize}` });
       setNotifyEmail('');
       setNotifySize(null);
@@ -402,18 +437,28 @@ export default function ProductDetail() {
     setLightboxPanning(false);
   }, []);
 
-  // Lightbox navigation
+  // Lightbox navigation with crossfade
   const navigateLightbox = useCallback((direction: 'prev' | 'next') => {
     const imgCount = currentImages.length;
     if (imgCount <= 1) return;
     setLightboxZoom(1);
     setLightboxOffset({ x: 0, y: 0 });
+    setLightboxFadeKey((k) => k + 1);
     if (direction === 'prev') {
       setLightboxIndex((prev) => (prev > 0 ? prev - 1 : imgCount - 1));
     } else {
       setLightboxIndex((prev) => (prev < imgCount - 1 ? prev + 1 : 0));
     }
   }, [currentImages.length]);
+
+  // Handle thumbnail click with crossfade
+  const handleLightboxThumbnailClick = useCallback((idx: number) => {
+    if (idx === lightboxIndex) return;
+    setLightboxZoom(1);
+    setLightboxOffset({ x: 0, y: 0 });
+    setLightboxFadeKey((k) => k + 1);
+    setLightboxIndex(idx);
+  }, [lightboxIndex]);
 
   if (!selectedProduct) return null;
 
@@ -627,7 +672,17 @@ export default function ProductDetail() {
                   >
                     {size}
                     {isOOS && (
-                      <span className="absolute -top-1.5 -right-1.5 text-[7px] bg-white/10 text-white/40 px-1 rounded font-normal leading-none">Agotado</span>
+                      <>
+                        <span className="absolute -top-1.5 -right-4 text-[7px] bg-white/10 text-white/40 px-1 rounded font-normal leading-none">AGOTADO</span>
+                        <button
+                          type="button"
+                          className="absolute -top-2 -left-2 w-4.5 h-4.5 flex items-center justify-center text-[#E30613] hover:text-[#ff2d34] transition-colors cursor-pointer animate-bell-pulse z-10"
+                          onClick={(e) => { e.stopPropagation(); handleStockNotifyBell(size); }}
+                          aria-label={`Notificarme cuando talla ${size} esté disponible`}
+                        >
+                          <Bell className="h-3 w-3" />
+                        </button>
+                      </>
                     )}
                   </button>
                 );
@@ -1102,7 +1157,17 @@ export default function ProductDetail() {
                     >
                       {size}
                       {isOOS && (
-                        <span className="absolute -top-2 -right-2 text-[8px] bg-white/10 text-white/40 px-1 rounded font-normal leading-none">Agotado</span>
+                        <>
+                          <span className="absolute -top-2 -right-5 text-[8px] bg-white/10 text-white/40 px-1 rounded font-normal leading-none">AGOTADO</span>
+                          <button
+                            type="button"
+                            className="absolute -top-2.5 -left-2.5 w-5 h-5 flex items-center justify-center text-[#E30613] hover:text-[#ff2d34] transition-colors cursor-pointer animate-bell-pulse z-10"
+                            onClick={(e) => { e.stopPropagation(); handleStockNotifyBell(size); }}
+                            aria-label={`Notificarme cuando talla ${size} esté disponible`}
+                          >
+                            <Bell className="h-3.5 w-3.5" />
+                          </button>
+                        </>
                       )}
                     </button>
                   );
@@ -1366,6 +1431,12 @@ export default function ProductDetail() {
             <X className="h-5 w-5" />
           </button>
 
+          {/* Zoom indicator icon - top left */}
+          <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 bg-black/50 backdrop-blur-sm text-white/60 text-xs px-3 py-1.5 rounded-full pointer-events-none">
+            <ZoomIn className="h-3.5 w-3.5" />
+            {lightboxZoom > 1 ? `${Math.round(lightboxZoom * 100)}%` : 'Zoom'}
+          </div>
+
           {/* Image counter */}
           <div className="absolute bottom-5 left-1/2 -translate-x-1/2 bg-black/50 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full z-10">
             {lightboxIndex + 1} / {currentImages.length}
@@ -1447,10 +1518,10 @@ export default function ProductDetail() {
             style={{ cursor: lightboxZoom > 1 ? (lightboxPanning ? 'grabbing' : 'grab') : 'zoom-in' }}
           >
             <img
-              key={`lightbox-${selectedColor}-${lightboxIndex}`}
+              key={`lightbox-${selectedColor}-${lightboxIndex}-${lightboxFadeKey}`}
               src={currentImages[lightboxIndex] || currentImages[0]}
               alt={`${selectedProduct.name} ${selectedColor} - imagen ${lightboxIndex + 1}`}
-              className="max-w-full max-h-[85vh] object-contain select-none"
+              className="max-w-full max-h-[85vh] object-contain select-none animate-lightbox-crossfade"
               style={{
                 transform: `scale(${lightboxZoom}) translate(${lightboxOffset.x / lightboxZoom}px, ${lightboxOffset.y / lightboxZoom}px)`,
                 transformOrigin: 'center center',
@@ -1471,7 +1542,7 @@ export default function ProductDetail() {
                       ? 'ring-2 ring-[#E30613] scale-110 shadow-lg shadow-[#E30613]/30'
                       : 'ring-1 ring-white/20 opacity-50 hover:opacity-100 hover:ring-white/40'
                   }`}
-                  onClick={(e) => { e.stopPropagation(); setLightboxIndex(idx); setLightboxZoom(1); setLightboxOffset({ x: 0, y: 0 }); }}
+                  onClick={(e) => { e.stopPropagation(); handleLightboxThumbnailClick(idx); }}
                   aria-label={`Ir a imagen ${idx + 1}`}
                 >
                   <img src={img} alt={`Miniatura ${idx + 1}`} className="w-full h-full object-cover" />

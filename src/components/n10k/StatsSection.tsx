@@ -22,6 +22,7 @@ const stats: StatItem[] = [
 
 function AnimatedCounter({ value, suffix, duration = 2 }: { value: number; suffix: string; duration?: number }) {
   const [count, setCount] = useState(0);
+  const [isFinished, setIsFinished] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   const hasAnimated = useRef(false);
 
@@ -34,7 +35,6 @@ function AnimatedCounter({ value, suffix, duration = 2 }: { value: number; suffi
       once: true,
       onEnter: () => {
         hasAnimated.current = true;
-        const start = 0;
         const end = value;
         const startTime = performance.now();
         const durationMs = duration * 1000;
@@ -44,9 +44,11 @@ function AnimatedCounter({ value, suffix, duration = 2 }: { value: number; suffi
           const progress = Math.min(elapsed / durationMs, 1);
           // Ease out cubic
           const eased = 1 - Math.pow(1 - progress, 3);
-          setCount(Math.round(start + (end - start) * eased));
+          setCount(Math.round(end * eased));
           if (progress < 1) {
             requestAnimationFrame(animate);
+          } else {
+            setIsFinished(true);
           }
         };
         requestAnimationFrame(animate);
@@ -57,9 +59,16 @@ function AnimatedCounter({ value, suffix, duration = 2 }: { value: number; suffi
   }, [value, duration]);
 
   return (
-    <span ref={ref} className="font-montserrat-black text-3xl sm:text-5xl md:text-6xl text-white tabular-nums">
-      {count.toLocaleString()}{suffix}
-    </span>
+    <div className="relative">
+      <span
+        ref={ref}
+        className={`count-up-number font-montserrat-black text-3xl sm:text-5xl md:text-6xl text-white tabular-nums inline-block ${isFinished ? 'animate-red-pulse' : ''}`}
+      >
+        {count.toLocaleString()}{suffix}
+      </span>
+      {/* Gradient underline below the number */}
+      <div className="mt-1 sm:mt-2 h-[2px] w-full rounded-full bg-gradient-to-r from-transparent via-[#E30613]/60 to-transparent opacity-70" />
+    </div>
   );
 }
 
@@ -123,7 +132,7 @@ export default function StatsSection() {
                 {stat.icon}
               </div>
               <AnimatedCounter value={stat.value} suffix={stat.suffix} />
-              <p className="text-gray-500 text-[9px] sm:text-xs font-montserrat-bold tracking-wider uppercase mt-1 sm:mt-2">
+              <p className="stat-label text-gray-500 text-[9px] sm:text-xs font-montserrat-bold tracking-wider uppercase mt-1 sm:mt-2 transition-all duration-300">
                 {stat.label}
               </p>
             </div>

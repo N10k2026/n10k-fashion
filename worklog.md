@@ -1,6 +1,28 @@
 
 ---
 
+Task ID: 14
+Agent: Main Agent
+Task: QA + Fix blank StatsSection + CSS animation bug
+
+Work Log:
+- Read worklog.md and assessed project status (Task 13 completed - removals and glassmorphism enhancement)
+- Ran QA with agent-browser: homepage, product detail, cart all working
+- Discovered critical bug: StatsSection ("LA COMUNIDAD N10K") was completely blank/invisible
+- Root cause: `.animate-section-counter` CSS class had `opacity: 0` by default but only `.is-visible` selector triggered the animation. The stats cards had `animate-section-counter` class but never received `is-visible` — only the parent section got it. The `useStaggerChildren` hook only sets animation-delay, not the `is-visible` class.
+- Fix: Added CSS descendant selector `.is-visible .animate-section-counter` alongside `.animate-section-counter.is-visible` so that child elements inside a visible parent also animate in
+- Applied same fix to `.animate-section-slide-up` class for consistency
+- Verified fix with agent-browser: all 4 stats now visible (2,500+, 50+, 24, 98%)
+- Lint: 0 errors
+
+Stage Summary:
+- Fixed critical CSS animation bug causing StatsSection to appear blank
+- 1 file modified: globals.css
+- Root cause: missing CSS descendant selector for child animations inside visible parents
+- All stats confirmed visible: 2,500+ CLIENTES SATISFECHOS, 50+ PRODUCTOS ÚNICOS, 24 CIUDADES EN VENEZUELA, 98% SATISFACCIÓN
+
+---
+
 Task ID: 13
 Agent: Main Agent
 Task: User-requested removals and glassmorphism enhancement
