@@ -8,11 +8,13 @@ import ProductDetail from '@/components/n10k/ProductDetail';
 import CartSidebar from '@/components/n10k/CartSidebar';
 import WishlistSidebar from '@/components/n10k/WishlistSidebar';
 import AboutSection from '@/components/n10k/AboutSection';
+import TestimonialsSection from '@/components/n10k/TestimonialsSection';
 import NewsletterSection from '@/components/n10k/NewsletterSection';
 import Footer from '@/components/n10k/Footer';
 import InteractiveBackground from '@/components/n10k/InteractiveBackground';
 import FloatingNavBar from '@/components/n10k/FloatingNavBar';
 import AuthModal from '@/components/n10k/AuthModal';
+import BackToTop from '@/components/n10k/BackToTop';
 import { Marquee } from '@/components/n10k/TextAnimations';
 import dynamic from 'next/dynamic';
 
@@ -72,6 +74,9 @@ export default function Home() {
             />
           </section>
 
+          {/* Testimonials Section */}
+          <TestimonialsSection />
+
           {/* Red glow container — extends Plasma across About + Newsletter */}
           <div className="relative overflow-hidden">
             {/* Shared Plasma background across both sections */}
@@ -101,6 +106,9 @@ export default function Home() {
 
       {/* Floating bottom navigation bar */}
       <FloatingNavBar />
+
+      {/* Back to top button */}
+      <BackToTop />
 
       {/* Modals */}
       <ProductDetail />

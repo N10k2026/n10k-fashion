@@ -1,7 +1,17 @@
 'use client';
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, forwardRef } from 'react';
 import { gsap, ScrollTrigger, SplitText } from '@/lib/gsap-init';
+
+/**
+ * Inner span that forwards ref — avoids the react-hooks/refs lint error
+ * that fires when refs are passed via React.createElement().
+ */
+const SplitTextSpan = forwardRef<HTMLSpanElement, { text: string }>(
+  function SplitTextSpan({ text }, ref) {
+    return <span ref={ref}>{text}</span>;
+  }
+);
 
 /**
  * SplitCharsGSAP - Animates each character using GSAP SplitText + ScrollTrigger
@@ -22,8 +32,7 @@ export function SplitChars({
   threshold?: number;
   style?: React.CSSProperties;
 }) {
-  const ref = useRef<HTMLElement>(null);
-  const Tag = tag;
+  const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!ref.current) return;
@@ -59,8 +68,11 @@ export function SplitChars({
     return () => ctx.revert();
   }, [staggerDelay, threshold]);
 
-  return React.createElement(Tag, { className, style, 'aria-label': text },
-    React.createElement('span', { ref }, text)
+  const Tag = tag;
+  return (
+    <Tag className={className} style={style} aria-label={text}>
+      <SplitTextSpan ref={ref} text={text} />
+    </Tag>
   );
 }
 
@@ -82,8 +94,7 @@ export function SplitWords({
   threshold?: number;
   style?: React.CSSProperties;
 }) {
-  const ref = useRef<HTMLElement>(null);
-  const Tag = tag;
+  const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!ref.current) return;
@@ -116,8 +127,11 @@ export function SplitWords({
     return () => ctx.revert();
   }, [staggerDelay, threshold]);
 
-  return React.createElement(Tag, { className, style, 'aria-label': text },
-    React.createElement('span', { ref }, text)
+  const Tag = tag;
+  return (
+    <Tag className={className} style={style} aria-label={text}>
+      <SplitTextSpan ref={ref} text={text} />
+    </Tag>
   );
 }
 

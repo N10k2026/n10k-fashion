@@ -4,7 +4,8 @@ import { useCartStore, Product } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { X, ShoppingBag, Heart, Minus, Plus, ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { X, ShoppingBag, Heart, Minus, Plus, ChevronLeft, ChevronRight, Play, Ruler } from 'lucide-react';
+import SizeGuide from '@/components/n10k/SizeGuide';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 
 export default function ProductDetail() {
@@ -23,6 +24,7 @@ export default function ProductDetail() {
   // activeSlideIndex: -1 = video, 0+ = image index in currentImages
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [showDescription, setShowDescription] = useState(false);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const detailVideoRef = useRef<HTMLVideoElement>(null);
   const detailVideoRefMobile = useRef<HTMLVideoElement>(null);
   const longPressTimer = useRef<NodeJS.Timeout | null>(null);
@@ -168,12 +170,14 @@ export default function ProductDetail() {
   // Keyboard navigation for gallery
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (!selectedProduct || !isDetailOpen) return;
+    if (totalSlides <= 1) return;
+    const maxIdx = totalSlides - 1;
     if (e.key === 'ArrowLeft') {
-      navigateSlide('prev');
+      setActiveSlideIndex((prev) => (prev > 0 ? prev - 1 : maxIdx));
     } else if (e.key === 'ArrowRight') {
-      navigateSlide('next');
+      setActiveSlideIndex((prev) => (prev < maxIdx ? prev + 1 : 0));
     }
-  }, [selectedProduct, isDetailOpen, totalSlides, currentImages.length, hasVideo]);
+  }, [selectedProduct, isDetailOpen, totalSlides]);
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
@@ -277,9 +281,18 @@ export default function ProductDetail() {
 
           {/* Size Selection */}
           <div className="px-5 pb-3">
-            <p className="text-xs font-montserrat-bold text-white tracking-[0.06em] mb-1.5">
-              Talla: <span className="text-[#E30613]">{selectedSize}</span>
-            </p>
+            <div className="flex items-center justify-between mb-1.5">
+              <p className="text-xs font-montserrat-bold text-white tracking-[0.06em]">
+                Talla: <span className="text-[#E30613]">{selectedSize}</span>
+              </p>
+              <button
+                onClick={() => setSizeGuideOpen(true)}
+                className="flex items-center gap-1 text-[10px] text-gray-500 hover:text-[#E30613] transition-colors font-montserrat-bold tracking-wider uppercase cursor-pointer"
+              >
+                <Ruler className="h-3 w-3" />
+                Guía de tallas
+              </button>
+            </div>
             <div className="flex flex-wrap gap-2">
               {selectedProduct.sizes.map((size) => (
                 <button
@@ -563,9 +576,18 @@ export default function ProductDetail() {
 
             {/* Size Selection */}
             <div className="mb-4">
-              <p className="text-sm font-montserrat-bold text-white tracking-[0.06em] mb-2">
-                Talla: <span className="text-[#E30613]">{selectedSize}</span>
-              </p>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-montserrat-bold text-white tracking-[0.06em]">
+                  Talla: <span className="text-[#E30613]">{selectedSize}</span>
+                </p>
+                <button
+                  onClick={() => setSizeGuideOpen(true)}
+                  className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#E30613] transition-colors font-montserrat-bold tracking-wider uppercase cursor-pointer"
+                >
+                  <Ruler className="h-3.5 w-3.5" />
+                  Guía de tallas
+                </button>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {selectedProduct.sizes.map((size) => (
                   <button
@@ -727,6 +749,9 @@ export default function ProductDetail() {
           </div>
         </div>
       </DialogContent>
+
+      {/* Size Guide Modal */}
+      <SizeGuide isOpen={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} />
     </Dialog>
   );
 }
