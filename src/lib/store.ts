@@ -48,6 +48,8 @@ interface CartStore {
   isDetailOpen: boolean;
   selectedProduct: Product | null;
   preselectedColor: string | null;
+  // Recently viewed
+  recentlyViewed: string[];
   setOpen: (open: boolean) => void;
   setDetailOpen: (open: boolean) => void;
   setSelectedProduct: (product: Product | null) => void;
@@ -66,6 +68,8 @@ interface CartStore {
   toggleWishlistItem: (productId: string, colorName: string) => void;
   removeWishlistItem: (productId: string, colorName: string) => void;
   clearWishlist: () => void;
+  addRecentlyViewed: (productId: string) => void;
+  clearRecentlyViewed: () => void;
 }
 
 export const useCartStore = create<CartStore>()(
@@ -135,6 +139,8 @@ export const useCartStore = create<CartStore>()(
       totalPrice: () => get().items.reduce((sum, i) => sum + i.product.price * i.quantity, 0),
       // Wishlist implementation — product+color pairs
       wishlist: [],
+      // Recently viewed — stores product IDs (max 10)
+      recentlyViewed: [],
       isWishlistOpen: false,
       setWishlistOpen: (open) => set({ isWishlistOpen: open }),
       toggleWishlistItem: (productId, colorName) => {
@@ -150,6 +156,11 @@ export const useCartStore = create<CartStore>()(
         set({ wishlist: get().wishlist.filter((w) => !(w.productId === productId && w.colorName === colorName)) });
       },
       clearWishlist: () => set({ wishlist: [] }),
+      addRecentlyViewed: (productId) => {
+        const current = get().recentlyViewed.filter((id) => id !== productId);
+        set({ recentlyViewed: [productId, ...current].slice(0, 10) });
+      },
+      clearRecentlyViewed: () => set({ recentlyViewed: [] }),
       fetchProducts: async () => {
         const state = get();
         if (state.productsStatus === 'success' || fetchGuard.inProgress) return; // Already loaded or in progress
@@ -204,6 +215,7 @@ export const useCartStore = create<CartStore>()(
       partialize: (state) => ({
         items: state.items,
         wishlist: state.wishlist,
+        recentlyViewed: state.recentlyViewed,
       }),
     }
   )

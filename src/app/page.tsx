@@ -9,6 +9,8 @@ import CartSidebar from '@/components/n10k/CartSidebar';
 import WishlistSidebar from '@/components/n10k/WishlistSidebar';
 import AboutSection from '@/components/n10k/AboutSection';
 import TestimonialsSection from '@/components/n10k/TestimonialsSection';
+import StatsSection from '@/components/n10k/StatsSection';
+import RecentlyViewedSection from '@/components/n10k/RecentlyViewedSection';
 import NewsletterSection from '@/components/n10k/NewsletterSection';
 import Footer from '@/components/n10k/Footer';
 import InteractiveBackground from '@/components/n10k/InteractiveBackground';
@@ -63,6 +65,9 @@ export default function Home() {
 
           <ProductGrid />
 
+          {/* Recently Viewed Products */}
+          <RecentlyViewedSection />
+
           {/* Marquee 2: Between New Arrivals and About - BLACK banner */}
           <section className="py-1.5 sm:py-7 bg-[#000000] border-y border-white/5 relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-[#E30613]/5 via-transparent to-[#E30613]/5 pointer-events-none" />
@@ -73,6 +78,9 @@ export default function Home() {
               separator="◆"
             />
           </section>
+
+          {/* Stats Counter Section */}
+          <StatsSection />
 
           {/* Testimonials Section */}
           <TestimonialsSection />

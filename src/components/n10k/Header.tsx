@@ -299,28 +299,60 @@ export default function Header() {
         )}
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile Menu - Slide in from right */}
       {menuOpen && (
-        <div className="md:hidden bg-[#000000]/98 backdrop-blur-lg border-t border-white/5 animate-slide-up">
-          <nav className="flex flex-col px-6 py-4 gap-1">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={(e) => { e.preventDefault(); handleNavClick(link.href); }}
-                className="text-base font-montserrat-bold text-gray-300 hover:text-[#E30613] transition-colors py-3 border-b border-white/5 tracking-[0.08em]"
+        <div className="md:hidden fixed inset-0 top-16 z-50 pointer-events-none">
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm pointer-events-auto animate-fade-in"
+            onClick={() => setMenuOpen(false)}
+          />
+          {/* Menu panel */}
+          <nav className="absolute right-0 top-0 h-full w-72 bg-[#0D0D0D]/98 backdrop-blur-2xl border-l border-white/5 pointer-events-auto animate-slide-in-right">
+            <div className="flex flex-col px-5 py-6 gap-1">
+              {/* User info at top */}
+              {user && (
+                <div className="flex items-center gap-3 pb-4 mb-2 border-b border-white/5">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#E30613] to-[#ff4d4f] flex items-center justify-center">
+                    <span className="text-xs font-montserrat-black text-white">{user.name.charAt(0).toUpperCase()}</span>
+                  </div>
+                  <div>
+                    <p className="text-white text-sm font-montserrat-bold">{user.name}</p>
+                    <p className="text-gray-500 text-[10px]">{user.email}</p>
+                  </div>
+                </div>
+              )}
+
+              {navLinks.map((link) => {
+                const isActive = typeof window !== 'undefined' && window.location.hash === link.href;
+                return (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={(e) => { e.preventDefault(); handleNavClick(link.href); }}
+                    className={`flex items-center gap-3 text-sm font-montserrat-bold py-3 px-3 rounded-xl transition-all duration-200 tracking-[0.06em] ${
+                      isActive
+                        ? 'text-[#E30613] bg-[#E30613]/10'
+                        : 'text-gray-300 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
+
+              {/* Divider */}
+              <div className="h-px bg-white/5 my-2" />
+
+              {/* Account */}
+              <button
+                onClick={handleAccountClick}
+                className="flex items-center gap-3 text-sm font-montserrat-bold text-gray-300 hover:text-[#E30613] transition-colors py-3 px-3 rounded-xl hover:bg-white/5 tracking-[0.06em] cursor-pointer"
               >
-                {link.label}
-              </a>
-            ))}
-            {/* Account in mobile menu */}
-            <button
-              onClick={handleAccountClick}
-              className="flex items-center gap-3 text-base font-montserrat-bold text-gray-300 hover:text-[#E30613] transition-colors py-3 tracking-[0.08em]"
-            >
-              <User className="h-5 w-5" />
-              {user ? 'Mi Cuenta' : 'Iniciar Sesión'}
-            </button>
+                <User className="h-4 w-4" />
+                {user ? 'Mi Cuenta' : 'Iniciar Sesión'}
+              </button>
+            </div>
           </nav>
         </div>
       )}

@@ -16,6 +16,7 @@ export default function ProductDetail() {
   const addItem = useCartStore((state) => state.addItem);
   const toggleWishlistItem = useCartStore((state) => state.toggleWishlistItem);
   const wishlist = useCartStore((state) => state.wishlist);
+  const addRecentlyViewed = useCartStore((state) => state.addRecentlyViewed);
   // Track whether the user has manually changed size/color (overrides defaults)
   const [userSelectedSize, setUserSelectedSize] = useState<string | null>(null);
   const [userSelectedColor, setUserSelectedColor] = useState<string | null>(null);
@@ -75,6 +76,13 @@ export default function ProductDetail() {
       setShowDescription(false);
     }
   }
+
+  // Track recently viewed (must be in useEffect to avoid setState-during-render warning)
+  useEffect(() => {
+    if (currentProductId) {
+      addRecentlyViewed(currentProductId);
+    }
+  }, [currentProductId, addRecentlyViewed]);
 
   // Auto-play video when video slide is active, pause when switching away
   useEffect(() => {
