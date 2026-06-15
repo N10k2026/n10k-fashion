@@ -17,19 +17,19 @@ export function Toaster() {
     <ToastProvider>
       {toasts.map(function ({ id, title, description, action, ...props }) {
         return (
-          <Toast key={id} {...props}>
+          <Toast key={id} {...props} className="bg-[#1A1A1A] border-[#E30613]/30 text-white">
             <div className="grid gap-1">
-              {title && <ToastTitle>{title}</ToastTitle>}
+              {title && <ToastTitle className="text-white font-montserrat-bold text-sm tracking-wide">{title}</ToastTitle>}
               {description && (
-                <ToastDescription>{description}</ToastDescription>
+                <ToastDescription className="text-white/60 text-xs font-montserrat-medium">{description}</ToastDescription>
               )}
             </div>
             {action}
-            <ToastClose />
+            <ToastClose className="text-white/40 hover:text-white" />
           </Toast>
         )
       })}
-      <ToastViewport />
+      <ToastViewport className="sm:bottom-4 sm:right-4" />
     </ToastProvider>
   )
 }

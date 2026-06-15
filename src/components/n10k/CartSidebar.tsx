@@ -103,7 +103,7 @@ const CartSidebar = function CartSidebar() {
                 return (
                 <div
                   key={`${item.product.id}-${item.selectedSize}-${item.selectedColor}`}
-                  className="flex gap-4 bg-[#1A1A1A] p-3 border border-white/5"
+                  className="cart-item-enter flex gap-4 bg-[#1A1A1A] p-3 border border-white/5"
                 >
                   <div className="w-20 h-24 flex-shrink-0 overflow-hidden">
                     <img
@@ -137,6 +137,7 @@ const CartSidebar = function CartSidebar() {
                         onClick={() =>
                           removeItem(item.product.id, item.selectedSize, item.selectedColor)
                         }
+                        aria-label="Eliminar del carrito"
                       >
                         <Trash2 className="h-3 w-3" />
                       </Button>
@@ -153,6 +154,7 @@ const CartSidebar = function CartSidebar() {
                               item.quantity - 1
                             )
                           }
+                          aria-label="Reducir cantidad"
                         >
                           <Minus className="h-3 w-3" />
                         </button>
@@ -169,6 +171,7 @@ const CartSidebar = function CartSidebar() {
                               item.quantity + 1
                             )
                           }
+                          aria-label="Aumentar cantidad"
                         >
                           <Plus className="h-3 w-3" />
                         </button>

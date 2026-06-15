@@ -1084,3 +1084,222 @@ body.is-loading {
     animation: none !important;
   }
 }
+
+/* ========================================
+   SKELETON LOADING CARDS
+   Professional shimmer effect for product grid
+   ======================================== */
+
+@keyframes skeleton-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-card {
+  background: #1A1A1A;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+@media (min-width: 640px) {
+  .skeleton-card {
+    border-radius: 24px;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #1A1A1A 0%,
+    #252525 20%,
+    #2A2A2A 40%,
+    #252525 60%,
+    #1A1A1A 80%,
+    #1A1A1A 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.8s ease-in-out infinite;
+}
+
+.skeleton-image {
+  aspect-ratio: 4/5;
+  border-radius: 12px 12px 0 0;
+}
+
+@media (min-width: 640px) {
+  .skeleton-image {
+    border-radius: 24px 24px 0 0;
+  }
+}
+
+.skeleton-text {
+  height: 12px;
+  border-radius: 4px;
+  width: 70%;
+}
+
+.skeleton-text-short {
+  height: 10px;
+  border-radius: 4px;
+  width: 45%;
+}
+
+.skeleton-price {
+  height: 14px;
+  border-radius: 4px;
+  width: 35%;
+}
+
+.skeleton-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* ========================================
+   CART & WISHLIST ITEM ENTRANCE ANIMATIONS
+   ======================================== */
+
+@keyframes cart-item-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(30px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.cart-item-enter {
+  animation: cart-item-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes wishlist-item-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.wishlist-item-enter {
+  animation: wishlist-item-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Reduced motion: disable skeleton & cart animations */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none !important;
+  }
+  .cart-item-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .wishlist-item-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ========================================
+   PRODUCT CARD BELOW-IMAGE INFO SECTION
+   Visible info strip below product image
+   ======================================== */
+
+.product-card-info {
+  padding: 10px 10px 12px;
+  background: #111111;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 0 0 12px 12px;
+}
+
+@media (min-width: 640px) {
+  .product-card-info {
+    padding: 12px 14px 14px;
+    border-radius: 0 0 24px 24px;
+  }
+}
+
+/* ========================================
+   PRODUCT CARD IMAGE ZOOM ON HOVER
+   Subtle premium zoom effect before blur
+   ======================================== */
+
+.product-card-image {
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              brightness 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .group:hover .product-card-image {
+    transform: scale(1.05);
+    filter: blur(5px);
+    brightness: 0.5;
+  }
+}
+
+/* ========================================
+   SORT DROPDOWN STYLING
+   ======================================== */
+
+.sort-dropdown {
+  position: relative;
+}
+
+.sort-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 4px;
+  min-width: 200px;
+  background: #1A1A1A;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 4px;
+  z-index: 50;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translateY(-8px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.sort-dropdown-menu.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.sort-dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.6);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sort-dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: white;
+}
+
+.sort-dropdown-item.active {
+  color: #E30613;
+  background: rgba(227, 6, 19, 0.08);
+}

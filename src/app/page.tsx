@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import Header from '@/components/n10k/Header';
 import HeroSection from '@/components/n10k/HeroSection';
+import FeaturedProducts from '@/components/n10k/FeaturedProducts';
 import ProductGrid from '@/components/n10k/ProductGrid';
 import ProductDetail from '@/components/n10k/ProductDetail';
 import CartSidebar from '@/components/n10k/CartSidebar';
@@ -17,6 +18,7 @@ import InteractiveBackground from '@/components/n10k/InteractiveBackground';
 import FloatingNavBar from '@/components/n10k/FloatingNavBar';
 import AuthModal from '@/components/n10k/AuthModal';
 import BackToTop from '@/components/n10k/BackToTop';
+import CookieConsent from '@/components/n10k/CookieConsent';
 import { Marquee } from '@/components/n10k/TextAnimations';
 import dynamic from 'next/dynamic';
 
@@ -62,6 +64,9 @@ export default function Home() {
               separator="✦"
             />
           </section>
+
+          {/* Featured Products Banner */}
+          <FeaturedProducts />
 
           <ProductGrid />
 
@@ -117,6 +122,9 @@ export default function Home() {
 
       {/* Back to top button */}
       <BackToTop />
+
+      {/* Cookie consent banner */}
+      <CookieConsent />
 
       {/* Modals */}
       <ProductDetail />

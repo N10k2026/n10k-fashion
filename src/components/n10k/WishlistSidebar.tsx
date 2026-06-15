@@ -6,6 +6,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import React from 'react';
 import { Heart, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useMemo } from 'react';
+import { toast } from '@/hooks/use-toast';
 
 /** Get images for a given product and color name */
 function getImagesForColor(product: Product, colorName: string): string[] {
@@ -85,7 +86,7 @@ const WishlistSidebar = function WishlistSidebar() {
                 return (
                   <div
                     key={`${product.id}-${colorName}`}
-                    className="flex gap-4 bg-[#1A1A1A] p-3 border border-white/5 group hover:border-[#E30613]/20 transition-colors"
+                    className="wishlist-item-enter flex gap-4 bg-[#1A1A1A] p-3 border border-white/5 group hover:border-[#E30613]/20 transition-colors"
                   >
                     {/* Product image */}
                     <div
@@ -130,6 +131,7 @@ const WishlistSidebar = function WishlistSidebar() {
                           size="icon"
                           className="h-6 w-6 text-gray-500 hover:text-[#E30613] -mt-1 -mr-1"
                           onClick={() => removeWishlistItem(product.id, colorName)}
+                          aria-label="Quitar de favoritos"
                         >
                           <Trash2 className="h-3 w-3" />
                         </Button>
@@ -156,6 +158,10 @@ const WishlistSidebar = function WishlistSidebar() {
                               quantity: 1,
                               selectedSize: product.sizes[0],
                               selectedColor: colorName,
+                            });
+                            toast({
+                              title: 'Agregado al carrito',
+                              description: `${product.name} — ${colorName}`,
                             });
                           }}
                         >

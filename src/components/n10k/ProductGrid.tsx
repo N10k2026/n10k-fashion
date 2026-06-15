@@ -3,14 +3,48 @@
 import React from 'react';
 import { Product, useCartStore, categories, FetchStatus, fetchGuard } from '@/lib/store';
 import { Badge } from '@/components/ui/badge';
-import { Heart, ShoppingBag, ArrowRight, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowRight, AlertCircle, RefreshCw, ChevronDown } from 'lucide-react';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useMouseGlow } from '@/hooks/use-scroll-animation';
 import { SplitWords, BlurIn } from '@/components/n10k/TextAnimations';
 import { gsap, ScrollTrigger } from '@/lib/gsap-init';
+import { toast } from '@/hooks/use-toast';
+
+type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'newest' | 'name-asc';
+
+const sortOptions: { value: SortOption; label: string }[] = [
+  { value: 'featured', label: 'Destacados' },
+  { value: 'price-asc', label: 'Precio: Menor a Mayor' },
+  { value: 'price-desc', label: 'Precio: Mayor a Menor' },
+  { value: 'newest', label: 'Más Recientes' },
+  { value: 'name-asc', label: 'Nombre: A-Z' },
+];
+
+/** Skeleton loading card — matches the product card layout */
+function SkeletonCard() {
+  return (
+    <div className="skeleton-card">
+      <div className="skeleton-image skeleton-shimmer" />
+      <div className="product-card-info">
+        <div className="skeleton-text skeleton-shimmer mb-2" />
+        <div className="flex items-center justify-between">
+          <div className="skeleton-price skeleton-shimmer" />
+          <div className="flex gap-1.5">
+            <div className="skeleton-dot skeleton-shimmer" />
+            <div className="skeleton-dot skeleton-shimmer" />
+            <div className="skeleton-dot skeleton-shimmer" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function ProductGrid() {
   const [activeCategory, setActiveCategory] = useState('Todos');
+  const [sortBy, setSortBy] = useState<SortOption>('featured');
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = useRef<HTMLDivElement>(null);
   const products = useCartStore((state) => state.products);
   const productsStatus = useCartStore((state) => state.productsStatus);
   const productsError = useCartStore((state) => state.productsError);
@@ -27,6 +61,19 @@ export default function ProductGrid() {
     fetchProducts();
   }, [fetchProducts]);
 
+  // Close sort dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (sortRef.current && !sortRef.current.contains(e.target as Node)) {
+        setSortOpen(false);
+      }
+    }
+    if (sortOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [sortOpen]);
+
   // Retry handler — resets status and refetches
   const handleRetry = useCallback(() => {
     useCartStore.setState({ productsStatus: 'idle' as FetchStatus, productsError: null });
@@ -42,11 +89,36 @@ export default function ProductGrid() {
     [products, activeCategory]
   );
 
+  // Sort filtered products based on sortBy
+  const sortedProducts = useMemo(() => {
+    const sorted = [...filteredProducts];
+    switch (sortBy) {
+      case 'price-asc':
+        sorted.sort((a, b) => a.price - b.price);
+        break;
+      case 'price-desc':
+        sorted.sort((a, b) => b.price - a.price);
+        break;
+      case 'newest':
+        sorted.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+        break;
+      case 'name-asc':
+        sorted.sort((a, b) => a.name.localeCompare(b.name));
+        break;
+      case 'featured':
+      default:
+        // Default order (featured): best sellers first, then by id
+        sorted.sort((a, b) => (b.isBestSeller ? 1 : 0) - (a.isBestSeller ? 1 : 0));
+        break;
+    }
+    return sorted;
+  }, [filteredProducts, sortBy]);
+
   // When a specific category is selected, expand products by color
   // Each color variant becomes its own card
   const colorExpandedProducts = useMemo(() => {
     if (activeCategory === 'Todos') return [];
-    return filteredProducts.flatMap((product) =>
+    return sortedProducts.flatMap((product) =>
       product.colors.map((color) => ({
         product,
         color,
@@ -54,7 +126,7 @@ export default function ProductGrid() {
         key: `${product.id}-${color.name}`,
       }))
     );
-  }, [filteredProducts, activeCategory]);
+  }, [sortedProducts, activeCategory]);
 
   // PERF-5: Memoize new products
   const newProducts = useMemo(
@@ -72,6 +144,10 @@ export default function ProductGrid() {
       selectedSize: product.sizes[0],
       selectedColor: colorName || product.colors[0].name,
     });
+    toast({
+      title: 'Agregado al carrito',
+      description: `${product.name} — ${colorName || product.colors[0].name}`,
+    });
   }, [addItem]);
 
   const handleViewDetail = useCallback((product: Product, colorName?: string) => {
@@ -82,7 +158,16 @@ export default function ProductGrid() {
 
   const handleToggleWishlist = useCallback((productId: string, colorName: string) => {
     toggleWishlistItem(productId, colorName);
-  }, [toggleWishlistItem]);
+    const isCurrentlyWished = wishlistSet.has(`${productId}|${colorName}`);
+    if (!isCurrentlyWished) {
+      toast({
+        title: 'Agregado a favoritos',
+        description: `Se guardó en tu lista de deseos`,
+      });
+    }
+  }, [toggleWishlistItem, wishlistSet]);
+
+  const activeSortLabel = sortOptions.find((o) => o.value === sortBy)?.label || 'Destacados';
 
   return (
     <>
@@ -116,9 +201,9 @@ export default function ProductGrid() {
               </p>
             </BlurIn>
 
-            {/* Category Filters — Desine-style minimal buttons */}
+            {/* Category Filters + Sort Controls */}
             <BlurIn delay={0.5} duration={0.8}>
-              <div className="flex flex-wrap gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 {categories.map((cat) => (
                   <button
                     key={cat}
@@ -132,15 +217,43 @@ export default function ProductGrid() {
                     {cat}
                   </button>
                 ))}
+
+                {/* Sort Dropdown */}
+                {productsStatus === 'success' && filteredProducts.length > 0 && (
+                  <div ref={sortRef} className="sort-dropdown ml-auto">
+                    <button
+                      className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 text-[.65rem] sm:text-[.7rem] font-montserrat-semibold tracking-[.08em] uppercase transition-all duration-200 cursor-pointer border border-white/10 text-gray-500 hover:text-white hover:border-white/25"
+                      onClick={() => setSortOpen(!sortOpen)}
+                    >
+                      <span className="hidden sm:inline">Ordenar:</span> {activeSortLabel}
+                      <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${sortOpen ? 'rotate-180' : ''}`} />
+                    </button>
+                    <div className={`sort-dropdown-menu ${sortOpen ? 'open' : ''}`}>
+                      {sortOptions.map((option) => (
+                        <button
+                          key={option.value}
+                          className={`sort-dropdown-item ${sortBy === option.value ? 'active' : ''}`}
+                          onClick={() => {
+                            setSortBy(option.value);
+                            setSortOpen(false);
+                          }}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </BlurIn>
           </div>
 
           {/* Product Grid - 2 Column Orvian Cascade */}
           {productsStatus === 'loading' && (
-            <div className="flex flex-col items-center justify-center py-20 gap-4">
-              <Loader2 className="h-8 w-8 text-[#E30613] animate-spin" />
-              <p className="text-white/50 text-sm font-montserrat-medium tracking-wider">Cargando productos...</p>
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <SkeletonCard key={i} />
+              ))}
             </div>
           )}
 
@@ -164,9 +277,9 @@ export default function ProductGrid() {
             </div>
           )}
 
-          {productsStatus === 'success' && activeCategory === 'Todos' && filteredProducts.length > 0 && (
+          {productsStatus === 'success' && activeCategory === 'Todos' && sortedProducts.length > 0 && (
             <div className="grid grid-cols-2 gap-2 sm:gap-3 items-start">
-              {filteredProducts.map((product, index) => {
+              {sortedProducts.map((product, index) => {
                 const colIndex = index % 2;
                 const staggerOffset = colIndex * 80;
 
@@ -294,14 +407,14 @@ function ProductCard({
         style={{ '--glow-x': '50%', '--glow-y': '50%' } as React.CSSProperties}
         onClick={() => onViewDetail(product, activeColor)}
       >
-        {/* Image Area with Frosted Blur Effect */}
+        {/* Image Area with Zoom + Frosted Blur Effect */}
         <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12px] sm:rounded-t-[24px]">
-          {/* Primary image - gets blurred on hover */}
+          {/* Primary image - zooms and blurs on hover */}
           <img
             key={`primary-${activeColor}`}
             src={currentImages[0]}
             alt={product.name}
-            className="w-full h-full object-cover transition-all duration-700 ease-out sm:group-hover:brightness-50 sm:group-hover:blur-[5px]"
+            className="product-card-image w-full h-full object-cover"
           />
 
           {/* Badges - always visible at top-left */}
@@ -436,6 +549,46 @@ function ProductCard({
             </div>
           </div>
         </div>
+
+        {/* Below-Image Info Section — always visible */}
+        <div className="product-card-info">
+          <p className="text-white text-[11px] sm:text-xs font-montserrat-bold tracking-[0.04em] truncate mb-1.5">
+            {product.name}
+          </p>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <span className="text-white text-[11px] sm:text-xs font-montserrat-black">
+                ${product.price.toFixed(2)}
+              </span>
+              {product.originalPrice && (
+                <span className="text-white/30 text-[9px] sm:text-[10px] line-through">
+                  ${product.originalPrice.toFixed(2)}
+                </span>
+              )}
+            </div>
+            {product.colors.length > 1 && (
+              <div className="flex gap-1">
+                {product.colors.slice(0, 4).map((color) => (
+                  <span
+                    key={color.name}
+                    className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full border transition-all duration-200 ${
+                      activeColor === color.name
+                        ? 'border-white/60 scale-110'
+                        : 'border-white/15'
+                    }`}
+                    style={{ backgroundColor: color.hex }}
+                    title={color.name}
+                  />
+                ))}
+                {product.colors.length > 4 && (
+                  <span className="text-white/30 text-[8px] sm:text-[9px] self-center ml-0.5">
+                    +{product.colors.length - 4}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -507,7 +660,7 @@ function ColorProductCard({
             key={`primary-${color.name}`}
             src={images[0]}
             alt={`${product.name} — ${color.name}`}
-            className="w-full h-full object-cover transition-all duration-700 ease-out sm:group-hover:brightness-50 sm:group-hover:blur-[5px]"
+            className="product-card-image w-full h-full object-cover"
           />
 
           {/* Badges */}
@@ -625,6 +778,32 @@ function ColorProductCard({
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Below-Image Info Section — always visible */}
+        <div className="product-card-info">
+          <p className="text-white text-[11px] sm:text-xs font-montserrat-bold tracking-[0.04em] truncate mb-1.5">
+            {product.name}
+          </p>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <span className="text-white text-[11px] sm:text-xs font-montserrat-black">
+                ${product.price.toFixed(2)}
+              </span>
+              {product.originalPrice && (
+                <span className="text-white/30 text-[9px] sm:text-[10px] line-through">
+                  ${product.originalPrice.toFixed(2)}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-1">
+              <span
+                className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full border border-white/20"
+                style={{ backgroundColor: color.hex }}
+              />
+              <span className="text-white/40 text-[9px] sm:text-[10px] capitalize">{color.name}</span>
             </div>
           </div>
         </div>

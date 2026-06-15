@@ -4,9 +4,11 @@ import { useCartStore, Product } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { X, ShoppingBag, Heart, Minus, Plus, ChevronLeft, ChevronRight, Play, Ruler } from 'lucide-react';
+import { X, ShoppingBag, Heart, Minus, Plus, ChevronLeft, ChevronRight, Play, Ruler, Share2, Link2, MessageCircle } from 'lucide-react';
 import SizeGuide from '@/components/n10k/SizeGuide';
+
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { toast } from '@/hooks/use-toast';
 
 export default function ProductDetail() {
   const isDetailOpen = useCartStore((state) => state.isDetailOpen);
@@ -74,6 +76,7 @@ export default function ProductDetail() {
       // Start at first image
       setActiveSlideIndex(0);
       setShowDescription(false);
+      setShareOpen(false);
     }
   }
 
@@ -117,8 +120,64 @@ export default function ProductDetail() {
       selectedSize,
       selectedColor,
     });
+    toast({
+      title: 'Agregado al carrito',
+      description: `${selectedProduct.name} — ${selectedColor}`,
+    });
     setDetailOpen(false);
   }, [selectedProduct, selectedSize, selectedColor, quantity, addItem, setDetailOpen]);
+
+  // Share handlers
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareRef = useRef<HTMLDivElement>(null);
+
+  // Close share dropdown on click outside
+  useEffect(() => {
+    if (!shareOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (shareRef.current && !shareRef.current.contains(e.target as Node)) {
+        setShareOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [shareOpen]);
+
+  const handleCopyLink = useCallback(async () => {
+    const url = window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast({ title: 'Enlace copiado', description: 'El enlace del producto se copió al portapapeles' });
+    } catch {
+      toast({ title: 'Error', description: 'No se pudo copiar el enlace' });
+    }
+    setShareOpen(false);
+  }, []);
+
+  const handleShareWhatsApp = useCallback(() => {
+    if (!selectedProduct) return;
+    const url = window.location.href;
+    const text = `¡Mira este producto de N10K! ${selectedProduct.name} - $${selectedProduct.price.toFixed(2)}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank');
+    setShareOpen(false);
+  }, [selectedProduct]);
+
+  const handleShareTwitter = useCallback(() => {
+    if (!selectedProduct) return;
+    const url = window.location.href;
+    const text = `¡Mira esto de N10K! ${selectedProduct.name}`;
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
+    setShareOpen(false);
+  }, [selectedProduct]);
+
+  // Related products (same category, excluding current product)
+  const products = useCartStore((state) => state.products);
+  const relatedProducts = useMemo(() => {
+    if (!selectedProduct) return [];
+    return products
+      .filter((p) => p.category === selectedProduct.category && p.id !== selectedProduct.id)
+      .slice(0, 3);
+  }, [products, selectedProduct]);
 
   // Long press handlers for description overlay
   const handleTouchStart = useCallback(() => {
@@ -225,7 +284,11 @@ export default function ProductDetail() {
               }`}
               onClick={(e) => {
                 e.stopPropagation();
+                const wasWished = isWished;
                 toggleWishlistItem(selectedProduct.id, selectedColor);
+                if (!wasWished) {
+                  toast({ title: 'Agregado a favoritos', description: `Se guardó en tu lista de deseos` });
+                }
                 setHeartAnimating(true);
                 setTimeout(() => setHeartAnimating(false), 700);
               }}
@@ -243,6 +306,41 @@ export default function ProductDetail() {
             >
               <X className="h-4 w-4" />
             </button>
+            {/* Share button - mobile */}
+            <div className="relative" ref={shareRef}>
+              <button
+                className="flex-shrink-0 w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/40 hover:text-[#E30613] hover:border-[#E30613]/30 transition-all duration-300 cursor-pointer"
+                aria-label="Compartir producto"
+                onClick={() => setShareOpen(!shareOpen)}
+              >
+                <Share2 className="h-4 w-4" />
+              </button>
+              {shareOpen && (
+                <div className="absolute right-0 top-full mt-2 bg-[#1A1A1A] border border-white/10 rounded-xl p-2 w-48 z-50 shadow-2xl shadow-black/50">
+                  <button
+                    onClick={() => { handleCopyLink(); setShareOpen(false); }}
+                    className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                  >
+                    <Link2 className="h-4 w-4" />
+                    Copiar enlace
+                  </button>
+                  <button
+                    onClick={() => { handleShareWhatsApp(); setShareOpen(false); }}
+                    className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                  >
+                    <MessageCircle className="h-4 w-4 text-green-500" />
+                    WhatsApp
+                  </button>
+                  <button
+                    onClick={() => { handleShareTwitter(); setShareOpen(false); }}
+                    className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                  >
+                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    X (Twitter)
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Price */}
@@ -330,6 +428,7 @@ export default function ProductDetail() {
                   size="icon"
                   className="text-white hover:text-[#E30613] hover:bg-transparent h-9 w-9 cursor-pointer"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  aria-label="Reducir cantidad"
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </Button>
@@ -341,6 +440,7 @@ export default function ProductDetail() {
                   size="icon"
                   className="text-white hover:text-[#E30613] hover:bg-transparent h-9 w-9 cursor-pointer"
                   onClick={() => setQuantity(quantity + 1)}
+                  aria-label="Aumentar cantidad"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </Button>
@@ -401,12 +501,14 @@ export default function ProductDetail() {
                   <button
                     className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center hover:bg-[#E30613]/80 transition-all duration-300 cursor-pointer z-10"
                     onClick={() => navigateSlide('prev')}
+                    aria-label="Imagen anterior"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
                   <button
                     className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center hover:bg-[#E30613]/80 transition-all duration-300 cursor-pointer z-10"
                     onClick={() => navigateSlide('next')}
+                    aria-label="Siguiente imagen"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -477,9 +579,45 @@ export default function ProductDetail() {
               disabled={!selectedSize || !selectedColor}
             >
               <ShoppingBag className="h-5 w-5 mr-2 flex-shrink-0" />
-              Add to Cart
+              Agregar al Carrito
             </Button>
           </div>
+
+          {/* Customers Also Viewed - Mobile */}
+          {relatedProducts.length > 0 && (
+            <div className="px-5 py-4 bg-[#0A0A0A] border-t border-white/5">
+              <p className="text-xs font-montserrat-bold text-white/60 tracking-[0.12em] uppercase mb-3">
+                Clientes también vieron
+              </p>
+              <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+                {relatedProducts.map((rp) => (
+                  <button
+                    key={rp.id}
+                    className="flex-shrink-0 w-28 text-left cursor-pointer group"
+                    onClick={() => {
+                      setSelectedProduct(rp);
+                      setPreselectedColor(null);
+                    }}
+                  >
+                    <div className="relative aspect-[3/4] rounded-lg overflow-hidden bg-[#1A1A1A] border border-white/5 group-hover:border-[#E30613]/30 transition-all duration-300">
+                      <img
+                        src={rp.image}
+                        alt={rp.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                      />
+                    </div>
+                    <p className="text-white text-[10px] font-montserrat-bold truncate mt-1.5 group-hover:text-[#E30613] transition-colors">
+                      {rp.name}
+                    </p>
+                    <p className="text-[#E30613] text-[11px] font-montserrat-extrabold">
+                      ${rp.price.toFixed(2)}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* ===== DESKTOP LAYOUT (side-by-side) ===== */}
@@ -505,7 +643,11 @@ export default function ProductDetail() {
                   }`}
                   onClick={(e) => {
                     e.stopPropagation();
+                    const wasWished = isWished;
                     toggleWishlistItem(selectedProduct.id, selectedColor);
+                    if (!wasWished) {
+                      toast({ title: 'Agregado a favoritos', description: `Se guardó en tu lista de deseos` });
+                    }
                     setHeartAnimating(true);
                     setTimeout(() => setHeartAnimating(false), 700);
                   }}
@@ -523,6 +665,41 @@ export default function ProductDetail() {
                 >
                   <X className="h-4 w-4" />
                 </button>
+                {/* Share button - desktop */}
+                <div className="relative" ref={shareRef}>
+                  <button
+                    className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/40 hover:text-[#E30613] hover:border-[#E30613]/30 transition-all duration-300 cursor-pointer"
+                    aria-label="Compartir producto"
+                    onClick={() => setShareOpen(!shareOpen)}
+                  >
+                    <Share2 className="h-4 w-4" />
+                  </button>
+                  {shareOpen && (
+                    <div className="absolute right-0 top-full mt-2 bg-[#1A1A1A] border border-white/10 rounded-xl p-2 w-48 z-50 shadow-2xl shadow-black/50">
+                      <button
+                        onClick={() => { handleCopyLink(); setShareOpen(false); }}
+                        className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                      >
+                        <Link2 className="h-4 w-4" />
+                        Copiar enlace
+                      </button>
+                      <button
+                        onClick={() => { handleShareWhatsApp(); setShareOpen(false); }}
+                        className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                      >
+                        <MessageCircle className="h-4 w-4 text-green-500" />
+                        WhatsApp
+                      </button>
+                      <button
+                        onClick={() => { handleShareTwitter(); setShareOpen(false); }}
+                        className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                      >
+                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        X (Twitter)
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -625,6 +802,7 @@ export default function ProductDetail() {
                     size="icon"
                     className="text-white hover:text-[#E30613] hover:bg-transparent h-10 w-10 cursor-pointer"
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    aria-label="Reducir cantidad"
                   >
                     <Minus className="h-4 w-4" />
                   </Button>
@@ -636,6 +814,7 @@ export default function ProductDetail() {
                     size="icon"
                     className="text-white hover:text-[#E30613] hover:bg-transparent h-10 w-10 cursor-pointer"
                     onClick={() => setQuantity(quantity + 1)}
+                    aria-label="Aumentar cantidad"
                   >
                     <Plus className="h-4 w-4" />
                   </Button>
@@ -676,12 +855,14 @@ export default function ProductDetail() {
                   <button
                     className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center hover:bg-[#E30613]/80 transition-all duration-300 hover:scale-110 cursor-pointer"
                     onClick={() => navigateSlide('prev')}
+                    aria-label="Imagen anterior"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
                   <button
                     className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center hover:bg-[#E30613]/80 transition-all duration-300 hover:scale-110 cursor-pointer"
                     onClick={() => navigateSlide('next')}
+                    aria-label="Siguiente imagen"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
@@ -751,11 +932,47 @@ export default function ProductDetail() {
                 disabled={!selectedSize || !selectedColor}
               >
                 <ShoppingBag className="h-5 w-5 mr-2 flex-shrink-0" />
-                Add to Cart
+                Agregar al Carrito
               </Button>
             </div>
           </div>
         </div>
+
+        {/* Customers Also Viewed - Desktop */}
+        {relatedProducts.length > 0 && (
+          <div className="hidden md:block border-t border-white/5 bg-[#0A0A0A] px-6 md:px-8 py-5">
+            <p className="text-xs font-montserrat-bold text-white/60 tracking-[0.12em] uppercase mb-3">
+              Clientes también vieron
+            </p>
+            <div className="flex gap-4">
+              {relatedProducts.map((rp) => (
+                <button
+                  key={rp.id}
+                  className="flex-1 max-w-[180px] text-left cursor-pointer group"
+                  onClick={() => {
+                    setSelectedProduct(rp);
+                    setPreselectedColor(null);
+                  }}
+                >
+                  <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-[#1A1A1A] border border-white/5 group-hover:border-[#E30613]/30 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-[#E30613]/10">
+                    <img
+                      src={rp.image}
+                      alt={rp.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                  </div>
+                  <p className="text-white text-xs font-montserrat-bold truncate mt-2 group-hover:text-[#E30613] transition-colors">
+                    {rp.name}
+                  </p>
+                  <p className="text-[#E30613] text-sm font-montserrat-extrabold">
+                    ${rp.price.toFixed(2)}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </DialogContent>
 
       {/* Size Guide Modal */}

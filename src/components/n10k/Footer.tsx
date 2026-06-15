@@ -1,6 +1,6 @@
 'use client';
 
-import { Instagram, Facebook, Twitter, Mail, MapPin, Phone } from 'lucide-react';
+import { Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import { useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { gsap, ScrollTrigger } from '@/lib/gsap-init';
@@ -76,18 +76,13 @@ export default function Footer() {
                 <Instagram className="h-3 w-3" />
               </a>
               <a
-                href="#"
+                href="https://www.tiktok.com/@n10kstore"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-7 h-7 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 transition-all duration-300 rounded-lg"
-                aria-label="Facebook"
+                aria-label="TikTok"
               >
-                <Facebook className="h-3 w-3" />
-              </a>
-              <a
-                href="#"
-                className="w-7 h-7 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 transition-all duration-300 rounded-lg"
-                aria-label="Twitter"
-              >
-                <Twitter className="h-3 w-3" />
+                <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.73a8.19 8.19 0 004.76 1.52v-3.4a4.85 4.85 0 01-1-.16z"/></svg>
               </a>
             </div>
           </div>
@@ -156,18 +151,13 @@ export default function Footer() {
                 <Instagram className="h-4 w-4" />
               </a>
               <a
-                href="#"
+                href="https://www.tiktok.com/@n10kstore"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-9 h-9 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 transition-all duration-300 rounded-lg"
-                aria-label="Facebook"
+                aria-label="TikTok"
               >
-                <Facebook className="h-4 w-4" />
-              </a>
-              <a
-                href="#"
-                className="w-9 h-9 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 transition-all duration-300 rounded-lg"
-                aria-label="Twitter"
-              >
-                <Twitter className="h-4 w-4" />
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.73a8.19 8.19 0 004.76 1.52v-3.4a4.85 4.85 0 01-1-.16z"/></svg>
               </a>
             </div>
           </div>
