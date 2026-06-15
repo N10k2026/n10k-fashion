@@ -387,3 +387,46 @@ Stage Summary:
 - Zero lint errors (0 errors, 0 warnings)
 - Dev server: stable, all routes 200
 - All text in Spanish, N10K brand identity maintained (#E30613, dark-only theme)
+
+---
+
+Task ID: 15
+Agent: Main Agent
+Task: Add scroll-driven video hero section after loading screen
+
+Work Log:
+- Analyzed user's Behance reference (Hoddie Website by Saurabh Pansari) — premium fashion brand hero with full-screen product video
+- Optimized uploaded video "Hero banner-.mp4" (3.9MB, 1928x1072, 24fps):
+  - Created high-quality 1080p version: hero-banner-hq.mp4 (7MB, 1920x1080, 24fps, CRF 18)
+  - Created 60fps version: hero-banner-60fps.mp4 (9MB, 1920x1080, 60fps, CRF 18, fps filter for frame duplication)
+- Created ScrollVideoHero component (src/components/n10k/ScrollVideoHero.tsx):
+  - Full-screen video hero that appears after the loading screen
+  - CSS keyframe entrance animation: translate3d(-370px, 50px, 390px) rotate3d(80,105,40,95deg) scale(0.6) blur(20px) → clear centered
+  - requestAnimationFrame loop for smooth 60fps scroll-driven video playback
+  - GSAP ScrollTrigger pins section for 300% scroll distance (video plays over full scroll)
+  - Text overlays ("N10K Caballero", "LIVE LIMITLESS", "Nueva Colección 2026") fade based on scroll position
+  - Scroll hint indicator with mouse-wheel animation
+  - Video wrapper subtle scale-down + brightness shift on scroll
+  - Dark vignette that deepens as user scrolls
+  - Red accent glow at bottom center
+  - Handles cached video (readyState check via queueMicrotask)
+- Added CSS (globals.css):
+  - @keyframes hero-video-entrance (2s cubic-bezier 3D transform + blur animation)
+  - @keyframes hero-text-entrance (1.2s with 1.4s delay)
+  - @keyframes hero-hint-entrance (0.8s with 2.2s delay)
+  - .hero-video-hidden / .hero-video-entered / .hero-text-* / .hero-hint-* state classes
+  - GPU-accelerated video rendering (#scroll-video-hero video translateZ(0))
+  - .text-gradient-red for LIVE text
+  - Reduced motion support
+- Integrated into page.tsx before HeroSection
+- Fixed lint errors: setState in effect → queueMicrotask + callback pattern
+- Verified with agent-browser: video visible, entrance animation works, scroll drives video playback
+
+Stage Summary:
+- 2 new video files: public/video/hero-banner-hq.mp4, public/video/hero-banner-60fps.mp4
+- 1 new component: src/components/n10k/ScrollVideoHero.tsx
+- 3 files modified: page.tsx, globals.css, ScrollVideoHero.tsx
+- Zero lint errors
+- Video hero shows N10K hoodie content at 1080p 60fps
+- Scroll-driven playback verified: video at 2.09s when scrolled 800px
+- Cinematic 3D entrance animation with blur + rotate working
