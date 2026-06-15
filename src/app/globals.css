@@ -2341,14 +2341,36 @@ textarea:focus-visible {
 #scroll-video-hero {
   perspective: 1200px;
   -webkit-perspective: 1200px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
 }
 
+/* GPU-accelerated video rendering */
 #scroll-video-hero video {
-  -webkit-transform: scale(1.05);
-  transform: scale(1.05);
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  will-change: transform;
 }
 
-/* Smooth scroll snap hint for the video section */
+/* Smooth text gradient for video hero */
+#scroll-video-hero .text-gradient-red {
+  background: linear-gradient(135deg, #E30613 0%, #ff4d4f 50%, #E30613 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Smooth scroll hint for the video section */
 #scroll-video-hero .scroll-hint {
   transition: opacity 0.5s ease;
+}
+
+/* Respect reduced motion for video hero */
+@media (prefers-reduced-motion: reduce) {
+  #scroll-video-hero {
+    perspective: none;
+  }
+  .animate-scroll-indicator {
+    animation: none;
+  }
 }

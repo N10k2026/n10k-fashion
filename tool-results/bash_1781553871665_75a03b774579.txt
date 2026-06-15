@@ -1,0 +1,1371 @@
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 211ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 101ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 176ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 187ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 112ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 183ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 194ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 139ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 298ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 49ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 172ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 181ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 178ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 181ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 176ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 298ms
+[log] [Fast Refresh] rebuilding
+[warning] [Fast Refresh] performing full reload because your application had an unrecoverable error
+[log] [Fast Refresh] done in 162ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 231ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 161ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 230ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 339ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 205ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 257ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 309ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 197ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 185ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 225ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 298ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 346ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 172ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 176ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 281ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 293ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 167ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 360ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 173ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 172ms
+[log] [Fast Refresh] rebuilding
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 161ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 132ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 193ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 188ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 203ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 205ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 240ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 111ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 181ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 327ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 392ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[warning] [Fast Refresh] performing full reload because your application had an unrecoverable error
+[log] [Fast Refresh] done in 181ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[warning] [Fast Refresh] performing full reload because your application had an unrecoverable error
+[log] [Fast Refresh] done in 210ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[warning] [Fast Refresh] performing full reload because your application had an unrecoverable error
+[log] [Fast Refresh] done in 193ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[warning] [Fast Refresh] performing full reload because your application had an unrecoverable error
+[log] [Fast Refresh] done in 166ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 360ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 568ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 528ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 276ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 251ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 228ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 103ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 111ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 157ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 206ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 107ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 184ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 166ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 328ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 390ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 232ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 254ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 267ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 190ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 217ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 227ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 367ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 235ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 321ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 331ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[error] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+%s%s https://react.dev/link/hydration-mismatch 
+
+  ...
+    <RedirectBoundary>
+      <RedirectErrorBoundary router={{...}}>
+        <InnerLayoutRouter url="/" tree={[...]} params={{}} cacheNode={{rsc:<Fragment>, ...}} segmentPath={[...]} ...>
+          <SegmentViewNode type="page" pagePath="page.tsx">
+            <SegmentTrieNode>
+            <ClientPageRoot Component={function Home} serverProvidedParams={{...}}>
+              <Home params={Promise} searchParams={Promise}>
+                <div className="min-h-scre...">
+                  <a>
+                  <ScrollProgress>
+                  <InteractiveBackground>
+                  <div className="relative z...">
+                    <Header>
+                    <WishlistSection>
+                    <main id="main-content" className="flex-1">
+                      <HeroSection>
+                        <section ref={{current:null}} id="hero" className="relative m...">
+                          <div>
+                          <div>
+                          <FloatingParticles>
+                            <div className="absolute i...">
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "41.880382329836294%"
+-                                 left: "51.4822%"
++                                 top: "99.75596995656164%"
+-                                 top: "62.6276%"
++                                 width: "2.9464845891055718px"
+-                                 width: "2.55057px"
++                                 height: "2.9464845891055718px"
+-                                 height: "2.55057px"
++                                 opacity: 0.3298844314584963
+-                                 opacity: "0.121147"
++                                 animationDuration: "19.709231079234357s"
++                                 animationDelay: "4.465476884370678s"
+-                                 animation-duration: "8.46745s"
+-                                 animation-delay: "1.12987s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "44.2121586042338%"
+-                                 left: "72.7683%"
++                                 top: "9.108798100128713%"
+-                                 top: "31.0667%"
++                                 width: "4.473604730719423px"
+-                                 width: "2.62007px"
++                                 height: "4.473604730719423px"
+-                                 height: "2.62007px"
++                                 opacity: 0.34951287571310485
+-                                 opacity: "0.118829"
++                                 animationDuration: "13.57021956102458s"
++                                 animationDelay: "1.5603427367764584s"
+-                                 animation-duration: "19.6364s"
+-                                 animation-delay: "1.42468s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "60.073169224577526%"
+-                                 left: "5.20683%"
++                                 top: "75.84059727100048%"
+-                                 top: "71.0686%"
++                                 width: "4.355788959758468px"
+-                                 width: "3.79943px"
++                                 height: "4.355788959758468px"
+-                                 height: "3.79943px"
++                                 opacity: 0.2515435755347444
+-                                 opacity: "0.346064"
++                                 animationDuration: "16.450794313774324s"
++                                 animationDelay: "5.445861560975712s"
+-                                 animation-duration: "8.19987s"
+-                                 animation-delay: "4.17734s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "30.915476144938015%"
+-                                 left: "65.148%"
++                                 top: "55.90214830274829%"
+-                                 top: "71.0712%"
++                                 width: "2.912774707080059px"
+-                                 width: "3.30926px"
++                                 height: "2.912774707080059px"
+-                                 height: "3.30926px"
++                                 opacity: 0.3368993251811703
+-                                 opacity: "0.143944"
++                                 animationDuration: "15.833621049617108s"
++                                 animationDelay: "0.9711688675797885s"
+-                                 animation-duration: "8.107s"
+-                                 animation-delay: "5.01064s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "35.510991160299746%"
+-                                 left: "49.6567%"
++                                 top: "67.47476396766423%"
+-                                 top: "80.2263%"
++                                 width: "2.4772072076139504px"
+-                                 width: "4.72719px"
++                                 height: "2.4772072076139504px"
+-                                 height: "4.72719px"
++                                 opacity: 0.24659253768326067
+-                                 opacity: "0.142592"
++                                 animationDuration: "12.800936670793792s"
++                                 animationDelay: "3.511356927945426s"
+-                                 animation-duration: "19.724s"
+-                                 animation-delay: "0.671247s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "99.23855894504209%"
+-                                 left: "48.7924%"
++                                 top: "76.22395330286368%"
+-                                 top: "19.6477%"
++                                 width: "4.9868787197388285px"
+-                                 width: "4.44839px"
++                                 height: "4.9868787197388285px"
+-                                 height: "4.44839px"
++                                 opacity: 0.21749424799248282
+-                                 opacity: "0.262447"
++                                 animationDuration: "9.81645540599796s"
++                                 animationDelay: "4.26267459120934s"
+-                                 animation-duration: "13.7617s"
+-                                 animation-delay: "4.36029s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "92.71088383561543%"
+-                                 left: "86.0506%"
++                                 top: "13.091016097277164%"
+-                                 top: "84.4758%"
++                                 width: "2.517172109408369px"
+-                                 width: "3.00311px"
++                                 height: "2.517172109408369px"
+-                                 height: "3.00311px"
++                                 opacity: 0.24770878812187389
+-                                 opacity: "0.203425"
++                                 animationDuration: "11.5121272190162s"
++                                 animationDelay: "4.747946951874467s"
+-                                 animation-duration: "8.46792s"
+-                                 animation-delay: "4.55391s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "73.66046128345684%"
+-                                 left: "12.8903%"
++                                 top: "51.006669576942365%"
+-                                 top: "7.91293%"
++                                 width: "4.465727915122786px"
+-                                 width: "3.97251px"
++                                 height: "4.465727915122786px"
+-                                 height: "3.97251px"
++                                 opacity: 0.1360912998586589
+-                                 opacity: "0.181141"
++                                 animationDuration: "9.502188226938658s"
++                                 animationDelay: "4.109542998721405s"
+-                                 animation-duration: "9.27115s"
+-                                 animation-delay: "3.76524s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "28.793165389626875%"
+-                                 left: "30.2049%"
++                                 top: "49.92509067239654%"
+-                                 top: "49.2535%"
++                                 width: "2.5464264258757052px"
+-                                 width: "4.63147px"
++                                 height: "2.5464264258757052px"
+-                                 height: "4.63147px"
++                                 opacity: 0.1883670882081244
+-                                 opacity: "0.168706"
++                                 animationDuration: "18.924555425317486s"
++                                 animationDelay: "0.9978365488040666s"
+-                                 animation-duration: "11.2977s"
+-                                 animation-delay: "4.91098s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "20.224695129865278%"
+-                                 left: "23.4777%"
++                                 top: "49.28465462721897%"
+-                                 top: "91.6416%"
++                                 width: "4.749011174281606px"
+-                                 width: "3.99129px"
++                                 height: "4.749011174281606px"
+-                                 height: "3.99129px"
++                                 opacity: 0.11777983849718612
+-                                 opacity: "0.191836"
++                                 animationDuration: "13.132269292245429s"
++                                 animationDelay: "2.5911531529934972s"
+-                                 animation-duration: "14.914s"
+-                                 animation-delay: "0.741702s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "96.36361503590898%"
+-                                 left: "4.93831%"
++                                 top: "32.303223144791836%"
+-                                 top: "28.613%"
++                                 width: "2.107999122621937px"
+-                                 width: "2.21224px"
++                                 height: "2.107999122621937px"
+-                                 height: "2.21224px"
++                                 opacity: 0.34281441443015226
+-                                 opacity: "0.188492"
++                                 animationDuration: "18.854818298437245s"
++                                 animationDelay: "1.5195170421344308s"
+-                                 animation-duration: "12.029s"
+-                                 animation-delay: "5.08103s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "70.42613788635697%"
+-                                 left: "47.9936%"
++                                 top: "79.5942116568266%"
+-                                 top: "31.4524%"
++                                 width: "4.386713249358293px"
+-                                 width: "3.11019px"
++                                 height: "4.386713249358293px"
+-                                 height: "3.11019px"
++                                 opacity: 0.11200536037665687
+-                                 opacity: "0.273753"
++                                 animationDuration: "16.41465289129541s"
++                                 animationDelay: "3.8733702095794347s"
+-                                 animation-duration: "8.24897s"
+-                                 animation-delay: "0.190501s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "65.05133605993684%"
+-                                 left: "26.7384%"
++                                 top: "76.51913474859208%"
+-                                 top: "8.9034%"
++                                 width: "2.81332815059458px"
+-                                 width: "2.74783px"
++                                 height: "2.81332815059458px"
+-                                 height: "2.74783px"
++                                 opacity: 0.30987617379698384
+-                                 opacity: "0.244709"
++                                 animationDuration: "19.714487832215056s"
++                                 animationDelay: "2.5806632329430905s"
+-                                 animation-duration: "8.39501s"
+-                                 animation-delay: "0.0401299s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "9.189479266337264%"
+-                                 left: "35.9307%"
++                                 top: "80.7025452564289%"
+-                                 top: "48.3184%"
++                                 width: "2.330619583759453px"
+-                                 width: "4.00975px"
++                                 height: "2.330619583759453px"
+-                                 height: "4.00975px"
++                                 opacity: 0.25369079817330453
+-                                 opacity: "0.307707"
++                                 animationDuration: "12.159005981668624s"
++                                 animationDelay: "0.03807363646080275s"
+-                                 animation-duration: "16.2007s"
+-                                 animation-delay: "4.99371s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "68.3316825875405%"
+-                                 left: "54.032%"
++                                 top: "31.760476715800912%"
+-                                 top: "3.3776%"
++                                 width: "3.515209336231905px"
+-                                 width: "2.71946px"
++                                 height: "3.515209336231905px"
+-                                 height: "2.71946px"
++                                 opacity: 0.22040068852170527
+-                                 opacity: "0.242484"
++                                 animationDuration: "16.624064792011815s"
++                                 animationDelay: "5.050016164622544s"
+-                                 animation-duration: "16.3749s"
+-                                 animation-delay: "4.19734s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "20.840694537463044%"
+-                                 left: "97.4753%"
++                                 top: "84.24817909363013%"
+-                                 top: "26.9445%"
++                                 width: "2.0800785522586747px"
+-                                 width: "4.00093px"
++                                 height: "2.0800785522586747px"
+-                                 height: "4.00093px"
++                                 opacity: 0.26604055672284166
+-                                 opacity: "0.170447"
++                                 animationDuration: "17.597967601712803s"
++                                 animationDelay: "5.438277330171993s"
+-                                 animation-duration: "16.3616s"
+-                                 animation-delay: "2.48987s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "59.87833151798375%"
+-                                 left: "69.6962%"
++                                 top: "37.83317346070222%"
+-                                 top: "10.2263%"
++                                 width: "3.83946141580988px"
+-                                 width: "4.92241px"
++                                 height: "3.83946141580988px"
+-                                 height: "4.92241px"
++                                 opacity: 0.19154400676117594
+-                                 opacity: "0.118861"
++                                 animationDuration: "17.449008889744164s"
++                                 animationDelay: "2.0022347683417827s"
+-                                 animation-duration: "10.7297s"
+-                                 animation-delay: "0.389543s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "7.5258676389727945%"
+-                                 left: "99.5431%"
++                                 top: "84.0588077272481%"
+-                                 top: "32.3592%"
++                                 width: "3.279339186725924px"
+-                                 width: "4.20568px"
++                                 height: "3.279339186725924px"
+-                                 height: "4.20568px"
++                                 opacity: 0.12727316296191246
+-                                 opacity: "0.191963"
++                                 animationDuration: "16.294607671134123s"
++                                 animationDelay: "0.7108250537026575s"
+-                                 animation-duration: "19.4488s"
+-                                 animation-delay: "4.79824s"
+                                }}
+                              >
+                          ...
+                      ...
+                    ...
+                  ...
+          ...
+        ...
+
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 193ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 200ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 237ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 369ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 161ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[error] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+%s%s https://react.dev/link/hydration-mismatch 
+
+  ...
+    <RedirectBoundary>
+      <RedirectErrorBoundary router={{...}}>
+        <InnerLayoutRouter url="/" tree={[...]} params={{}} cacheNode={{rsc:<Fragment>, ...}} segmentPath={[...]} ...>
+          <SegmentViewNode type="page" pagePath="page.tsx">
+            <SegmentTrieNode>
+            <ClientPageRoot Component={function Home} serverProvidedParams={{...}}>
+              <Home params={Promise} searchParams={Promise}>
+                <div className="min-h-scre...">
+                  <a>
+                  <ScrollProgress>
+                  <InteractiveBackground>
+                  <div className="relative z...">
+                    <Header>
+                    <WishlistSection>
+                    <main id="main-content" className="flex-1">
+                      <ScrollVideoHero>
+                      <HeroSection>
+                        <section ref={{current:null}} id="hero" className="relative m...">
+                          <div>
+                          <div>
+                          <FloatingParticles>
+                            <div className="absolute i...">
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "5.329398769223825%"
+-                                 left: "34.3212%"
++                                 top: "8.72909422974516%"
+-                                 top: "18.714%"
++                                 width: "2.54167287965747px"
+-                                 width: "3.8907px"
++                                 height: "2.54167287965747px"
+-                                 height: "3.8907px"
++                                 opacity: 0.33536212497007967
+-                                 opacity: "0.110811"
++                                 animationDuration: "14.772872215079415s"
++                                 animationDelay: "5.623466359037868s"
+-                                 animation-duration: "12.1316s"
+-                                 animation-delay: "5.71737s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "3.304132397670745%"
+-                                 left: "20.5869%"
++                                 top: "92.21980996862061%"
+-                                 top: "82.5474%"
++                                 width: "3.8736885049078484px"
+-                                 width: "2.17459px"
++                                 height: "3.8736885049078484px"
+-                                 height: "2.17459px"
++                                 opacity: 0.18380230120113575
+-                                 opacity: "0.228199"
++                                 animationDuration: "14.13825577670575s"
++                                 animationDelay: "5.775483527088847s"
+-                                 animation-duration: "10.8878s"
+-                                 animation-delay: "4.02182s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "1.3516359037724968%"
+-                                 left: "96.2437%"
++                                 top: "96.55192968823758%"
+-                                 top: "20.248%"
++                                 width: "4.090272756388932px"
+-                                 width: "4.50145px"
++                                 height: "4.090272756388932px"
+-                                 height: "4.50145px"
++                                 opacity: 0.21251863187054876
+-                                 opacity: "0.284478"
++                                 animationDuration: "14.014282587262212s"
++                                 animationDelay: "2.576559038095076s"
+-                                 animation-duration: "9.07951s"
+-                                 animation-delay: "2.26135s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "33.264729023990846%"
+-                                 left: "87.1431%"
++                                 top: "61.64991067908815%"
+-                                 top: "67.6795%"
++                                 width: "3.8089884812160157px"
+-                                 width: "3.24737px"
++                                 height: "3.8089884812160157px"
+-                                 height: "3.24737px"
++                                 opacity: 0.3156448627906636
+-                                 opacity: "0.187817"
++                                 animationDuration: "13.695745624676803s"
++                                 animationDelay: "4.245192220724539s"
+-                                 animation-duration: "19.2729s"
+-                                 animation-delay: "2.8471s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "72.22402698723417%"
+-                                 left: "94.026%"
++                                 top: "92.1865064529441%"
+-                                 top: "83.7709%"
++                                 width: "2.675351264178918px"
+-                                 width: "4.26931px"
++                                 height: "2.675351264178918px"
+-                                 height: "4.26931px"
++                                 opacity: 0.1538455659414373
+-                                 opacity: "0.201588"
++                                 animationDuration: "9.522537860748653s"
++                                 animationDelay: "0.5149970407396705s"
+-                                 animation-duration: "12.7712s"
+-                                 animation-delay: "0.663915s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "41.58897208795702%"
+-                                 left: "97.6258%"
++                                 top: "24.71111997652241%"
+-                                 top: "95.1487%"
++                                 width: "2.9749602704813647px"
+-                                 width: "3.15401px"
++                                 height: "2.9749602704813647px"
+-                                 height: "3.15401px"
++                                 opacity: 0.2618500209581237
+-                                 opacity: "0.174952"
++                                 animationDuration: "18.074672436205752s"
++                                 animationDelay: "2.916089244695202s"
+-                                 animation-duration: "9.11046s"
+-                                 animation-delay: "0.422565s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "4.758029119641726%"
+-                                 left: "8.44741%"
++                                 top: "80.65018369448842%"
+-                                 top: "78.0942%"
++                                 width: "2.083956627775427px"
+-                                 width: "2.7307px"
++                                 height: "2.083956627775427px"
+-                                 height: "2.7307px"
++                                 opacity: 0.29497619789914614
+-                                 opacity: "0.192829"
++                                 animationDuration: "14.958132065419015s"
++                                 animationDelay: "0.13316574591244623s"
+-                                 animation-duration: "13.0467s"
+-                                 animation-delay: "3.68109s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "79.99287380814633%"
+-                                 left: "57.5887%"
++                                 top: "98.80335656225347%"
+-                                 top: "97.7396%"
++                                 width: "4.265241541289903px"
+-                                 width: "4.34887px"
++                                 height: "4.265241541289903px"
+-                                 height: "4.34887px"
++                                 opacity: 0.29498565738694504
+-                                 opacity: "0.224165"
++                                 animationDuration: "9.912905499967437s"
++                                 animationDelay: "3.681236442746396s"
+-                                 animation-duration: "14.3421s"
+-                                 animation-delay: "5.46857s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "52.53891757495578%"
+-                                 left: "77.4601%"
++                                 top: "77.0779157110463%"
+-                                 top: "45.7306%"
++                                 width: "3.9718294014662394px"
+-                                 width: "4.93503px"
++                                 height: "3.9718294014662394px"
+-                                 height: "4.93503px"
++                                 opacity: 0.31650183139781696
+-                                 opacity: "0.257092"
++                                 animationDuration: "18.439476592130333s"
++                                 animationDelay: "5.92974330109954s"
+-                                 animation-duration: "16.6966s"
+-                                 animation-delay: "3.58663s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "89.56963172843886%"
+-                                 left: "3.6928%"
++                                 top: "98.14467685858259%"
+-                                 top: "53.202%"
++                                 width: "3.578970156207898px"
+-                                 width: "3.22829px"
++                                 height: "3.578970156207898px"
+-                                 height: "3.22829px"
++                                 opacity: 0.1358111736491364
+-                                 opacity: "0.282469"
++                                 animationDuration: "10.702955884622233s"
++                                 animationDelay: "4.454042889494942s"
+-                                 animation-duration: "10.5307s"
+-                                 animation-delay: "3.61004s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "73.70270228400922%"
+-                                 left: "15.8567%"
++                                 top: "10.011039906942386%"
+-                                 top: "69.248%"
++                                 width: "2.1965162397630147px"
+-                                 width: "2.56198px"
++                                 height: "2.1965162397630147px"
+-                                 height: "2.56198px"
++                                 opacity: 0.3390438918863626
+-                                 opacity: "0.28672"
++                                 animationDuration: "18.788352480646694s"
++                                 animationDelay: "4.354768240171851s"
+-                                 animation-duration: "14.719s"
+-                                 animation-delay: "2.12761s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "90.49609136194907%"
+-                                 left: "32.8702%"
++                                 top: "48.777685360866094%"
+-                                 top: "91.9031%"
++                                 width: "3.8228861070963958px"
+-                                 width: "2.31396px"
++                                 height: "3.8228861070963958px"
+-                                 height: "2.31396px"
++                                 opacity: 0.26743834518538945
+-                                 opacity: "0.127729"
++                                 animationDuration: "11.420334143216682s"
++                                 animationDelay: "5.683370023069851s"
+-                                 animation-duration: "19.7255s"
+-                                 animation-delay: "1.35447s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "48.98465071464564%"
+-                                 left: "39.2087%"
++                                 top: "42.732002049911344%"
+-                                 top: "45.4147%"
++                                 width: "2.1860770432282495px"
+-                                 width: "4.56798px"
++                                 height: "2.1860770432282495px"
+-                                 height: "4.56798px"
++                                 opacity: 0.27532053764053965
+-                                 opacity: "0.176653"
++                                 animationDuration: "16.786228076572687s"
++                                 animationDelay: "0.9590863315180673s"
+-                                 animation-duration: "18.9685s"
+-                                 animation-delay: "0.0237083s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "64.26360583704377%"
+-                                 left: "84.5093%"
++                                 top: "24.35418326619744%"
+-                                 top: "91.4407%"
++                                 width: "2.022609088684519px"
+-                                 width: "3.05373px"
++                                 height: "2.022609088684519px"
+-                                 height: "3.05373px"
++                                 opacity: 0.25537312213702484
+-                                 opacity: "0.275812"
++                                 animationDuration: "14.922328059535031s"
++                                 animationDelay: "2.3130830136281126s"
+-                                 animation-duration: "13.9794s"
+-                                 animation-delay: "2.25833s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "98.51164953791606%"
+-                                 left: "31.3241%"
++                                 top: "91.24464765927512%"
+-                                 top: "85.8865%"
++                                 width: "4.590482495242201px"
+-                                 width: "3.65551px"
++                                 height: "4.590482495242201px"
+-                                 height: "3.65551px"
++                                 opacity: 0.14625218483435712
+-                                 opacity: "0.169415"
++                                 animationDuration: "14.931553702940722s"
++                                 animationDelay: "4.7978549980715695s"
+-                                 animation-duration: "9.59116s"
+-                                 animation-delay: "2.25773s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "14.028846325813882%"
+-                                 left: "83.82%"
++                                 top: "90.33411367775643%"
+-                                 top: "95.3834%"
++                                 width: "3.588509584141514px"
+-                                 width: "4.55692px"
++                                 height: "3.588509584141514px"
+-                                 height: "4.55692px"
++                                 opacity: 0.1732318876878883
+-                                 opacity: "0.215255"
++                                 animationDuration: "19.886131643385777s"
++                                 animationDelay: "4.020685703757458s"
+-                                 animation-duration: "18.6234s"
+-                                 animation-delay: "2.13123s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "83.85820532114914%"
+-                                 left: "58.5887%"
++                                 top: "58.120509501405095%"
+-                                 top: "97.3926%"
++                                 width: "4.342480077013478px"
+-                                 width: "2.11931px"
++                                 height: "4.342480077013478px"
+-                                 height: "2.11931px"
++                                 opacity: 0.1645328146648079
+-                                 opacity: "0.186246"
++                                 animationDuration: "14.551193116336918s"
++                                 animationDelay: "5.425715652372124s"
+-                                 animation-duration: "8.87491s"
+-                                 animation-delay: "4.79336s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "83.75278070218292%"
+-                                 left: "36.195%"
++                                 top: "57.926328057942115%"
+-                                 top: "32.1422%"
++                                 width: "3.9576976315341703px"
+-                                 width: "2.72839px"
++                                 height: "3.9576976315341703px"
+-                                 height: "2.72839px"
++                                 opacity: 0.31892870644756044
+-                                 opacity: "0.304262"
++                                 animationDuration: "12.148001380526189s"
++                                 animationDelay: "3.622721042681431s"
+-                                 animation-duration: "11.834s"
+-                                 animation-delay: "1.46309s"
+                                }}
+                              >
+                          ...
+                      ...
+                    ...
+                  ...
+          ...
+        ...
+
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 5ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 646ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[error] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+%s%s https://react.dev/link/hydration-mismatch 
+
+  ...
+    <RedirectBoundary>
+      <RedirectErrorBoundary router={{...}}>
+        <InnerLayoutRouter url="/" tree={[...]} params={{}} cacheNode={{rsc:<Fragment>, ...}} segmentPath={[...]} ...>
+          <SegmentViewNode type="page" pagePath="page.tsx">
+            <SegmentTrieNode>
+            <ClientPageRoot Component={function Home} serverProvidedParams={{...}}>
+              <Home params={Promise} searchParams={Promise}>
+                <div className="min-h-scre...">
+                  <a>
+                  <ScrollProgress>
+                  <InteractiveBackground>
+                  <div className="relative z...">
+                    <Header>
+                    <WishlistSection>
+                    <main id="main-content" className="flex-1">
+                      <ScrollVideoHero>
+                      <HeroSection>
+                        <section ref={{current:null}} id="hero" className="relative m...">
+                          <div>
+                          <div>
+                          <FloatingParticles>
+                            <div className="absolute i...">
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "57.08378486306523%"
+-                                 left: "66.6616%"
++                                 top: "82.61170793418587%"
+-                                 top: "85.3781%"
++                                 width: "2.6906409242066816px"
+-                                 width: "3.93493px"
++                                 height: "2.6906409242066816px"
+-                                 height: "3.93493px"
++                                 opacity: 0.12033951327090131
+-                                 opacity: "0.339166"
++                                 animationDuration: "13.588140931493921s"
++                                 animationDelay: "5.1574362673784595s"
+-                                 animation-duration: "18.2857s"
+-                                 animation-delay: "3.5869s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "12.21580269896111%"
+-                                 left: "16.6364%"
++                                 top: "85.45907323981149%"
+-                                 top: "83.228%"
++                                 width: "2.9488831448405515px"
+-                                 width: "4.19304px"
++                                 height: "2.9488831448405515px"
+-                                 height: "4.19304px"
++                                 opacity: 0.32659860342970315
+-                                 opacity: "0.190072"
++                                 animationDuration: "13.593413053510798s"
++                                 animationDelay: "1.5791761178596033s"
+-                                 animation-duration: "8.61405s"
+-                                 animation-delay: "2.5183s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "16.901107122767833%"
+-                                 left: "63.2311%"
++                                 top: "8.283271352602718%"
+-                                 top: "69.7215%"
++                                 width: "4.510283773718874px"
+-                                 width: "3.38544px"
++                                 height: "4.510283773718874px"
+-                                 height: "3.38544px"
++                                 opacity: 0.2666989966407945
+-                                 opacity: "0.175162"
++                                 animationDuration: "16.60796530595215s"
++                                 animationDelay: "2.985909938189688s"
+-                                 animation-duration: "13.852s"
+-                                 animation-delay: "4.87232s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "43.38794156492235%"
+-                                 left: "73.382%"
++                                 top: "70.49567975671708%"
+-                                 top: "67.0996%"
++                                 width: "4.564720953083677px"
+-                                 width: "3.11488px"
++                                 height: "4.564720953083677px"
+-                                 height: "3.11488px"
++                                 opacity: 0.27092086574067215
+-                                 opacity: "0.159244"
++                                 animationDuration: "12.265209407535803s"
++                                 animationDelay: "0.06385602968062076s"
+-                                 animation-duration: "12.2798s"
+-                                 animation-delay: "2.71165s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "37.942817873939724%"
+-                                 left: "33.6192%"
++                                 top: "24.218706712496708%"
+-                                 top: "76.8926%"
++                                 width: "3.264886304170735px"
+-                                 width: "3.04542px"
++                                 height: "3.264886304170735px"
+-                                 height: "3.04542px"
++                                 opacity: 0.1564040853997252
+-                                 opacity: "0.248767"
++                                 animationDuration: "12.960257522772828s"
++                                 animationDelay: "5.489290400151157s"
+-                                 animation-duration: "11.746s"
+-                                 animation-delay: "2.57175s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "75.36887841076083%"
+-                                 left: "80.7736%"
++                                 top: "35.33239943366585%"
+-                                 top: "83.7284%"
++                                 width: "3.0911029621218935px"
+-                                 width: "3.77354px"
++                                 height: "3.0911029621218935px"
+-                                 height: "3.77354px"
++                                 opacity: 0.25001125340666225
+-                                 opacity: "0.299394"
++                                 animationDuration: "12.935331892178866s"
++                                 animationDelay: "3.62980398680134s"
+-                                 animation-duration: "10.8758s"
+-                                 animation-delay: "0.0783562s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "6.150983371675922%"
+-                                 left: "53.8057%"
++                                 top: "95.40758734167663%"
+-                                 top: "14.0468%"
++                                 width: "3.1874023074827px"
+-                                 width: "4.51225px"
++                                 height: "3.1874023074827px"
+-                                 height: "4.51225px"
++                                 opacity: 0.2202965446381827
+-                                 opacity: "0.157412"
++                                 animationDuration: "10.976708257658007s"
++                                 animationDelay: "4.3637556092367555s"
+-                                 animation-duration: "13.6831s"
+-                                 animation-delay: "3.48752s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "43.834161297111216%"
+-                                 left: "34.3715%"
++                                 top: "55.32947519797038%"
+-                                 top: "10.6045%"
++                                 width: "3.3562506935391px"
+-                                 width: "2.36984px"
++                                 height: "3.3562506935391px"
+-                                 height: "2.36984px"
++                                 opacity: 0.1838668626011414
+-                                 opacity: "0.193672"
++                                 animationDuration: "13.575772632464583s"
++                                 animationDelay: "5.6447387736993075s"
+-                                 animation-duration: "12.0866s"
+-                                 animation-delay: "3.84802s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "56.93129337848097%"
+-                                 left: "10.4418%"
++                                 top: "75.06563510907417%"
+-                                 top: "88.1552%"
++                                 width: "2.1737061594663842px"
+-                                 width: "4.38908px"
++                                 height: "2.1737061594663842px"
+-                                 height: "4.38908px"
++                                 opacity: 0.16804948940641612
+-                                 opacity: "0.181336"
++                                 animationDuration: "11.719152308106416s"
++                                 animationDelay: "2.5926247392781963s"
+-                                 animation-duration: "17.045s"
+-                                 animation-delay: "1.9185s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "0.051496987140942085%"
+-                                 left: "60.5294%"
++                                 top: "48.91827200853923%"
+-                                 top: "85.5672%"
++                                 width: "3.1497904579347535px"
+-                                 width: "4.87167px"
++                                 height: "3.1497904579347535px"
+-                                 height: "4.87167px"
++                                 opacity: 0.2519599492572681
+-                                 opacity: "0.204263"
++                                 animationDuration: "8.12801976612494s"
++                                 animationDelay: "1.4553379763443974s"
+-                                 animation-duration: "14.2895s"
+-                                 animation-delay: "5.31043s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "14.431567230262388%"
+-                                 left: "92.1968%"
++                                 top: "35.814707907792084%"
+-                                 top: "14.838%"
++                                 width: "2.2580799607233653px"
+-                                 width: "3.72727px"
++                                 height: "2.2580799607233653px"
+-                                 height: "3.72727px"
++                                 opacity: 0.16597130128285592
+-                                 opacity: "0.227214"
++                                 animationDuration: "17.058289616953463s"
++                                 animationDelay: "1.4196129416143464s"
+-                                 animation-duration: "9.23746s"
+-                                 animation-delay: "2.7353s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "62.066988812804425%"
+-                                 left: "8.75695%"
++                                 top: "26.200352574113406%"
+-                                 top: "66.0827%"
++                                 width: "2.466508905928973px"
+-                                 width: "4.06805px"
++                                 height: "2.466508905928973px"
+-                                 height: "4.06805px"
++                                 opacity: 0.2798354028411278
+-                                 opacity: "0.122982"
++                                 animationDuration: "19.586278970353646s"
++                                 animationDelay: "5.5438487508653616s"
+-                                 animation-duration: "12.1131s"
+-                                 animation-delay: "0.0372972s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "76.855514181291%"
+-                                 left: "0.452356%"
++                                 top: "20.915497893992118%"
+-                                 top: "96.8281%"
++                                 width: "2.248698505416692px"
+-                                 width: "4.9408px"
++                                 height: "2.248698505416692px"
+-                                 height: "4.9408px"
++                                 opacity: 0.28958046792915765
+-                                 opacity: "0.276204"
++                                 animationDuration: "11.498407892080825s"
++                                 animationDelay: "3.2356817315246023s"
+-                                 animation-duration: "15.0181s"
+-                                 animation-delay: "1.06207s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "23.210358433932356%"
+-                                 left: "66.053%"
++                                 top: "58.75964858855398%"
+-                                 top: "18.9998%"
++                                 width: "3.894265690172287px"
+-                                 width: "3.29456px"
++                                 height: "3.894265690172287px"
+-                                 height: "3.29456px"
++                                 opacity: 0.24113151204076744
+-                                 opacity: "0.175081"
++                                 animationDuration: "8.318379149864434s"
++                                 animationDelay: "0.8223535823210835s"
+-                                 animation-duration: "18.6033s"
+-                                 animation-delay: "4.38257s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "36.48420259765529%"
+-                                 left: "28.996%"
++                                 top: "80.82367579783167%"
+-                                 top: "60.8313%"
++                                 width: "3.0169229263972577px"
+-                                 width: "2.6001px"
++                                 height: "3.0169229263972577px"
+-                                 height: "2.6001px"
++                                 opacity: 0.14163508428073224
+-                                 opacity: "0.218238"
++                                 animationDuration: "8.16662874575011s"
++                                 animationDelay: "5.220234638394506s"
+-                                 animation-duration: "10.4031s"
+-                                 animation-delay: "2.17322s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "38.48025534477571%"
+-                                 left: "89.4515%"
++                                 top: "79.44242616219374%"
+-                                 top: "65.0997%"
++                                 width: "2.3525760904245367px"
+-                                 width: "4.08812px"
++                                 height: "2.3525760904245367px"
+-                                 height: "4.08812px"
++                                 opacity: 0.23099859059351313
+-                                 opacity: "0.268223"
++                                 animationDuration: "16.997633352425076s"
++                                 animationDelay: "3.9166678712574665s"
+-                                 animation-duration: "16.3066s"
+-                                 animation-delay: "3.36893s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "17.854669245429534%"
+-                                 left: "21.8229%"
++                                 top: "94.4243360388239%"
+-                                 top: "68.5208%"
++                                 width: "2.47066558246642px"
+-                                 width: "3.5015px"
++                                 height: "2.47066558246642px"
+-                                 height: "3.5015px"
++                                 opacity: 0.14051872494825862
+-                                 opacity: "0.155122"
++                                 animationDuration: "9.156369639491603s"
++                                 animationDelay: "4.509374900924281s"
+-                                 animation-duration: "15.3671s"
+-                                 animation-delay: "2.65749s"
+                                }}
+                              >
+                              <div
+                                className="floating-particle absolute rounded-full bg-[#E30613]"
+                                style={{
++                                 left: "11.14593207928255%"
+-                                 left: "58.2956%"
++                                 top: "37.63952277530005%"
+-                                 top: "28.0633%"
++                                 width: "3.205286602908635px"
+-                                 width: "2.87515px"
++                                 height: "3.205286602908635px"
+-                                 height: "2.87515px"
++                                 opacity: 0.32052844878465936
+-                                 opacity: "0.101977"
++                                 animationDuration: "13.204594204073715s"
++                                 animationDelay: "4.178976698342536s"
+-                                 animation-duration: "14.1713s"
+-                                 animation-delay: "1.39702s"
+                                }}
+                              >
+                          ...
+                      ...
+                    ...
+                  ...
+          ...
+        ...
