@@ -21,12 +21,9 @@ import BackToTop from '@/components/n10k/BackToTop';
 import ScrollProgress from '@/components/n10k/ScrollProgress';
 import CookieConsent from '@/components/n10k/CookieConsent';
 import SearchModal from '@/components/n10k/SearchModal';
-import ProductCompare from '@/components/n10k/ProductCompare';
 import WhatsAppButton from '@/components/n10k/WhatsAppButton';
 import InstallBanner from '@/components/n10k/InstallBanner';
-import SocialProofToast from '@/components/n10k/SocialProofToast';
 import WishlistSection from '@/components/n10k/WishlistSection';
-import OnboardingTour from '@/components/n10k/OnboardingTour';
 import { Marquee } from '@/components/n10k/TextAnimations';
 import dynamic from 'next/dynamic';
 
@@ -145,19 +142,12 @@ export default function Home() {
       {/* PWA install banner */}
       <InstallBanner />
 
-      {/* Social proof toast notifications */}
-      <SocialProofToast />
-
-      {/* Onboarding tour for first-time visitors */}
-      <OnboardingTour />
-
       {/* Modals */}
       <ProductDetail />
       <CartSidebar />
       <WishlistSidebar />
       <AuthModal />
       <SearchModal />
-      <ProductCompare />
     </div>
   );
 }

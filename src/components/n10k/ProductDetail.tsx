@@ -6,7 +6,6 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { X, ShoppingBag, Heart, Minus, Plus, ChevronLeft, ChevronRight, Play, Ruler, Share2, Link2, MessageCircle, ZoomIn, Bell, Send, Star, Home } from 'lucide-react';
 import SizeGuide from '@/components/n10k/SizeGuide';
-import ProductReviews from '@/components/n10k/ProductReviews';
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { toast } from '@/hooks/use-toast';
@@ -851,11 +850,6 @@ export default function ProductDetail() {
             </Button>
           </div>
 
-          {/* Product Reviews - Mobile */}
-          <div className="px-5 bg-[#0A0A0A]">
-            <ProductReviews productId={selectedProduct.id} />
-          </div>
-
           {/* Customers Also Viewed - Mobile */}
           {recommendedProducts.length > 0 && (
             <div className="px-5 py-4 bg-[#0A0A0A] border-t border-white/5">
@@ -1177,8 +1171,6 @@ export default function ProductDetail() {
               </div>
             </div>
 
-            {/* Product Reviews - Desktop */}
-            <ProductReviews productId={selectedProduct.id} />
           </div>
 
           {/* RIGHT: Images + Add to Cart */}

@@ -3,7 +3,7 @@
 import React from 'react';
 import { Product, useCartStore, categories, FetchStatus, fetchGuard } from '@/lib/store';
 import { Badge } from '@/components/ui/badge';
-import { Heart, ShoppingBag, ArrowRight, AlertCircle, RefreshCw, ChevronDown, GitCompare, Eye, SlidersHorizontal, Play, Star, Palette } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowRight, AlertCircle, RefreshCw, ChevronDown, Eye, Play, Star } from 'lucide-react';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useMouseGlow } from '@/hooks/use-scroll-animation';
 import { SplitWords, BlurIn } from '@/components/n10k/TextAnimations';
@@ -45,24 +45,10 @@ export default function ProductGrid() {
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [sortOpen, setSortOpen] = useState(false);
   const sortRef = useRef<HTMLDivElement>(null);
-  // Price range filter
-  const [filterMin, setFilterMin] = useState(0);
-  const [filterMax, setFilterMax] = useState(999);
-  // Color filter
-  const [activeColorFilter, setActiveColorFilter] = useState<string | null>(null);
   const products = useCartStore((state) => state.products);
   const productsStatus = useCartStore((state) => state.productsStatus);
   const productsError = useCartStore((state) => state.productsError);
   const fetchProducts = useCartStore((state) => state.fetchProducts);
-  // Compute price bounds from products (derived, no state needed)
-  const priceMin = useMemo(() => {
-    if (products.length === 0) return 0;
-    return Math.floor(Math.min(...products.map((p) => p.price)));
-  }, [products]);
-  const priceMax = useMemo(() => {
-    if (products.length === 0) return 999;
-    return Math.ceil(Math.max(...products.map((p) => p.price)));
-  }, [products]);
   const setSelectedProduct = useCartStore((state) => state.setSelectedProduct);
   const setPreselectedColor = useCartStore((state) => state.setPreselectedColor);
   const setDetailOpen = useCartStore((state) => state.setDetailOpen);
@@ -112,25 +98,10 @@ export default function ProductGrid() {
   const filteredProducts = useMemo(
     () => products.filter((p) => {
       const catMatch = activeCategory === 'Todos' || p.category === activeCategory;
-      const priceMatch = p.price >= filterMin && p.price <= filterMax;
-      const colorMatch = !activeColorFilter || p.colors.some((c) => c.name === activeColorFilter);
-      return catMatch && priceMatch && colorMatch;
+      return catMatch;
     }),
-    [products, activeCategory, filterMin, filterMax, activeColorFilter]
+    [products, activeCategory]
   );
-
-  // Extract available colors from all products
-  const availableColors = useMemo(() => {
-    const colorMap = new Map<string, { name: string; hex: string }>();
-    products.forEach((p) => {
-      p.colors.forEach((c) => {
-        if (!colorMap.has(c.name)) {
-          colorMap.set(c.name, c);
-        }
-      });
-    });
-    return Array.from(colorMap.values());
-  }, [products]);
 
   // Sort filtered products based on sortBy
   const sortedProducts = useMemo(() => {
@@ -302,106 +273,7 @@ export default function ProductGrid() {
               </div>
             </BlurIn>
 
-            {/* Price Range Filter */}
-            {productsStatus === 'success' && products.length > 0 && (
-              <BlurIn delay={0.6} duration={0.8}>
-                <div className="mt-5 p-4 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                  <div className="flex items-center gap-2 mb-3">
-                    <SlidersHorizontal className="h-3.5 w-3.5 text-[#E30613]" />
-                    <span className="text-[.65rem] sm:text-[.7rem] font-montserrat-semibold tracking-[.08em] uppercase text-muted-foreground">
-                      Filtrar por precio
-                    </span>
-                    <span className="ml-auto text-xs font-montserrat-bold text-[#E30613]">
-                      ${filterMin} — ${filterMax}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[10px] text-muted-foreground font-montserrat-medium shrink-0">${priceMin}</span>
-                    <div className="relative flex-1 flex items-center h-6">
-                      {/* Track background */}
-                      <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1 bg-white/10 rounded-full" />
-                      {/* Active track */}
-                      <div
-                        className="absolute top-1/2 -translate-y-1/2 h-1 bg-[#E30613] rounded-full"
-                        style={{
-                          left: `${((filterMin - priceMin) / (priceMax - priceMin || 1)) * 100}%`,
-                          right: `${100 - ((filterMax - priceMin) / (priceMax - priceMin || 1)) * 100}%`,
-                        }}
-                      />
-                      {/* Min range input */}
-                      <input
-                        type="range"
-                        min={priceMin}
-                        max={priceMax}
-                        value={filterMin}
-                        onChange={(e) => {
-                          const val = Math.min(Number(e.target.value), filterMax - 1);
-                          setFilterMin(val);
-                        }}
-                        className="price-range-input absolute inset-0 w-full"
-                        aria-label="Precio mínimo"
-                      />
-                      {/* Max range input */}
-                      <input
-                        type="range"
-                        min={priceMin}
-                        max={priceMax}
-                        value={filterMax}
-                        onChange={(e) => {
-                          const val = Math.max(Number(e.target.value), filterMin + 1);
-                          setFilterMax(val);
-                        }}
-                        className="price-range-input absolute inset-0 w-full"
-                        aria-label="Precio máximo"
-                      />
-                    </div>
-                    <span className="text-[10px] text-muted-foreground font-montserrat-medium shrink-0">${priceMax}</span>
-                  </div>
-                </div>
-              </BlurIn>
-            )}
           </div>
-
-          {/* Color Swatch Filter */}
-          {productsStatus === 'success' && availableColors.length > 0 && (
-            <BlurIn delay={0.65} duration={0.8}>
-              <div className="mt-4 flex items-center gap-3 flex-wrap">
-                <span className="text-[.65rem] sm:text-[.7rem] font-montserrat-semibold tracking-[.08em] uppercase text-muted-foreground flex items-center gap-1.5">
-                  <Palette className="h-3 w-3 text-[#E30613]" />
-                  Color:
-                </span>
-                <div className="flex items-center gap-2">
-                  {availableColors.map((color) => (
-                    <button
-                      key={color.name}
-                      className={`group relative w-5 h-5 rounded-full border-2 transition-all duration-300 cursor-pointer ${
-                        activeColorFilter === color.name
-                          ? 'border-[#E30613] scale-125 shadow-lg shadow-[#E30613]/40 ring-2 ring-[#E30613]/30'
-                          : 'border-white/20 hover:border-white/50 hover:scale-110'
-                      }`}
-                      style={{ backgroundColor: color.hex }}
-                      onClick={() => setActiveColorFilter(activeColorFilter === color.name ? null : color.name)}
-                      title={color.name}
-                      aria-label={`Filtrar por color ${color.name}`}
-                    >
-                      {/* Tooltip */}
-                      <span className="absolute -top-7 left-1/2 -translate-x-1/2 text-[9px] font-montserrat-semibold text-white bg-black/80 px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none capitalize">
-                        {color.name}
-                      </span>
-                    </button>
-                  ))}
-                  {activeColorFilter && (
-                    <button
-                      className="text-[9px] text-[#E30613] font-montserrat-bold tracking-wider uppercase hover:underline cursor-pointer ml-1"
-                      onClick={() => setActiveColorFilter(null)}
-                    >
-                      Limpiar
-                    </button>
-                  )}
-                </div>
-              </div>
-            </BlurIn>
-          )}
 
           {/* Product Grid - 2 Column Orvian Cascade */}
           {productsStatus === 'loading' && (
@@ -827,25 +699,6 @@ function ProductCard({
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
-
-              <button
-                className="frost-icon-btn-red"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const compareList = useCartStore.getState().compareList;
-                  if (compareList.length >= 2 && !compareList.some((p) => p.id === product.id)) {
-                    toast({ title: 'Máximo 2 productos para comparar', variant: 'destructive' });
-                    return;
-                  }
-                  useCartStore.getState().addToCompare(product);
-                  if (!compareList.some((p) => p.id === product.id)) {
-                    toast({ title: 'Agregado a comparación' });
-                  }
-                }}
-                aria-label="Comparar producto"
-              >
-                <GitCompare className="h-4 w-4" />
-              </button>
             </div>
           </div>
         </div>
@@ -1216,25 +1069,6 @@ function ColorProductCard({
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
-
-              <button
-                className="frost-icon-btn-red"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const compareList = useCartStore.getState().compareList;
-                  if (compareList.length >= 2 && !compareList.some((p) => p.id === product.id)) {
-                    toast({ title: 'Máximo 2 productos para comparar', variant: 'destructive' });
-                    return;
-                  }
-                  useCartStore.getState().addToCompare(product);
-                  if (!compareList.some((p) => p.id === product.id)) {
-                    toast({ title: 'Agregado a comparación' });
-                  }
-                }}
-                aria-label="Comparar producto"
-              >
-                <GitCompare className="h-4 w-4" />
-              </button>
             </div>
           </div>
         </div>
@@ -1483,24 +1317,6 @@ function NewArrivalCard({
                   >
                     <ShoppingBag className="h-3 w-3 sm:h-3 sm:w-3" />
                     <span>Ver</span>
-                  </button>
-                  <button
-                    className="shrink-0 w-8 h-8 sm:w-8 sm:h-8 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white/60 hover:text-white hover:bg-white/20 transition-all duration-200 cursor-pointer border-none"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const compareList = useCartStore.getState().compareList;
-                      if (compareList.length >= 2 && !compareList.some((p) => p.id === product.id)) {
-                        toast({ title: 'Máximo 2 productos para comparar', variant: 'destructive' });
-                        return;
-                      }
-                      useCartStore.getState().addToCompare(product);
-                      if (!compareList.some((p) => p.id === product.id)) {
-                        toast({ title: 'Agregado a comparación' });
-                      }
-                    }}
-                    aria-label="Comparar producto"
-                  >
-                    <GitCompare className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
