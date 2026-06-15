@@ -3,7 +3,7 @@
 import React from 'react';
 import { Product, useCartStore, categories, FetchStatus, fetchGuard } from '@/lib/store';
 import { Badge } from '@/components/ui/badge';
-import { Heart, ShoppingBag, ArrowRight, AlertCircle, RefreshCw, ChevronDown, GitCompare, Eye } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowRight, AlertCircle, RefreshCw, ChevronDown, GitCompare, Eye, SlidersHorizontal, Play } from 'lucide-react';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useMouseGlow } from '@/hooks/use-scroll-animation';
 import { SplitWords, BlurIn } from '@/components/n10k/TextAnimations';
@@ -45,10 +45,22 @@ export default function ProductGrid() {
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [sortOpen, setSortOpen] = useState(false);
   const sortRef = useRef<HTMLDivElement>(null);
+  // Price range filter
+  const [filterMin, setFilterMin] = useState(0);
+  const [filterMax, setFilterMax] = useState(999);
   const products = useCartStore((state) => state.products);
   const productsStatus = useCartStore((state) => state.productsStatus);
   const productsError = useCartStore((state) => state.productsError);
   const fetchProducts = useCartStore((state) => state.fetchProducts);
+  // Compute price bounds from products (derived, no state needed)
+  const priceMin = useMemo(() => {
+    if (products.length === 0) return 0;
+    return Math.floor(Math.min(...products.map((p) => p.price)));
+  }, [products]);
+  const priceMax = useMemo(() => {
+    if (products.length === 0) return 999;
+    return Math.ceil(Math.max(...products.map((p) => p.price)));
+  }, [products]);
   const setSelectedProduct = useCartStore((state) => state.setSelectedProduct);
   const setPreselectedColor = useCartStore((state) => state.setPreselectedColor);
   const setDetailOpen = useCartStore((state) => state.setDetailOpen);
@@ -60,6 +72,19 @@ export default function ProductGrid() {
   useEffect(() => {
     fetchProducts();
   }, [fetchProducts]);
+
+  // Listen for breadcrumb navigation events from ProductDetail
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      const cat = customEvent.detail as string;
+      if (cat && categories.includes(cat)) {
+        setActiveCategory(cat);
+      }
+    };
+    window.addEventListener('n10k-navigate-category', handler);
+    return () => window.removeEventListener('n10k-navigate-category', handler);
+  }, []);
 
   // Close sort dropdown on outside click
   useEffect(() => {
@@ -83,10 +108,12 @@ export default function ProductGrid() {
 
   // PERF-5: Memoize filtered products
   const filteredProducts = useMemo(
-    () => activeCategory === 'Todos'
-      ? products
-      : products.filter((p) => p.category === activeCategory),
-    [products, activeCategory]
+    () => products.filter((p) => {
+      const catMatch = activeCategory === 'Todos' || p.category === activeCategory;
+      const priceMatch = p.price >= filterMin && p.price <= filterMax;
+      return catMatch && priceMatch;
+    }),
+    [products, activeCategory, filterMin, filterMax]
   );
 
   // Sort filtered products based on sortBy
@@ -204,19 +231,31 @@ export default function ProductGrid() {
             {/* Category Filters + Sort Controls */}
             <BlurIn delay={0.5} duration={0.8}>
               <div className="flex flex-wrap items-center gap-2.5">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    className={`px-3 sm:px-4 py-1.5 text-[.65rem] sm:text-[.7rem] font-montserrat-semibold tracking-[.08em] uppercase transition-all duration-200 cursor-pointer border ${
-                      activeCategory === cat
-                        ? 'bg-[#E30613] border-[#E30613] text-white'
-                        : 'bg-transparent border-border text-muted-foreground hover:text-foreground hover:border-foreground/25'
-                    }`}
-                    onClick={() => setActiveCategory(cat)}
-                  >
-                    {cat}
-                  </button>
-                ))}
+                {categories.map((cat) => {
+                  const count = cat === 'Todos'
+                    ? products.length
+                    : products.filter((p) => p.category === cat).length;
+                  return (
+                    <button
+                      key={cat}
+                      className={`category-pill px-4 sm:px-5 py-1.5 sm:py-2 text-[.65rem] sm:text-[.7rem] font-montserrat-semibold tracking-[.08em] uppercase transition-all duration-300 cursor-pointer border rounded-full inline-flex items-center gap-1.5 ${
+                        activeCategory === cat
+                          ? 'bg-[#E30613] border-[#E30613] text-white shadow-lg shadow-[#E30613]/30 active:scale-95'
+                          : 'bg-[#111] border-white/10 text-muted-foreground hover:text-foreground hover:border-white/20 active:scale-95'
+                      }`}
+                      onClick={() => setActiveCategory(cat)}
+                    >
+                      {cat}
+                      <span className={`text-[9px] sm:text-[10px] font-montserrat-bold ${
+                        activeCategory === cat
+                          ? 'text-white/70'
+                          : 'text-muted-foreground/50'
+                      }`}>
+                        ({count})
+                      </span>
+                    </button>
+                  );
+                })}
 
                 {/* Sort Dropdown */}
                 {productsStatus === 'success' && filteredProducts.length > 0 && (
@@ -246,6 +285,65 @@ export default function ProductGrid() {
                 )}
               </div>
             </BlurIn>
+
+            {/* Price Range Filter */}
+            {productsStatus === 'success' && products.length > 0 && (
+              <BlurIn delay={0.6} duration={0.8}>
+                <div className="mt-5 p-4 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                  <div className="flex items-center gap-2 mb-3">
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-[#E30613]" />
+                    <span className="text-[.65rem] sm:text-[.7rem] font-montserrat-semibold tracking-[.08em] uppercase text-muted-foreground">
+                      Filtrar por precio
+                    </span>
+                    <span className="ml-auto text-xs font-montserrat-bold text-[#E30613]">
+                      ${filterMin} — ${filterMax}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-[10px] text-muted-foreground font-montserrat-medium shrink-0">${priceMin}</span>
+                    <div className="relative flex-1 flex items-center h-6">
+                      {/* Track background */}
+                      <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1 bg-white/10 rounded-full" />
+                      {/* Active track */}
+                      <div
+                        className="absolute top-1/2 -translate-y-1/2 h-1 bg-[#E30613] rounded-full"
+                        style={{
+                          left: `${((filterMin - priceMin) / (priceMax - priceMin || 1)) * 100}%`,
+                          right: `${100 - ((filterMax - priceMin) / (priceMax - priceMin || 1)) * 100}%`,
+                        }}
+                      />
+                      {/* Min range input */}
+                      <input
+                        type="range"
+                        min={priceMin}
+                        max={priceMax}
+                        value={filterMin}
+                        onChange={(e) => {
+                          const val = Math.min(Number(e.target.value), filterMax - 1);
+                          setFilterMin(val);
+                        }}
+                        className="price-range-input absolute inset-0 w-full"
+                        aria-label="Precio mínimo"
+                      />
+                      {/* Max range input */}
+                      <input
+                        type="range"
+                        min={priceMin}
+                        max={priceMax}
+                        value={filterMax}
+                        onChange={(e) => {
+                          const val = Math.max(Number(e.target.value), filterMin + 1);
+                          setFilterMax(val);
+                        }}
+                        className="price-range-input absolute inset-0 w-full"
+                        aria-label="Precio máximo"
+                      />
+                    </div>
+                    <span className="text-[10px] text-muted-foreground font-montserrat-medium shrink-0">${priceMax}</span>
+                  </div>
+                </div>
+              </BlurIn>
+            )}
           </div>
 
           {/* Product Grid - 2 Column Orvian Cascade */}
@@ -366,8 +464,33 @@ function ProductCard({
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [heartAnimating, setHeartAnimating] = useState(false);
   const [parallaxStyle, setParallaxStyle] = useState({ transform: '' });
+  const [isVideoHovering, setIsVideoHovering] = useState(false);
+  const hasVideo = !!product.video;
+
+  // Track selected color for image switching
+  const [activeColor, setActiveColor] = useState(product.colors[0]?.name || '');
+
+  // Derived: is the active color wished?
+  const isWished = wishlistSet.has(`${product.id}|${activeColor}`);
+
+  // Get current images based on selected color
+  const currentImages = useMemo(() => getImagesForColor(product, activeColor), [product, activeColor]);
+
+  // Image carousel state — clamp index to valid range when images change
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const safeImageIndex = Math.min(activeImageIndex, Math.max(currentImages.length - 1, 0));
+
+  // Auto-cycle images
+  useEffect(() => {
+    if (currentImages.length <= 1) return;
+    const interval = setInterval(() => {
+      setActiveImageIndex((prev) => (prev + 1) % currentImages.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [currentImages.length]);
 
   // GSAP entrance animation with stagger cascade offset
   useEffect(() => {
@@ -389,15 +512,6 @@ function ProductCard({
     });
   }, [index, staggerOffset, colIndex]);
 
-  // Track selected color for image switching
-  const [activeColor, setActiveColor] = useState(product.colors[0]?.name || '');
-
-  // Derived: is the active color wished?
-  const isWished = wishlistSet.has(`${product.id}|${activeColor}`);
-
-  // Get current images based on selected color
-  const currentImages = useMemo(() => getImagesForColor(product, activeColor), [product, activeColor]);
-
   // Parallax effect on hover - shift image based on mouse position
   const handleParallaxMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (!imageRef.current) return;
@@ -413,6 +527,18 @@ function ProductCard({
     setParallaxStyle({ transform: '' });
   }, []);
 
+  // Video hover play/pause
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !hasVideo) return;
+    if (isVideoHovering) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+      video.currentTime = 0;
+    }
+  }, [isVideoHovering, hasVideo]);
+
   return (
     <div
       ref={cardRef}
@@ -424,19 +550,37 @@ function ProductCard({
         style={{ '--glow-x': '50%', '--glow-y': '50%' } as React.CSSProperties}
         onClick={() => onViewDetail(product, activeColor)}
         onMouseMove={handleParallaxMove}
-        onMouseLeave={handleParallaxLeave}
+        onMouseEnter={() => hasVideo && setIsVideoHovering(true)}
+        onMouseLeave={() => { handleParallaxLeave(); setIsVideoHovering(false); }}
       >
         {/* Image Area with Zoom + Frosted Blur Effect */}
         <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12px] sm:rounded-t-[24px]">
           {/* Primary image - zooms and blurs on hover, parallax on mouse move */}
           <img
             ref={imageRef}
-            key={`primary-${activeColor}`}
-            src={currentImages[0]}
+            key={`primary-${activeColor}-${safeImageIndex}`}
+            src={currentImages[safeImageIndex] || currentImages[0]}
             alt={product.name}
-            className="product-card-image product-card-parallax w-full h-full object-cover"
+            className={`product-card-image product-card-parallax w-full h-full object-cover transition-opacity duration-500 ${
+              hasVideo && isVideoHovering ? 'opacity-0' : ''
+            }`}
             style={parallaxStyle}
           />
+
+          {/* Video layer - plays on hover */}
+          {hasVideo && (
+            <video
+              ref={videoRef}
+              src={product.video}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+                isVideoHovering ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          )}
 
           {/* Badges - always visible at top-left */}
           <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 flex flex-col gap-1.5 z-10">
@@ -453,6 +597,12 @@ function ProductCard({
             {product.originalPrice && (
               <Badge className="bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5">
                 -{Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
+              </Badge>
+            )}
+            {hasVideo && (
+              <Badge className="bg-black/60 backdrop-blur-sm text-[#E30613] font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5 flex items-center gap-1">
+                <Play className="h-2.5 w-2.5 fill-[#E30613]" />
+                Video
               </Badge>
             )}
           </div>
@@ -506,6 +656,36 @@ function ProductCard({
               <Eye className="h-3.5 w-3.5" />
             </button>
           </div>
+
+          {/* Image Carousel Dots + Progress Bar */}
+          {currentImages.length > 1 && (
+            <div className="absolute bottom-2 sm:bottom-3 left-0 right-0 z-[6] flex flex-col items-center gap-1">
+              <div className="flex items-center gap-1.5">
+                {currentImages.map((_, imgIdx) => (
+                  <button
+                    key={imgIdx}
+                    className={`carousel-dot w-2 h-2 rounded-full transition-all duration-300 ${
+                      imgIdx === safeImageIndex
+                        ? 'bg-[#E30613] scale-125 shadow-sm shadow-[#E30613]/50'
+                        : 'bg-white/40 hover:bg-white/60'
+                    }`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveImageIndex(imgIdx);
+                    }}
+                    aria-label={`Imagen ${imgIdx + 1}`}
+                  />
+                ))}
+              </div>
+              {/* Progress bar */}
+              <div className="w-12 h-0.5 bg-white/10 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#E30613] rounded-full transition-all duration-300"
+                  style={{ width: `${((safeImageIndex + 1) / currentImages.length) * 100}%` }}
+                />
+              </div>
+            </div>
+          )}
 
           {/* Frosted content that slides in on hover */}
           <div className="frost-content">
@@ -687,8 +867,24 @@ function ColorProductCard({
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [heartAnimating, setHeartAnimating] = useState(false);
   const [parallaxStyle, setParallaxStyle] = useState({ transform: '' });
+  const [isVideoHovering, setIsVideoHovering] = useState(false);
+  const hasVideo = !!product.video;
+
+  // Image carousel state — clamp index to valid range when images change
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const safeImageIndexColor = Math.min(activeImageIndex, Math.max(images.length - 1, 0));
+
+  // Auto-cycle images
+  useEffect(() => {
+    if (images.length <= 1) return;
+    const interval = setInterval(() => {
+      setActiveImageIndex((prev) => (prev + 1) % images.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [images.length]);
 
   useEffect(() => {
     if (!cardRef.current) return;
@@ -724,6 +920,18 @@ function ColorProductCard({
     setParallaxStyle({ transform: '' });
   }, []);
 
+  // Video hover play/pause
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !hasVideo) return;
+    if (isVideoHovering) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+      video.currentTime = 0;
+    }
+  }, [isVideoHovering, hasVideo]);
+
   return (
     <div
       ref={cardRef}
@@ -735,17 +943,35 @@ function ColorProductCard({
         style={{ '--glow-x': '50%', '--glow-y': '50%' } as React.CSSProperties}
         onClick={() => onViewDetail(product, color.name)}
         onMouseMove={handleParallaxMove}
-        onMouseLeave={handleParallaxLeave}
+        onMouseEnter={() => hasVideo && setIsVideoHovering(true)}
+        onMouseLeave={() => { handleParallaxLeave(); setIsVideoHovering(false); }}
       >
         <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12px] sm:rounded-t-[24px]">
           <img
             ref={imageRef}
-            key={`primary-${color.name}`}
-            src={images[0]}
+            key={`primary-${color.name}-${safeImageIndexColor}`}
+            src={images[safeImageIndexColor] || images[0]}
             alt={`${product.name} — ${color.name}`}
-            className="product-card-image product-card-parallax w-full h-full object-cover"
+            className={`product-card-image product-card-parallax w-full h-full object-cover transition-opacity duration-500 ${
+              hasVideo && isVideoHovering ? 'opacity-0' : ''
+            }`}
             style={parallaxStyle}
           />
+
+          {/* Video layer - plays on hover */}
+          {hasVideo && (
+            <video
+              ref={videoRef}
+              src={product.video}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+                isVideoHovering ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          )}
 
           {/* Badges */}
           <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 flex flex-col gap-1.5 z-10">
@@ -762,6 +988,12 @@ function ColorProductCard({
             {product.originalPrice && (
               <Badge className="bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5">
                 -{Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
+              </Badge>
+            )}
+            {hasVideo && (
+              <Badge className="bg-black/60 backdrop-blur-sm text-[#E30613] font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5 flex items-center gap-1">
+                <Play className="h-2.5 w-2.5 fill-[#E30613]" />
+                Video
               </Badge>
             )}
           </div>
@@ -814,6 +1046,36 @@ function ColorProductCard({
               <Eye className="h-3.5 w-3.5" />
             </button>
           </div>
+
+          {/* Image Carousel Dots + Progress Bar */}
+          {images.length > 1 && (
+            <div className="absolute bottom-2 sm:bottom-3 left-0 right-0 z-[6] flex flex-col items-center gap-1">
+              <div className="flex items-center gap-1.5">
+                {images.map((_, imgIdx) => (
+                  <button
+                    key={imgIdx}
+                    className={`carousel-dot w-2 h-2 rounded-full transition-all duration-300 ${
+                      imgIdx === safeImageIndexColor
+                        ? 'bg-[#E30613] scale-125 shadow-sm shadow-[#E30613]/50'
+                        : 'bg-white/40 hover:bg-white/60'
+                    }`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveImageIndex(imgIdx);
+                    }}
+                    aria-label={`Imagen ${imgIdx + 1}`}
+                  />
+                ))}
+              </div>
+              {/* Progress bar */}
+              <div className="w-12 h-0.5 bg-white/10 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#E30613] rounded-full transition-all duration-300"
+                  style={{ width: `${((safeImageIndexColor + 1) / images.length) * 100}%` }}
+                />
+              </div>
+            </div>
+          )}
 
           {/* Frosted content */}
           <div className="frost-content">

@@ -130,13 +130,13 @@ export default function HeroSection() {
         {/* Badge */}
         <div ref={badgeRef} className="inline-flex items-center gap-2 glass-card badge-pulse px-3 sm:px-5 py-2 sm:py-2.5 mb-6 sm:mb-8">
           <Zap className="h-3 w-3 sm:h-4 sm:w-4 text-[#E30613]" />
-          <span className="text-[#E30613] text-[10px] sm:text-sm font-montserrat-extrabold tracking-[0.1em] sm:tracking-[0.15em] uppercase whitespace-nowrap">
+          <span className="text-animated-gradient text-[10px] sm:text-sm font-montserrat-extrabold tracking-[0.1em] sm:tracking-[0.15em] uppercase whitespace-nowrap">
             Nueva Colección 2026
           </span>
         </div>
 
         {/* Brand Logo Image */}
-        <div ref={brandRef} className="mb-10 flex justify-center px-2">
+        <div ref={brandRef} className="mb-10 flex justify-center px-2 animate-panda-float">
           <Image
             ref={logoImgRef}
             src="/brand/logo-01-n10kcaballero-xl.webp"
@@ -153,7 +153,7 @@ export default function HeroSection() {
 
         {/* Tagline - LIVE LIMITLESS */}
         <div ref={taglineRef} className="mt-4 sm:mt-6 mb-6 sm:mb-10">
-          <p className="text-gradient-red font-montserrat-black text-sm sm:text-xl md:text-2xl tracking-[0.3em] sm:tracking-[0.4em] uppercase">
+          <p className="text-gradient-red font-montserrat-black text-sm sm:text-xl md:text-2xl tracking-[0.3em] sm:tracking-[0.4em] uppercase animate-text-glow">
             LIVE LIMITLESS
           </p>
         </div>
@@ -162,7 +162,7 @@ export default function HeroSection() {
         <div ref={ctaRef} className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
           <Button
             size="lg"
-            className="cta-gradient-border bg-[#E30613] hover:bg-[#ff1a22] text-white font-montserrat-black text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 rounded-2xl tracking-[0.1em] uppercase shadow-lg shadow-[#E30613]/25 hover:shadow-[#E30613]/40 hover:scale-105 transition-all duration-300 cta-shimmer glow-ring btn-press"
+            className="cta-gradient-border bg-[#E30613] hover:bg-[#ff1a22] text-white font-montserrat-black text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 rounded-2xl tracking-[0.1em] uppercase shadow-lg shadow-[#E30613]/25 hover:shadow-[#E30613]/40 hover:scale-105 hover:-translate-y-0.5 transition-all duration-300 cta-shimmer glow-ring btn-press btn-inner-highlight"
             asChild
           >
             <a href="#collection">Comprar Ahora</a>
@@ -170,7 +170,7 @@ export default function HeroSection() {
           <Button
             variant="outline"
             size="lg"
-            className="border-foreground/20 text-foreground hover:bg-foreground/5 hover:border-[#E30613] font-montserrat-bold text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 rounded-2xl tracking-[0.1em] uppercase hover:scale-105 transition-all duration-300 btn-press"
+            className="border-foreground/20 text-foreground hover:bg-foreground/5 hover:border-[#E30613] font-montserrat-bold text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 rounded-2xl tracking-[0.1em] uppercase hover:scale-105 hover:-translate-y-0.5 transition-all duration-300 btn-press btn-inner-highlight"
             asChild
           >
             <a href="#new-arrivals">Ver Novedades</a>

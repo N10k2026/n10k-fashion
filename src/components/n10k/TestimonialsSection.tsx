@@ -4,6 +4,7 @@ import { useRef, useEffect } from 'react';
 import { Star, Quote } from 'lucide-react';
 import { BlurIn, BlurFadeUp } from '@/components/n10k/TextAnimations';
 import { gsap, ScrollTrigger } from '@/lib/gsap-init';
+import { useScrollVisibleWithRef, useStaggerChildren } from '@/hooks/use-scroll-visible';
 
 const testimonials = [
   {
@@ -38,6 +39,8 @@ const testimonials = [
 
 export default function TestimonialsSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const isVisible = useScrollVisibleWithRef(sectionRef, 0.1);
+  useStaggerChildren(sectionRef, isVisible, '.testimonial-card', 0.15);
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -67,7 +70,7 @@ export default function TestimonialsSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="testimonials" className="py-8 sm:py-20 px-4 relative overflow-hidden">
+    <section ref={sectionRef} id="testimonials" className={`py-8 sm:py-20 px-4 relative overflow-hidden animate-section-slide-up ${isVisible ? 'is-visible' : ''}`}>
       {/* Background accent */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#E30613]/[0.02] to-transparent" />
 

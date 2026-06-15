@@ -1,10 +1,10 @@
 'use client';
 
-import { useCartStore, Product } from '@/lib/store';
+import { useCartStore, Product, categories } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { X, ShoppingBag, Heart, Minus, Plus, ChevronLeft, ChevronRight, Play, Ruler, Share2, Link2, MessageCircle, ZoomIn, Bell, Send, Star } from 'lucide-react';
+import { X, ShoppingBag, Heart, Minus, Plus, ChevronLeft, ChevronRight, Play, Ruler, Share2, Link2, MessageCircle, ZoomIn, Bell, Send, Star, Home } from 'lucide-react';
 import SizeGuide from '@/components/n10k/SizeGuide';
 import ProductReviews from '@/components/n10k/ProductReviews';
 
@@ -373,6 +373,45 @@ export default function ProductDetail() {
 
         {/* ===== MOBILE LAYOUT (vertical stack) ===== */}
         <div className="flex flex-col h-full overflow-y-auto md:hidden [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full">
+          {/* Breadcrumb - Mobile */}
+          <nav className="px-5 pt-4 pb-0" aria-label="Navegación de migas">
+            <ol className="flex items-center gap-1.5 text-[10px] font-montserrat-medium">
+              <li>
+                <button
+                  onClick={() => setDetailOpen(false)}
+                  className="text-white/40 hover:text-white transition-colors flex items-center gap-1 cursor-pointer"
+                >
+                  <Home className="h-3 w-3" />
+                  Inicio
+                </button>
+              </li>
+              <li className="text-[#E30613]">›</li>
+              <li>
+                <button
+                  onClick={() => {
+                    setDetailOpen(false);
+                    // Set category and scroll after a brief delay
+                    setTimeout(() => {
+                      const cat = selectedProduct.category;
+                      if (categories.includes(cat)) {
+                        // We need to trigger category change in ProductGrid
+                        // Dispatch custom event for ProductGrid to listen
+                        window.dispatchEvent(new CustomEvent('n10k-navigate-category', { detail: cat }));
+                        const el = document.getElementById('collection');
+                        el?.scrollIntoView({ behavior: 'smooth' });
+                      }
+                    }, 200);
+                  }}
+                  className="text-white/40 hover:text-[#E30613] transition-colors cursor-pointer"
+                >
+                  {selectedProduct.category}
+                </button>
+              </li>
+              <li className="text-[#E30613]">›</li>
+              <li className="text-white/60 truncate max-w-[120px]">{selectedProduct.name}</li>
+            </ol>
+          </nav>
+
           {/* Title + Close + Heart */}
           <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-2">
             <div className="flex-1 min-w-0">
@@ -789,6 +828,42 @@ export default function ProductDetail() {
         <div className="hidden md:flex md:flex-row h-full overflow-hidden">
           {/* LEFT: Product Info */}
           <div className="md:w-[45%] flex flex-col overflow-y-auto p-6 md:p-8 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full">
+            {/* Breadcrumb - Desktop */}
+            <nav className="mb-3" aria-label="Navegación de migas">
+              <ol className="flex items-center gap-1.5 text-[11px] font-montserrat-medium">
+                <li>
+                  <button
+                    onClick={() => setDetailOpen(false)}
+                    className="text-white/40 hover:text-white transition-colors flex items-center gap-1 cursor-pointer"
+                  >
+                    <Home className="h-3 w-3" />
+                    Inicio
+                  </button>
+                </li>
+                <li className="text-[#E30613]">›</li>
+                <li>
+                  <button
+                    onClick={() => {
+                      setDetailOpen(false);
+                      setTimeout(() => {
+                        const cat = selectedProduct.category;
+                        if (categories.includes(cat)) {
+                          window.dispatchEvent(new CustomEvent('n10k-navigate-category', { detail: cat }));
+                          const el = document.getElementById('collection');
+                          el?.scrollIntoView({ behavior: 'smooth' });
+                        }
+                      }, 200);
+                    }}
+                    className="text-white/40 hover:text-[#E30613] transition-colors cursor-pointer"
+                  >
+                    {selectedProduct.category}
+                  </button>
+                </li>
+                <li className="text-[#E30613]">›</li>
+                <li className="text-white/60 truncate max-w-[200px]">{selectedProduct.name}</li>
+              </ol>
+            </nav>
+
             {/* Category */}
             <p className="text-[#E30613] text-xs font-montserrat-bold tracking-[0.15em] uppercase mb-1">
               {selectedProduct.category}

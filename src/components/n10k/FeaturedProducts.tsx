@@ -6,6 +6,7 @@ import { useRef, useEffect, useMemo } from 'react';
 import { BlurIn, SplitWords } from '@/components/n10k/TextAnimations';
 import { gsap, ScrollTrigger } from '@/lib/gsap-init';
 import { Badge } from '@/components/ui/badge';
+import { useScrollVisibleWithRef, useStaggerChildren } from '@/hooks/use-scroll-visible';
 
 /** Get images for a given product and color name */
 function getImagesForColor(product: Product, colorName: string): string[] {
@@ -24,6 +25,8 @@ export default function FeaturedProducts() {
 
   const sectionRef = useRef<HTMLElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const isVisible = useScrollVisibleWithRef(sectionRef, 0.1);
+  useStaggerChildren(sectionRef, isVisible, '.fp-card', 0.1);
 
   // Featured products: best sellers, or fallback to first 4
   const featuredProducts = useMemo(() => {
@@ -85,7 +88,7 @@ export default function FeaturedProducts() {
   if (featuredProducts.length === 0) return null;
 
   return (
-    <section ref={sectionRef} className="py-10 sm:py-20 px-4 overflow-hidden bg-background">
+    <section ref={sectionRef} className={`py-10 sm:py-20 px-4 overflow-hidden bg-background animate-section-fade-left ${isVisible ? 'is-visible' : ''}`}>
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-end justify-between mb-6 sm:mb-10">

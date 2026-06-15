@@ -4,6 +4,7 @@ import { useRef, useEffect, useState } from 'react';
 import { Users, ShoppingBag, MapPin, Award } from 'lucide-react';
 import { BlurIn } from '@/components/n10k/TextAnimations';
 import { gsap, ScrollTrigger } from '@/lib/gsap-init';
+import { useScrollVisibleWithRef, useStaggerChildren } from '@/hooks/use-scroll-visible';
 
 interface StatItem {
   icon: React.ReactNode;
@@ -64,6 +65,8 @@ function AnimatedCounter({ value, suffix, duration = 2 }: { value: number; suffi
 
 export default function StatsSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const isVisible = useScrollVisibleWithRef(sectionRef, 0.15);
+  useStaggerChildren(sectionRef, isVisible, '.stats-card', 0.15);
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -91,7 +94,7 @@ export default function StatsSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="py-8 sm:py-20 px-4 relative overflow-hidden">
+    <section ref={sectionRef} className={`py-8 sm:py-20 px-4 relative overflow-hidden animate-section-fade-left ${isVisible ? 'is-visible' : ''}`}>
       {/* Subtle background */}
       <div className="absolute inset-0 bg-gradient-to-r from-[#E30613]/[0.03] via-transparent to-[#E30613]/[0.03]" />
 
@@ -114,7 +117,7 @@ export default function StatsSection() {
           {stats.map((stat, i) => (
             <div
               key={i}
-              className="glass-card-pro p-4 sm:p-6 text-center group hover:border-[#E30613]/20 transition-all duration-500"
+              className="stats-card glass-card-pro p-4 sm:p-6 text-center group hover:border-[#E30613]/20 transition-all duration-500 animate-section-counter"
             >
               <div className="mx-auto mb-2 sm:mb-3 w-10 h-10 sm:w-14 sm:h-14 rounded-xl bg-[#E30613]/10 flex items-center justify-center text-[#E30613] group-hover:scale-110 transition-transform duration-300">
                 {stat.icon}

@@ -61,7 +61,7 @@ const CartSidebar = function CartSidebar() {
 
   return (
     <Sheet open={isOpen} onOpenChange={setOpen}>
-      <SheetContent className="glass-sidebar w-full sm:max-w-md border-l border-border p-0 flex flex-col">
+      <SheetContent className="cart-sidebar-gradient w-full sm:max-w-md border-l border-border p-0 flex flex-col">
         <SheetHeader className="p-6 pb-4 border-b border-border">
           <div className="flex items-center justify-between">
             <SheetTitle className="text-foreground font-black tracking-wider flex items-center gap-3">
@@ -70,6 +70,15 @@ const CartSidebar = function CartSidebar() {
               <span key={totalItems} className="text-sm text-[#E30613] font-bold animate-bounce" style={{ animationIterationCount: 1, animationDuration: '0.4s' }}>({totalItems})</span>
             </SheetTitle>
             <SheetDescription className="sr-only">Carrito de compras</SheetDescription>
+            {items.length > 0 && (
+              <button
+                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-[#E30613] transition-colors duration-300 cursor-pointer"
+                onClick={clearCart}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span className="font-montserrat-semibold tracking-wide uppercase">Limpiar Carrito</span>
+              </button>
+            )}
           </div>
         </SheetHeader>
 
@@ -94,18 +103,21 @@ const CartSidebar = function CartSidebar() {
           </div>
         ) : (
           <>
-            <div className="flex-1 overflow-y-auto p-6 space-y-4">
-              {items.map((item) => {
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-0">
+              {items.map((item, idx) => {
                 const colorImages = getImagesForColor(item.product, item.selectedColor);
                 const displayImage = colorImages[0] || item.product.image;
                 const colorObj = item.product.colors.find((c) => c.name === item.selectedColor);
+                const hasSelectedColor = !!colorObj;
 
                 return (
                 <div
                   key={`${item.product.id}-${item.selectedSize}-${item.selectedColor}`}
-                  className="cart-item-enter flex gap-4 bg-card p-3 border border-border"
+                  className={`cart-item-enter flex gap-4 bg-card p-3 border border-border transition-all duration-300 hover:border-white/10 ${
+                    hasSelectedColor ? 'border-l-[#E30613] border-l-2' : ''
+                  } ${idx > 0 ? 'mt-3 pt-3 border-t border-white/5' : ''}`}
                 >
-                  <div className="w-20 h-24 flex-shrink-0 overflow-hidden">
+                  <div className="w-20 h-24 flex-shrink-0 overflow-hidden rounded-lg">
                     <img
                       src={displayImage}
                       alt={`${item.product.name} — ${item.selectedColor}`}
@@ -143,7 +155,7 @@ const CartSidebar = function CartSidebar() {
                       </Button>
                     </div>
                     <div className="flex items-center justify-between mt-3">
-                      <div className="flex items-center border border-border">
+                      <div className="flex items-center border border-border rounded-lg">
                         <button
                           className="h-7 w-7 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors duration-200"
                           onClick={() =>
@@ -187,10 +199,10 @@ const CartSidebar = function CartSidebar() {
             </div>
 
             {/* Summary */}
-            <div className="border-t border-border p-6 space-y-4 bg-muted/50">
+            <div className="border-t border-border p-4 sm:p-6 space-y-4 bg-gradient-to-b from-[#0a0a0a] to-[#111111]">
               {/* Delivery badge */}
               <div className="flex items-center gap-2 px-3 py-2 bg-[#25D366]/10 border border-[#25D366]/20 rounded-xl">
-                <span className="text-base animate-bounce">🚚</span>
+                <Truck className="h-4 w-4 text-[#25D366]" />
                 <span className="text-[#25D366] text-xs font-bold">Envío disponible</span>
               </div>
 
@@ -216,7 +228,7 @@ const CartSidebar = function CartSidebar() {
               </div>
 
               <Button
-                className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-black text-base py-6 rounded-none tracking-wider uppercase shadow-lg shadow-[#25D366]/20 transition-all duration-300 hover:scale-[1.02] btn-press"
+                className="w-full bg-gradient-to-r from-[#25D366] to-[#128C7E] hover:from-[#20bd5a] hover:to-[#0e7a6d] text-white font-black text-base py-6 rounded-xl tracking-wider uppercase shadow-lg shadow-[#25D366]/20 transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 btn-press"
                 onClick={handleWhatsAppCheckout}
               >
                 <MessageCircle className="h-5 w-5 mr-2" />
@@ -225,7 +237,7 @@ const CartSidebar = function CartSidebar() {
 
               <Button
                 variant="outline"
-                className="w-full border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 font-montserrat-bold rounded-none transition-colors duration-300"
+                className="w-full border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 font-montserrat-bold rounded-xl transition-colors duration-300"
                 onClick={() => setOpen(false)}
               >
                 Seguir Comprando

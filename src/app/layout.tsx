@@ -40,6 +40,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" suppressHydrationWarning>
+      <head>
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#E30613" />
+      </head>
       <body
         className={`${montserrat.variable} antialiased bg-background text-foreground`}
       >

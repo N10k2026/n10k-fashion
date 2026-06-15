@@ -7,9 +7,12 @@ import { useRef, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { SplitChars, BlurFadeUp, BlurIn } from '@/components/n10k/TextAnimations';
 import { gsap, ScrollTrigger } from '@/lib/gsap-init';
+import { useScrollVisibleWithRef } from '@/hooks/use-scroll-visible';
 
 export default function NewsletterSection() {
   const cardRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const isVisible = useScrollVisibleWithRef(sectionRef, 0.1);
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
@@ -68,7 +71,7 @@ export default function NewsletterSection() {
   };
 
   return (
-    <section id="newsletter" className="py-5 sm:py-24 md:py-32 px-4 relative overflow-hidden bg-transparent">
+    <section id="newsletter" ref={sectionRef} className={`py-5 sm:py-24 md:py-32 px-4 relative overflow-hidden bg-transparent animate-section-fade-scale ${isVisible ? 'is-visible' : ''}`}>
       {/* ===== Moving Background Text ===== */}
       <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
         <div className="absolute top-[5%] left-0 w-full">

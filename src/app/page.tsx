@@ -23,6 +23,7 @@ import CookieConsent from '@/components/n10k/CookieConsent';
 import SearchModal from '@/components/n10k/SearchModal';
 import ProductCompare from '@/components/n10k/ProductCompare';
 import WhatsAppButton from '@/components/n10k/WhatsAppButton';
+import InstallBanner from '@/components/n10k/InstallBanner';
 import { Marquee } from '@/components/n10k/TextAnimations';
 import dynamic from 'next/dynamic';
 
@@ -135,6 +136,9 @@ export default function Home() {
 
       {/* WhatsApp floating button */}
       <WhatsAppButton />
+
+      {/* PWA install banner */}
+      <InstallBanner />
 
       {/* Modals */}
       <ProductDetail />

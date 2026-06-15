@@ -18,9 +18,38 @@ import {
   Heart,
   Settings,
   ChevronRight,
+  CheckCircle,
 } from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';
+import { toast } from '@/hooks/use-toast';
+
+type AuthTab = 'login' | 'register';
+
+// localStorage mock user store
+interface MockUser {
+  id: string;
+  name: string;
+  email: string;
+  password: string;
+  phone?: string;
+  createdAt: string;
+}
+
+function getMockUsers(): MockUser[] {
+  try {
+    const data = localStorage.getItem('n10k-mock-users');
+    return data ? JSON.parse(data) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveMockUser(user: MockUser) {
+  const users = getMockUsers();
+  users.push(user);
+  localStorage.setItem('n10k-mock-users', JSON.stringify(users));
+}
 
 export default function AuthModal() {
   const isAuthModalOpen = useAuthStore((s) => s.isAuthModalOpen);
@@ -33,34 +62,84 @@ export default function AuthModal() {
   const logout = useAuthStore((s) => s.logout);
   const updateProfile = useAuthStore((s) => s.updateProfile);
 
+  // Internal tab state for login/register view
+  const [activeTab, setActiveTab] = useState<AuthTab>('login');
+
+  const handleTabChange = (tab: AuthTab) => {
+    setActiveTab(tab);
+  };
+
+  // Reset tab when modal opens
+  const handleOpenChange = (open: boolean) => {
+    setAuthModalOpen(open);
+    if (open && authMode !== 'profile') {
+      setActiveTab(authMode === 'register' ? 'register' : 'login');
+    }
+  };
+
   return (
-    <Dialog open={isAuthModalOpen} onOpenChange={setAuthModalOpen}>
+    <Dialog open={isAuthModalOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-md w-[95vw] bg-[#000000]/98 backdrop-blur-2xl border-white/10 p-0 overflow-hidden rounded-3xl">
         <DialogTitle className="sr-only">
-          {authMode === 'login' ? 'Iniciar Sesión' : authMode === 'register' ? 'Crear Cuenta' : 'Mi Perfil'}
+          {authMode === 'profile' ? 'Mi Perfil' : activeTab === 'login' ? 'Iniciar Sesión' : 'Crear Cuenta'}
         </DialogTitle>
         <DialogDescription className="sr-only">
-          {authMode === 'login'
-            ? 'Ingresa a tu cuenta N10K'
-            : authMode === 'register'
-              ? 'Regístrate en N10K'
-              : 'Gestiona tu perfil N10K'}
+          {authMode === 'profile'
+            ? 'Gestiona tu perfil N10K'
+            : activeTab === 'login'
+              ? 'Ingresa a tu cuenta N10K'
+              : 'Regístrate en N10K'}
         </DialogDescription>
 
         {authMode === 'profile' && user ? (
           <ProfileView user={user} onLogout={logout} onUpdateProfile={updateProfile} onClose={() => setAuthModalOpen(false)} />
-        ) : authMode === 'register' ? (
-          <RegisterForm
-            onRegister={register}
-            onSwitchToLogin={() => setAuthMode('login')}
-            onClose={() => setAuthModalOpen(false)}
-          />
         ) : (
-          <LoginForm
-            onLogin={login}
-            onSwitchToRegister={() => setAuthMode('register')}
-            onClose={() => setAuthModalOpen(false)}
-          />
+          <>
+            {/* Tab Header */}
+            <div className="flex border-b border-white/10">
+              <button
+                onClick={() => handleTabChange('login')}
+                className={`flex-1 py-4 text-sm font-montserrat-bold tracking-wider uppercase transition-all duration-300 cursor-pointer relative ${
+                  activeTab === 'login'
+                    ? 'text-[#E30613]'
+                    : 'text-white/30 hover:text-white/60'
+                }`}
+              >
+                Iniciar Sesión
+                {activeTab === 'login' && (
+                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#E30613]" />
+                )}
+              </button>
+              <button
+                onClick={() => handleTabChange('register')}
+                className={`flex-1 py-4 text-sm font-montserrat-bold tracking-wider uppercase transition-all duration-300 cursor-pointer relative ${
+                  activeTab === 'register'
+                    ? 'text-[#E30613]'
+                    : 'text-white/30 hover:text-white/60'
+                }`}
+              >
+                Registrarse
+                {activeTab === 'register' && (
+                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#E30613]" />
+                )}
+              </button>
+            </div>
+
+            {/* Tab Content */}
+            {activeTab === 'login' ? (
+              <LoginForm
+                onLogin={login}
+                onSwitchToRegister={() => handleTabChange('register')}
+                onClose={() => setAuthModalOpen(false)}
+              />
+            ) : (
+              <RegisterForm
+                onRegister={register}
+                onSwitchToLogin={() => handleTabChange('login')}
+                onClose={() => setAuthModalOpen(false)}
+              />
+            )}
+          </>
         )}
       </DialogContent>
     </Dialog>
@@ -89,8 +168,36 @@ function LoginForm({
       setError('Por favor completa todos los campos');
       return;
     }
+    // Email format validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError('Formato de correo electrónico inválido');
+      return;
+    }
     setLoading(true);
     setError('');
+
+    // First try mock users in localStorage
+    const mockUsers = getMockUsers();
+    const mockUser = mockUsers.find((u) => u.email === email && u.password === password);
+    if (mockUser) {
+      // Auto-login with mock user
+      useAuthStore.getState().setAuthModalOpen(false);
+      useAuthStore.setState({
+        user: {
+          id: mockUser.id,
+          name: mockUser.name,
+          email: mockUser.email,
+          phone: mockUser.phone,
+          createdAt: mockUser.createdAt,
+        },
+      });
+      toast({ title: 'Bienvenido', description: `Hola, ${mockUser.name}` });
+      setLoading(false);
+      return;
+    }
+
+    // Then try the real API
     const success = await onLogin(email, password);
     setLoading(false);
     if (!success) setError('Credenciales incorrectas');
@@ -211,25 +318,110 @@ function RegisterForm({
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // Field-level validation states
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [confirmError, setConfirmError] = useState('');
+
+  const validateEmail = (val: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (val && !emailRegex.test(val)) {
+      setEmailError('Formato de correo inválido');
+    } else {
+      setEmailError('');
+    }
+  };
+
+  const validatePassword = (val: string) => {
+    if (val && val.length < 6) {
+      setPasswordError('Mínimo 6 caracteres');
+    } else {
+      setPasswordError('');
+    }
+    // Also re-check confirm
+    if (confirmPassword && val !== confirmPassword) {
+      setConfirmError('Las contraseñas no coinciden');
+    } else {
+      setConfirmError('');
+    }
+  };
+
+  const validateConfirm = (val: string) => {
+    if (val && val !== password) {
+      setConfirmError('Las contraseñas no coinciden');
+    } else {
+      setConfirmError('');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !password) {
-      setError('Por favor completa los campos obligatorios');
+    setError('');
+
+    // Validate all fields
+    if (!name || !email || !password || !confirmPassword) {
+      setError('Por favor completa todos los campos obligatorios');
       return;
     }
-    if (password !== confirmPassword) {
-      setError('Las contraseñas no coinciden');
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError('Formato de correo electrónico inválido');
       return;
     }
+
     if (password.length < 6) {
       setError('La contraseña debe tener al menos 6 caracteres');
       return;
     }
+
+    if (password !== confirmPassword) {
+      setError('Las contraseñas no coinciden');
+      return;
+    }
+
     setLoading(true);
-    setError('');
-    const success = await onRegister(name, email, password, phone || undefined);
+
+    // Check if email already exists in mock store
+    const mockUsers = getMockUsers();
+    if (mockUsers.some((u) => u.email === email)) {
+      setLoading(false);
+      setError('Este correo electrónico ya está registrado');
+      return;
+    }
+
+    // Save to localStorage mock store
+    const newUser: MockUser = {
+      id: `mock-${Date.now()}`,
+      name,
+      email,
+      password,
+      phone: phone || undefined,
+      createdAt: new Date().toISOString(),
+    };
+    saveMockUser(newUser);
+
+    // Auto-login after registration
+    useAuthStore.getState().setAuthModalOpen(false);
+    useAuthStore.setState({
+      user: {
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        phone: newUser.phone,
+        createdAt: newUser.createdAt,
+      },
+    });
+
+    toast({
+      title: '¡Cuenta creada exitosamente!',
+      description: `Bienvenido a N10K, ${name}`,
+    });
+
     setLoading(false);
-    if (!success) setError('Error al crear la cuenta. ¿Email ya registrado?');
+
+    // Also try the real API (non-blocking)
+    onRegister(name, email, password, phone || undefined).catch(() => {});
   };
 
   return (
@@ -271,17 +463,24 @@ function RegisterForm({
           />
         </div>
 
-        <div className="relative">
-          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-          <Input
-            type="email"
-            placeholder="Correo electrónico *"
-            value={email}
-            onChange={(e) => { setEmail(e.target.value); setError(''); }}
-            className="bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-[#E30613] pl-10 h-11 rounded-xl"
-            aria-label="Correo electrónico"
-            disabled={loading}
-          />
+        <div>
+          <div className="relative">
+            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+            <Input
+              type="email"
+              placeholder="Correo electrónico *"
+              value={email}
+              onChange={(e) => { setEmail(e.target.value); setError(''); validateEmail(e.target.value); }}
+              className={`bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-[#E30613] pl-10 h-11 rounded-xl ${
+                emailError ? 'border-[#E30613]/50' : ''
+              }`}
+              aria-label="Correo electrónico"
+              disabled={loading}
+            />
+          </div>
+          {emailError && (
+            <p className="text-[#E30613] text-[10px] mt-1 ml-1 font-montserrat-medium">{emailError}</p>
+          )}
         </div>
 
         <div className="relative">
@@ -297,38 +496,55 @@ function RegisterForm({
           />
         </div>
 
-        <div className="relative">
-          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-          <Input
-            type={showPassword ? 'text' : 'password'}
-            placeholder="Contraseña *"
-            value={password}
-            onChange={(e) => { setPassword(e.target.value); setError(''); }}
-            className="bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-[#E30613] pl-10 pr-10 h-11 rounded-xl"
-            aria-label="Contraseña"
-            disabled={loading}
-          />
-          <button
-            type="button"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors cursor-pointer"
-            onClick={() => setShowPassword(!showPassword)}
-            aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-          >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </button>
+        <div>
+          <div className="relative">
+            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+            <Input
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Contraseña *"
+              value={password}
+              onChange={(e) => { setPassword(e.target.value); setError(''); validatePassword(e.target.value); }}
+              className={`bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-[#E30613] pl-10 pr-10 h-11 rounded-xl ${
+                passwordError ? 'border-[#E30613]/50' : ''
+              }`}
+              aria-label="Contraseña"
+              disabled={loading}
+            />
+            <button
+              type="button"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors cursor-pointer"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+          {passwordError && (
+            <p className="text-[#E30613] text-[10px] mt-1 ml-1 font-montserrat-medium">{passwordError}</p>
+          )}
         </div>
 
-        <div className="relative">
-          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-          <Input
-            type={showPassword ? 'text' : 'password'}
-            placeholder="Confirmar contraseña *"
-            value={confirmPassword}
-            onChange={(e) => { setConfirmPassword(e.target.value); setError(''); }}
-            className="bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-[#E30613] pl-10 h-11 rounded-xl"
-            aria-label="Confirmar contraseña"
-            disabled={loading}
-          />
+        <div>
+          <div className="relative">
+            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+            <Input
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Confirmar contraseña *"
+              value={confirmPassword}
+              onChange={(e) => { setConfirmPassword(e.target.value); setError(''); validateConfirm(e.target.value); }}
+              className={`bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-[#E30613] pl-10 h-11 rounded-xl ${
+                confirmError ? 'border-[#E30613]/50' : ''
+              }`}
+              aria-label="Confirmar contraseña"
+              disabled={loading}
+            />
+            {!confirmError && confirmPassword && confirmPassword === password && (
+              <CheckCircle className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-green-500" />
+            )}
+          </div>
+          {confirmError && (
+            <p className="text-[#E30613] text-[10px] mt-1 ml-1 font-montserrat-medium">{confirmError}</p>
+          )}
         </div>
 
         <Button
