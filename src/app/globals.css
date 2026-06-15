@@ -2398,7 +2398,8 @@ textarea:focus-visible {
 */
 body.video-hero-active header,
 body.video-hero-active [data-floating-nav],
-body.video-hero-active [data-scroll-progress] {
+body.video-hero-active [data-scroll-progress],
+body.video-hero-active [data-whatsapp-btn] {
   opacity: 0 !important;
   pointer-events: none !important;
   transition: opacity 0.4s ease !important;
@@ -2407,7 +2408,8 @@ body.video-hero-active [data-scroll-progress] {
 /* Restore them smoothly when video hero is done */
 body:not(.video-hero-active) header,
 body:not(.video-hero-active) [data-floating-nav],
-body:not(.video-hero-active) [data-scroll-progress] {
+body:not(.video-hero-active) [data-scroll-progress],
+body:not(.video-hero-active) [data-whatsapp-btn] {
   transition: opacity 0.4s ease !important;
 }
 
@@ -2426,6 +2428,15 @@ body:not(.video-hero-active) [data-scroll-progress] {
   animation: scroll-hint-pulse 2s ease-in-out infinite;
 }
 
+@keyframes scroll-hint-large-pulse {
+  0%, 100% { opacity: 0.5; transform: translateY(0) scale(1); }
+  50% { opacity: 1; transform: translateY(-6px) scale(1.02); }
+}
+
+.animate-scroll-hint-large {
+  animation: scroll-hint-large-pulse 2.5s ease-in-out infinite;
+}
+
 .animate-scroll-line {
   animation: scroll-line-move 1.5s ease-in-out infinite;
 }
@@ -2439,6 +2450,7 @@ body:not(.video-hero-active) [data-scroll-progress] {
     filter: none !important;
   }
   .animate-scroll-hint,
+  .animate-scroll-hint-large,
   .animate-scroll-line {
     animation: none !important;
   }

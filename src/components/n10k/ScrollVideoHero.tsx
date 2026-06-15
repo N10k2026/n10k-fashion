@@ -1,9 +1,10 @@
 'use client';
 
 import { useRef, useEffect, useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { gsap, ScrollTrigger } from '@/lib/gsap-init';
 import { Button } from '@/components/ui/button';
-import { Zap } from 'lucide-react';
+import { Zap, MessageCircle, ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 
 /**
@@ -14,14 +15,20 @@ import Image from 'next/image';
  * 2. 3D entrance animation on canvas
  * 3. Scroll drives frame-by-frame playback (zero seek latency)
  * 4. When scroll reaches last frame → freeze, flash/light transition
- * 5. Logo + CTAs animate in over frozen last frame
+ * 5. Logo + CTAs + WhatsApp animate in over frozen last frame
  * 6. Header & nav reappear, page content is accessible below
+ *
+ * IMPORTANT: Overlay is rendered via React Portal at body level to avoid
+ * GSAP pin's transform creating a new containing block for fixed elements.
  */
 
 const VIDEO_SRC = '/video/hero-banner-hd.mp4';
 const FRAME_RATE = 30;
 const SCROLL_DISTANCE = '+=400%'; // 300% for video + 100% for overlay display
 const BODY_CLASS = 'video-hero-active';
+
+const WHATSAPP_NUMBER = '584122880228';
+const WHATSAPP_MESSAGE = 'Hola N10K, quiero información sobre sus productos';
 
 interface Particle {
   id: number;
@@ -82,6 +89,7 @@ export default function ScrollVideoHero() {
   const logoImgRef = useRef<HTMLImageElement>(null);
   const taglineRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
+  const whatsappRef = useRef<HTMLDivElement>(null);
 
   const [extractionProgress, setExtractionProgress] = useState(0);
   const [framesReady, setFramesReady] = useState(false);
@@ -94,6 +102,9 @@ export default function ScrollVideoHero() {
   const currentFrameRef = useRef(-1);
   const canvasReadyRef = useRef(false);
   const overlayTriggeredRef = useRef(false);
+
+  // Portal target — only available on client
+  const portalTarget = typeof document !== 'undefined' ? document.body : null;
 
   // ── Phase 0: Load video & extract frames ──
   useEffect(() => {
@@ -263,7 +274,7 @@ export default function ScrollVideoHero() {
     };
     rafIdRef.current = requestAnimationFrame(tick);
 
-    // ── Overlay trigger/hide functions (defined inside useEffect) ──
+    // ── Overlay trigger/hide functions ──
     const triggerOverlay = () => {
       if (overlayTriggeredRef.current) return;
       overlayTriggeredRef.current = true;
@@ -279,61 +290,67 @@ export default function ScrollVideoHero() {
         requestAnimationFrame(() => {
           if (!flashRef.current || !overlayRef.current) return;
 
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+          const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-        // 1. Flash of light
-        tl.fromTo(flashRef.current,
-          { opacity: 0 },
-          { opacity: 0.8, duration: 0.3 }
-        ).to(flashRef.current, { opacity: 0, duration: 0.5 });
+          // 1. Flash of light
+          tl.fromTo(flashRef.current,
+            { opacity: 0 },
+            { opacity: 0.8, duration: 0.3 }
+          ).to(flashRef.current, { opacity: 0, duration: 0.5 });
 
-        // 2. Overlay background
-        tl.fromTo(overlayRef.current,
-          { opacity: 0 },
-          { opacity: 1, duration: 0.6 },
-          '-=0.3'
-        );
+          // 2. Overlay background
+          tl.fromTo(overlayRef.current,
+            { opacity: 0 },
+            { opacity: 1, duration: 0.6 },
+            '-=0.3'
+          );
 
-        // 3. Badge
-        if (badgeRef.current) {
-          gsap.set(badgeRef.current, { autoAlpha: 0, y: -20, scale: 0.9 });
-          tl.to(badgeRef.current, { autoAlpha: 1, y: 0, scale: 1, duration: 0.8 }, '-=0.3');
-        }
+          // 3. Badge
+          if (badgeRef.current) {
+            gsap.set(badgeRef.current, { autoAlpha: 0, y: -20, scale: 0.9 });
+            tl.to(badgeRef.current, { autoAlpha: 1, y: 0, scale: 1, duration: 0.8 }, '-=0.3');
+          }
 
-        // 4. Logo
-        if (brandRef.current) {
-          gsap.set(brandRef.current, { autoAlpha: 0, scale: 0.6, y: 60 });
-          tl.to(brandRef.current, { autoAlpha: 1, scale: 1, y: 0, duration: 1.4, ease: 'power4.out' }, '-=0.4');
-        }
+          // 4. Logo
+          if (brandRef.current) {
+            gsap.set(brandRef.current, { autoAlpha: 0, scale: 0.6, y: 60 });
+            tl.to(brandRef.current, { autoAlpha: 1, scale: 1, y: 0, duration: 1.4, ease: 'power4.out' }, '-=0.4');
+          }
 
-        // 5. Tagline
-        if (taglineRef.current) {
-          gsap.set(taglineRef.current, { autoAlpha: 0, y: 20 });
-          tl.to(taglineRef.current, { autoAlpha: 1, y: 0, duration: 0.8 }, '-=0.3');
-        }
+          // 5. Tagline
+          if (taglineRef.current) {
+            gsap.set(taglineRef.current, { autoAlpha: 0, y: 20 });
+            tl.to(taglineRef.current, { autoAlpha: 1, y: 0, duration: 0.8 }, '-=0.3');
+          }
 
-        // 6. CTAs
-        if (ctaRef.current) {
-          gsap.set(ctaRef.current, { autoAlpha: 0, y: 30 });
-          tl.to(ctaRef.current, { autoAlpha: 1, y: 0, duration: 0.7 }, '-=0.4');
-        }
+          // 6. CTAs
+          if (ctaRef.current) {
+            gsap.set(ctaRef.current, { autoAlpha: 0, y: 30 });
+            tl.to(ctaRef.current, { autoAlpha: 1, y: 0, duration: 0.7 }, '-=0.4');
+          }
 
-        // Logo floating
-        if (brandRef.current) {
-          gsap.to(brandRef.current, { y: -12, duration: 3, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.5 });
-        }
+          // 7. WhatsApp
+          if (whatsappRef.current) {
+            gsap.set(whatsappRef.current, { autoAlpha: 0, y: 20, scale: 0.8 });
+            tl.to(whatsappRef.current, { autoAlpha: 1, y: 0, scale: 1, duration: 0.6 }, '-=0.2');
+          }
 
-        // Logo glow pulse
-        if (logoImgRef.current) {
-          gsap.to(logoImgRef.current, { filter: 'drop-shadow(0 0 30px rgba(227,6,19,0.6))', duration: 2, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.8 });
-        }
+          // Logo floating
+          if (brandRef.current) {
+            gsap.to(brandRef.current, { y: -12, duration: 3, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.5 });
+          }
 
-        // Badge pulse
-        if (badgeRef.current) {
-          gsap.to(badgeRef.current, { scale: 1.03, duration: 2, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 2 });
-        }
-        }); // end inner rAF
-      }); // end outer rAF
+          // Logo glow pulse
+          if (logoImgRef.current) {
+            gsap.to(logoImgRef.current, { filter: 'drop-shadow(0 0 30px rgba(227,6,19,0.6))', duration: 2, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.8 });
+          }
+
+          // Badge pulse
+          if (badgeRef.current) {
+            gsap.to(badgeRef.current, { scale: 1.03, duration: 2, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 2 });
+          }
+        });
+      });
     };
 
     const hideOverlay = () => {
@@ -405,6 +422,118 @@ export default function ScrollVideoHero() {
     };
   }, [framesReady]);
 
+  // WhatsApp click handler
+  const handleWhatsApp = () => {
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
+    window.open(url, '_blank');
+  };
+
+  // ── Portal overlay content (renders at body level to avoid GSAP pin transform issues) ──
+  const overlayContent = showOverlay ? (
+    <>
+      {/* Flash of light — rendered at body level via portal */}
+      <div
+        ref={flashRef}
+        className="fixed inset-0 pointer-events-none"
+        style={{
+          zIndex: 9998,
+          opacity: 0,
+          background: 'radial-gradient(ellipse at center, rgba(227,6,19,0.5) 0%, rgba(255,255,255,0.3) 40%, transparent 70%)',
+        }}
+      />
+
+      {/* Hero content overlay — logo + CTAs + WhatsApp over frozen last frame */}
+      <div
+        ref={overlayRef}
+        className="fixed inset-0 flex items-center justify-center"
+        style={{ zIndex: 9997, opacity: 0 }}
+      >
+        {/* Dark gradient overlay for text readability */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60 pointer-events-none" />
+
+        {/* Radial red glow behind content */}
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-[#E30613]/8 rounded-full blur-[150px] pointer-events-none" />
+
+        {/* Floating particles */}
+        <FloatingParticles />
+
+        {/* Content */}
+        <div className="relative z-10 text-center px-5 sm:px-4 max-w-5xl mx-auto">
+          {/* Badge */}
+          <div ref={badgeRef} className="inline-flex items-center gap-2 glass-card badge-pulse px-3 sm:px-5 py-2 sm:py-2.5 mb-6 sm:mb-8">
+            <Zap className="h-3 w-3 sm:h-4 sm:w-4 text-[#E30613]" />
+            <span className="text-animated-gradient text-[10px] sm:text-sm font-montserrat-extrabold tracking-[0.1em] sm:tracking-[0.15em] uppercase whitespace-nowrap">
+              Nueva Colección 2026
+            </span>
+          </div>
+
+          {/* Brand Logo */}
+          <div ref={brandRef} className="mb-10 flex justify-center px-2 animate-panda-float">
+            <Image
+              ref={logoImgRef}
+              src="/brand/logo-01-n10kcaballero-xl.webp"
+              alt="N10K Caballero"
+              width={1200}
+              height={431}
+              priority
+              className="w-[200px] sm:w-[350px] md:w-[420px] lg:w-[500px] h-auto max-w-full"
+              style={{
+                filter: 'drop-shadow(0 0 20px rgba(227,6,19,0.4)) drop-shadow(0 4px 30px rgba(227,6,19,0.2))',
+              }}
+            />
+          </div>
+
+          {/* Tagline */}
+          <div ref={taglineRef} className="mt-4 sm:mt-6 mb-6 sm:mb-10">
+            <p className="text-gradient-red font-montserrat-black text-sm sm:text-xl md:text-2xl tracking-[0.3em] sm:tracking-[0.4em] uppercase animate-text-glow">
+              LIVE LIMITLESS
+            </p>
+          </div>
+
+          {/* CTAs */}
+          <div ref={ctaRef} className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center">
+            <div className="shimmer-border rounded-2xl p-[2px]">
+              <Button
+                size="lg"
+                className="bg-[#E30613] hover:bg-[#ff1a22] text-white font-montserrat-black text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 rounded-2xl tracking-[0.1em] uppercase shadow-lg shadow-[#E30613]/25 hover:shadow-[#E30613]/40 hover:scale-105 hover:-translate-y-0.5 transition-all duration-300 btn-press btn-inner-highlight cta-shimmer w-full"
+                asChild
+              >
+                <a href="#collection">Comprar Ahora</a>
+              </Button>
+            </div>
+            <div className="shimmer-border rounded-2xl p-[2px]">
+              <Button
+                variant="outline"
+                size="lg"
+                className="bg-background/80 backdrop-blur-sm border border-white/10 text-foreground hover:bg-foreground/5 font-montserrat-bold text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 rounded-2xl tracking-[0.1em] uppercase hover:scale-105 hover:-translate-y-0.5 transition-all duration-300 btn-press btn-inner-highlight w-full"
+                asChild
+              >
+                <a href="#new-arrivals">Ver Novedades</a>
+              </Button>
+            </div>
+          </div>
+
+          {/* WhatsApp Contact Button — appears as part of the overlay */}
+          <div ref={whatsappRef} className="mt-8 sm:mt-10">
+            <button
+              onClick={handleWhatsApp}
+              className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#25D366] hover:bg-[#20bd5a] text-white font-montserrat-bold text-sm sm:text-base rounded-2xl shadow-lg shadow-[#25D366]/25 hover:shadow-[#25D366]/40 hover:scale-105 transition-all duration-300 cursor-pointer"
+              aria-label="Contactar por WhatsApp"
+            >
+              <MessageCircle className="h-5 w-5 fill-white" />
+              Contáctanos por WhatsApp
+            </button>
+          </div>
+        </div>
+
+        {/* Floating accent circles */}
+        <div className="absolute top-[15%] right-[10%] w-2 h-2 bg-[#E30613]/30 rounded-full animate-float z-[5]" style={{ animationDelay: '0.5s' }} />
+        <div className="absolute top-[60%] left-[5%] w-1.5 h-1.5 bg-[#E30613]/20 rounded-full animate-float z-[5]" style={{ animationDelay: '1.5s' }} />
+        <div className="absolute bottom-[20%] right-[15%] w-1 h-1 bg-[#E30613]/15 rounded-full animate-float z-[5]" style={{ animationDelay: '2s' }} />
+      </div>
+    </>
+  ) : null;
+
   return (
     <section
       ref={sectionRef}
@@ -456,107 +585,23 @@ export default function ScrollVideoHero() {
         />
       )}
 
-      {/* Scroll hint — only before overlay */}
+      {/* Scroll hint — LARGE and CENTERED above video, only before overlay */}
       {framesReady && !showOverlay && (
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 animate-scroll-hint">
-          <span className="text-[10px] tracking-[0.25em] uppercase text-white/40">
-            Scroll
-          </span>
-          <div className="w-[1px] h-8 bg-gradient-to-b from-white/30 to-transparent relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-3 bg-white/60 animate-scroll-line" />
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center pointer-events-none">
+          <div className="flex flex-col items-center gap-4 animate-scroll-hint-large">
+            <span className="text-base sm:text-lg md:text-xl tracking-[0.4em] sm:tracking-[0.5em] uppercase text-white/60 font-montserrat-bold">
+              Scroll
+            </span>
+            <div className="flex flex-col items-center gap-1">
+              <ChevronDown className="h-8 w-8 sm:h-10 sm:w-10 text-[#E30613]/70 animate-bounce" style={{ animationDuration: '1.5s' }} />
+              <ChevronDown className="h-6 w-6 sm:h-8 sm:w-8 text-white/30 -mt-4 animate-bounce" style={{ animationDuration: '1.5s', animationDelay: '0.15s' }} />
+            </div>
           </div>
         </div>
       )}
 
-      {/* Flash of light (fixed so it covers viewport) */}
-      <div
-        ref={flashRef}
-        className="fixed inset-0 z-[15] pointer-events-none"
-        style={{
-          opacity: 0,
-          background: 'radial-gradient(ellipse at center, rgba(227,6,19,0.5) 0%, rgba(255,255,255,0.3) 40%, transparent 70%)',
-        }}
-      />
-
-      {/* Hero content overlay — logo + CTAs over frozen last frame (fixed so it stays visible) */}
-      {showOverlay && (
-        <div
-          ref={overlayRef}
-          className="fixed inset-0 z-[10] flex items-center justify-center"
-          style={{ opacity: 0 }}
-        >
-          {/* Dark gradient overlay for text readability */}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60 pointer-events-none" />
-
-          {/* Radial red glow behind content */}
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-[#E30613]/8 rounded-full blur-[150px] pointer-events-none" />
-
-          {/* Floating particles */}
-          <FloatingParticles />
-
-          {/* Content */}
-          <div className="relative z-10 text-center px-5 sm:px-4 max-w-5xl mx-auto">
-            {/* Badge */}
-            <div ref={badgeRef} className="inline-flex items-center gap-2 glass-card badge-pulse px-3 sm:px-5 py-2 sm:py-2.5 mb-6 sm:mb-8">
-              <Zap className="h-3 w-3 sm:h-4 sm:w-4 text-[#E30613]" />
-              <span className="text-animated-gradient text-[10px] sm:text-sm font-montserrat-extrabold tracking-[0.1em] sm:tracking-[0.15em] uppercase whitespace-nowrap">
-                Nueva Colección 2026
-              </span>
-            </div>
-
-            {/* Brand Logo */}
-            <div ref={brandRef} className="mb-10 flex justify-center px-2 animate-panda-float">
-              <Image
-                ref={logoImgRef}
-                src="/brand/logo-01-n10kcaballero-xl.webp"
-                alt="N10K Caballero"
-                width={1200}
-                height={431}
-                priority
-                className="w-[200px] sm:w-[350px] md:w-[420px] lg:w-[500px] h-auto max-w-full"
-                style={{
-                  filter: 'drop-shadow(0 0 20px rgba(227,6,19,0.4)) drop-shadow(0 4px 30px rgba(227,6,19,0.2))',
-                }}
-              />
-            </div>
-
-            {/* Tagline */}
-            <div ref={taglineRef} className="mt-4 sm:mt-6 mb-6 sm:mb-10">
-              <p className="text-gradient-red font-montserrat-black text-sm sm:text-xl md:text-2xl tracking-[0.3em] sm:tracking-[0.4em] uppercase animate-text-glow">
-                LIVE LIMITLESS
-              </p>
-            </div>
-
-            {/* CTAs */}
-            <div ref={ctaRef} className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
-              <div className="shimmer-border rounded-2xl p-[2px]">
-                <Button
-                  size="lg"
-                  className="bg-[#E30613] hover:bg-[#ff1a22] text-white font-montserrat-black text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 rounded-2xl tracking-[0.1em] uppercase shadow-lg shadow-[#E30613]/25 hover:shadow-[#E30613]/40 hover:scale-105 hover:-translate-y-0.5 transition-all duration-300 btn-press btn-inner-highlight cta-shimmer w-full"
-                  asChild
-                >
-                  <a href="#collection">Comprar Ahora</a>
-                </Button>
-              </div>
-              <div className="shimmer-border rounded-2xl p-[2px]">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="bg-background/80 backdrop-blur-sm border border-white/10 text-foreground hover:bg-foreground/5 font-montserrat-bold text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 rounded-2xl tracking-[0.1em] uppercase hover:scale-105 hover:-translate-y-0.5 transition-all duration-300 btn-press btn-inner-highlight w-full"
-                  asChild
-                >
-                  <a href="#new-arrivals">Ver Novedades</a>
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          {/* Floating accent circles */}
-          <div className="absolute top-[15%] right-[10%] w-2 h-2 bg-[#E30613]/30 rounded-full animate-float z-[5]" style={{ animationDelay: '0.5s' }} />
-          <div className="absolute top-[60%] left-[5%] w-1.5 h-1.5 bg-[#E30613]/20 rounded-full animate-float z-[5]" style={{ animationDelay: '1.5s' }} />
-          <div className="absolute bottom-[20%] right-[15%] w-1 h-1 bg-[#E30613]/15 rounded-full animate-float z-[5]" style={{ animationDelay: '2s' }} />
-        </div>
-      )}
+      {/* Portal overlay — rendered at body level to avoid GSAP pin transform issues */}
+      {portalTarget && createPortal(overlayContent, portalTarget)}
     </section>
   );
 }

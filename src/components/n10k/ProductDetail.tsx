@@ -662,58 +662,16 @@ export default function ProductDetail() {
                           : 'bg-transparent text-gray-400 border border-white/20 hover:border-[#E30613] hover:text-white'
                     }`}
                     onClick={() => {
-                      if (isOOS) {
-                        setNotifySize(size);
-                        return;
-                      }
+                      if (isOOS) return;
                       setUserSelectedSize(size);
                       setNotifySize(null);
                     }}
                   >
                     {size}
-                    {isOOS && (
-                      <>
-                        <span className="absolute -top-1.5 -right-4 text-[7px] bg-white/10 text-white/40 px-1 rounded font-normal leading-none">AGOTADO</span>
-                        <button
-                          type="button"
-                          className="absolute -top-2 -left-2 w-4.5 h-4.5 flex items-center justify-center text-[#E30613] hover:text-[#ff2d34] transition-colors cursor-pointer animate-bell-pulse z-10"
-                          onClick={(e) => { e.stopPropagation(); handleStockNotifyBell(size); }}
-                          aria-label={`Notificarme cuando talla ${size} esté disponible`}
-                        >
-                          <Bell className="h-3 w-3" />
-                        </button>
-                      </>
-                    )}
                   </button>
                 );
               })}
             </div>
-            {/* Notify me section - Mobile */}
-            {notifySize && (
-              <div className="mt-3 p-3 bg-[#1A1A1A] border border-white/10 rounded-xl animate-in slide-in-from-top-2 duration-300">
-                <div className="flex items-center gap-2 mb-2">
-                  <Bell className="h-4 w-4 text-[#E30613]" />
-                  <span className="text-xs text-white font-bold">Notificarme — Talla {notifySize}</span>
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="email"
-                    placeholder="tu@email.com"
-                    value={notifyEmail}
-                    onChange={(e) => setNotifyEmail(e.target.value)}
-                    className="flex-1 h-8 px-2.5 bg-white/5 border border-white/10 rounded-lg text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-[#E30613]/50"
-                  />
-                  <button
-                    onClick={handleNotifySubmit}
-                    disabled={!notifyEmail || notifySubmitting}
-                    className="h-8 px-3 bg-[#E30613] text-white text-xs font-bold rounded-lg hover:bg-[#ff2d34] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer"
-                  >
-                    <Send className="h-3 w-3" />
-                    Enviar
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Quantity + Subtotal */}
@@ -907,21 +865,21 @@ export default function ProductDetail() {
 
           {/* Customers Also Viewed - Mobile */}
           {recommendedProducts.length > 0 && (
-            <div className="px-5 py-4 bg-[#0A0A0A] border-t border-white/5">
-              <p className="text-xs font-montserrat-bold text-white/60 tracking-[0.12em] uppercase mb-3">
+            <div className="px-5 py-2 bg-[#0A0A0A] border-t border-white/5">
+              <p className="text-[10px] font-montserrat-bold text-white/40 tracking-[0.12em] uppercase mb-2">
                 Porque te puede interesar
               </p>
-              <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent snap-x snap-mandatory">
+              <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent snap-x snap-mandatory">
                 {recommendedProducts.map((rp) => (
                   <button
                     key={rp.id}
-                    className="flex-shrink-0 w-28 text-left cursor-pointer group snap-start"
+                    className="flex-shrink-0 w-20 text-left cursor-pointer group snap-start"
                     onClick={() => {
                       setSelectedProduct(rp);
                       setPreselectedColor(null);
                     }}
                   >
-                    <div className="relative aspect-[3/4] rounded-lg overflow-hidden bg-[#1A1A1A] border border-white/5 group-hover:border-[#E30613]/30 transition-all duration-300">
+                    <div className="relative aspect-[3/4] rounded-md overflow-hidden bg-[#1A1A1A] border border-white/5 group-hover:border-[#E30613]/30 transition-all duration-300">
                       <img
                         src={rp.image}
                         alt={rp.name}
@@ -929,11 +887,10 @@ export default function ProductDetail() {
                         loading="lazy"
                       />
                     </div>
-                    <p className="text-white text-[10px] font-montserrat-bold truncate mt-1.5 group-hover:text-[#E30613] transition-colors">
+                    <p className="text-white text-[9px] font-montserrat-bold truncate mt-1 group-hover:text-[#E30613] transition-colors">
                       {rp.name}
                     </p>
-                    {renderStars(rp.rating)}
-                    <p className="text-[#E30613] text-[11px] font-montserrat-extrabold">
+                    <p className="text-[#E30613] text-[10px] font-montserrat-extrabold">
                       ${rp.price.toFixed(2)}
                     </p>
                   </button>
@@ -1147,58 +1104,16 @@ export default function ProductDetail() {
                             : 'bg-transparent text-gray-400 border border-white/20 hover:border-[#E30613] hover:text-white'
                       }`}
                       onClick={() => {
-                        if (isOOS) {
-                          setNotifySize(size);
-                          return;
-                        }
+                        if (isOOS) return;
                         setUserSelectedSize(size);
                         setNotifySize(null);
                       }}
                     >
                       {size}
-                      {isOOS && (
-                        <>
-                          <span className="absolute -top-2 -right-5 text-[8px] bg-white/10 text-white/40 px-1 rounded font-normal leading-none">AGOTADO</span>
-                          <button
-                            type="button"
-                            className="absolute -top-2.5 -left-2.5 w-5 h-5 flex items-center justify-center text-[#E30613] hover:text-[#ff2d34] transition-colors cursor-pointer animate-bell-pulse z-10"
-                            onClick={(e) => { e.stopPropagation(); handleStockNotifyBell(size); }}
-                            aria-label={`Notificarme cuando talla ${size} esté disponible`}
-                          >
-                            <Bell className="h-3.5 w-3.5" />
-                          </button>
-                        </>
-                      )}
                     </button>
                   );
                 })}
               </div>
-              {/* Notify me section - Desktop */}
-              {notifySize && (
-                <div className="mt-3 p-3 bg-[#1A1A1A] border border-white/10 rounded-xl animate-in slide-in-from-top-2 duration-300">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Bell className="h-4 w-4 text-[#E30613]" />
-                    <span className="text-xs text-white font-bold">Notificarme — Talla {notifySize}</span>
-                  </div>
-                  <div className="flex gap-2">
-                    <input
-                      type="email"
-                      placeholder="tu@email.com"
-                      value={notifyEmail}
-                      onChange={(e) => setNotifyEmail(e.target.value)}
-                      className="flex-1 h-9 px-3 bg-white/5 border border-white/10 rounded-lg text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#E30613]/50"
-                    />
-                    <button
-                      onClick={handleNotifySubmit}
-                      disabled={!notifyEmail || notifySubmitting}
-                      className="h-9 px-4 bg-[#E30613] text-white text-sm font-bold rounded-lg hover:bg-[#ff2d34] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Send className="h-3.5 w-3.5" />
-                      Enviar
-                    </button>
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* Quantity + Subtotal */}
@@ -1374,21 +1289,21 @@ export default function ProductDetail() {
 
         {/* Customers Also Viewed - Desktop */}
         {recommendedProducts.length > 0 && (
-          <div className="hidden md:block border-t border-white/5 bg-[#0A0A0A] px-6 md:px-8 py-5">
-            <p className="text-xs font-montserrat-bold text-white/60 tracking-[0.12em] uppercase mb-3">
+          <div className="hidden md:block border-t border-white/5 bg-[#0A0A0A] px-6 md:px-8 py-3">
+            <p className="text-[10px] font-montserrat-bold text-white/40 tracking-[0.12em] uppercase mb-2">
               Porque te puede interesar
             </p>
-            <div className="flex gap-4 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+            <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
               {recommendedProducts.map((rp) => (
                 <button
                   key={rp.id}
-                  className="flex-shrink-0 max-w-[180px] text-left cursor-pointer group"
+                  className="flex-shrink-0 max-w-[130px] text-left cursor-pointer group"
                   onClick={() => {
                     setSelectedProduct(rp);
                     setPreselectedColor(null);
                   }}
                 >
-                  <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-[#1A1A1A] border border-white/5 group-hover:border-[#E30613]/30 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-[#E30613]/10">
+                  <div className="relative aspect-[3/4] rounded-lg overflow-hidden bg-[#1A1A1A] border border-white/5 group-hover:border-[#E30613]/30 transition-all duration-300">
                     <img
                       src={rp.image}
                       alt={rp.name}
@@ -1396,11 +1311,10 @@ export default function ProductDetail() {
                       loading="lazy"
                     />
                   </div>
-                  <p className="text-white text-xs font-montserrat-bold truncate mt-2 group-hover:text-[#E30613] transition-colors">
+                  <p className="text-white text-[10px] font-montserrat-bold truncate mt-1.5 group-hover:text-[#E30613] transition-colors">
                     {rp.name}
                   </p>
-                  {renderStars(rp.rating)}
-                  <p className="text-[#E30613] text-sm font-montserrat-extrabold">
+                  <p className="text-[#E30613] text-xs font-montserrat-extrabold">
                     ${rp.price.toFixed(2)}
                   </p>
                 </button>

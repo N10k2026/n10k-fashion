@@ -51,7 +51,7 @@ export default function WhatsAppButton() {
   if (cookieVisible) return null;
 
   return (
-    <div className="fixed bottom-20 sm:bottom-24 right-4 sm:right-6 z-40">
+    <div className="fixed bottom-20 sm:bottom-24 right-4 sm:right-6 z-40" data-whatsapp-btn>
       {/* Tooltip */}
       <div
         className={`absolute bottom-full right-0 mb-3 px-3 py-2 bg-[#1A1A1A] border border-white/10 rounded-xl shadow-2xl shadow-black/50 whitespace-nowrap transition-all duration-500 pointer-events-none ${

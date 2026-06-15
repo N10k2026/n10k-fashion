@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import Header from '@/components/n10k/Header';
-import HeroSection from '@/components/n10k/HeroSection';
 import FeaturedProducts from '@/components/n10k/FeaturedProducts';
 import ProductGrid from '@/components/n10k/ProductGrid';
 import ProductDetail from '@/components/n10k/ProductDetail';
