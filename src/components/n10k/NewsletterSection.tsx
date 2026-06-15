@@ -2,8 +2,8 @@
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Instagram, MessageCircle, Mail, CheckCircle, Loader2 } from 'lucide-react';
-import { useRef, useEffect, useState } from 'react';
+import { Instagram, MessageCircle, Mail, CheckCircle, Loader2, Users } from 'lucide-react';
+import { useRef, useEffect, useState, useMemo } from 'react';
 import Image from 'next/image';
 import { SplitChars, BlurFadeUp, BlurIn } from '@/components/n10k/TextAnimations';
 import { gsap, ScrollTrigger } from '@/lib/gsap-init';
@@ -12,6 +12,7 @@ import { useScrollVisibleWithRef } from '@/hooks/use-scroll-visible';
 export default function NewsletterSection() {
   const cardRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
   const isVisible = useScrollVisibleWithRef(sectionRef, 0.1);
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -137,23 +138,34 @@ export default function NewsletterSection() {
           {/* Newsletter Email Form */}
           <BlurFadeUp delay={0.35} duration={0.8} translateY={20} threshold={0.1}>
             <form onSubmit={handleSubmit} className="max-w-md mx-auto mb-4 sm:mb-6">
+              {/* Social proof text */}
+              <div className="flex items-center justify-center gap-1.5 mb-3">
+                <Users className="h-3 w-3 text-[#E30613]" />
+                <span className="text-[10px] sm:text-xs text-white/50 font-montserrat-semibold">
+                  ¡Únete a +2,500 caballeros!
+                </span>
+              </div>
               <div className="flex gap-2">
                 <div className="flex-1 relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-                  <Input
-                    type="email"
-                    placeholder="Tu correo electrónico"
-                    value={email}
-                    onChange={(e) => { setEmail(e.target.value); setStatus('idle'); setErrorMsg(''); }}
-                    className="bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-[#E30613] pl-10 h-11 sm:h-12 rounded-xl text-sm"
-                    aria-label="Correo electrónico para suscripción"
-                    disabled={status === 'loading' || status === 'success'}
-                  />
+                  <div className="newsletter-input-wrapper">
+                    <div className="newsletter-input-inner flex items-center">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 z-10 pointer-events-none" />
+                      <Input
+                        type="email"
+                        placeholder="Tu correo electrónico"
+                        value={email}
+                        onChange={(e) => { setEmail(e.target.value); setStatus('idle'); setErrorMsg(''); }}
+                        className="bg-[#1A1A1A] border-0 text-white placeholder:text-gray-600 focus-visible:ring-0 pl-10 h-11 sm:h-12 rounded-xl text-sm"
+                        aria-label="Correo electrónico para suscripción"
+                        disabled={status === 'loading' || status === 'success'}
+                      />
+                    </div>
+                  </div>
                 </div>
                 <Button
                   type="submit"
                   disabled={status === 'loading' || status === 'success' || !email.trim()}
-                  className="bg-[#E30613] hover:bg-[#ff2d34] text-white font-montserrat-bold h-11 sm:h-12 px-4 sm:px-6 rounded-xl tracking-wider uppercase text-xs sm:text-sm shadow-lg shadow-[#E30613]/25 transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
+                  className="newsletter-btn-sparkle bg-[#E30613] hover:bg-[#ff2d34] text-white font-montserrat-bold h-11 sm:h-12 px-4 sm:px-6 rounded-xl tracking-wider uppercase text-xs sm:text-sm shadow-lg shadow-[#E30613]/25 transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
                 >
                   {status === 'loading' ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -165,10 +177,13 @@ export default function NewsletterSection() {
                 </Button>
               </div>
               {status === 'success' && (
-                <p className="text-green-400 text-xs mt-2 font-montserrat-bold flex items-center justify-center gap-1.5">
-                  <CheckCircle className="h-3 w-3" />
-                  ¡Te has suscrito exitosamente!
-                </p>
+                <div ref={formRef} className="relative">
+                  <ConfettiDots />
+                  <p className="text-green-400 text-xs mt-2 font-montserrat-bold flex items-center justify-center gap-1.5">
+                    <CheckCircle className="h-3 w-3" />
+                    ¡Te has suscrito exitosamente!
+                  </p>
+                </div>
               )}
               {status === 'error' && (
                 <p className="text-[#E30613] text-xs mt-2 font-montserrat-bold">{errorMsg}</p>
@@ -220,5 +235,38 @@ export default function NewsletterSection() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Confetti dots component for success state */
+function ConfettiDots() {
+  const dots = useMemo(() => {
+    const colors = ['#E30613', '#ff6b35', '#ff2d34', '#059669', '#D97706', '#ffffff'];
+    return Array.from({ length: 12 }).map((_, i) => ({
+      id: i,
+      color: colors[i % colors.length],
+      left: `${10 + Math.random() * 80}%`,
+      delay: `${Math.random() * 0.5}s`,
+      size: `${3 + Math.random() * 4}px`,
+    }));
+  }, []);
+
+  return (
+    <>
+      {dots.map((dot) => (
+        <span
+          key={dot.id}
+          className="confetti-dot"
+          style={{
+            backgroundColor: dot.color,
+            left: dot.left,
+            bottom: '100%',
+            width: dot.size,
+            height: dot.size,
+            animationDelay: dot.delay,
+          }}
+        />
+      ))}
+    </>
   );
 }

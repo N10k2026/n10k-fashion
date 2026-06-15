@@ -43,8 +43,10 @@ export default function ProductDetail() {
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [lightboxZoom, setLightboxZoom] = useState(1);
   const [lightboxPanning, setLightboxPanning] = useState(false);
+  const [lightboxOffset, setLightboxOffset] = useState({ x: 0, y: 0 });
+  const [lightboxShowHint, setLightboxShowHint] = useState(true);
   const lightboxPanStart = useRef({ x: 0, y: 0 });
-  const lightboxOffset = useRef({ x: 0, y: 0 });
+  const lightboxOffsetStart = useRef({ x: 0, y: 0 });
   const lastTapRef = useRef(0);
 
   // Computed defaults — first size and first color (or preselected)
@@ -93,6 +95,7 @@ export default function ProductDetail() {
       setShareOpen(false);
       setLightboxOpen(false);
       setLightboxZoom(1);
+      setLightboxOffset({ x: 0, y: 0 });
       setNotifySize(null);
       setNotifyEmail('');
     }
@@ -334,16 +337,70 @@ export default function ProductDetail() {
     setLightboxIndex(idx ?? activeSlideIndex);
     setLightboxOpen(true);
     setLightboxZoom(1);
+    setLightboxOffset({ x: 0, y: 0 });
+    setLightboxShowHint(true);
   }, [activeSlideIndex]);
 
-  // Double-tap zoom for mobile
+  // Hide hint after 3 seconds
+  useEffect(() => {
+    if (lightboxOpen && lightboxShowHint) {
+      const timer = setTimeout(() => setLightboxShowHint(false), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [lightboxOpen, lightboxShowHint]);
+
+  // Double-click/tap zoom toggle between 1x and 2x
   const handleDoubleTap = useCallback(() => {
     const now = Date.now();
     const lastTap = lastTapRef.current;
     if (now - lastTap < 300) {
-      setLightboxZoom((prev) => (prev > 1 ? 1 : 2.5));
+      setLightboxZoom((prev) => {
+        if (prev > 1) {
+          setLightboxOffset({ x: 0, y: 0 });
+          return 1;
+        }
+        return 2;
+      });
     }
     lastTapRef.current = now;
+  }, []);
+
+  // Mouse wheel zoom (desktop)
+  const handleLightboxWheel = useCallback((e: React.WheelEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setLightboxZoom((prev) => {
+      const delta = e.deltaY > 0 ? -0.2 : 0.2;
+      const next = Math.max(1, Math.min(3, prev + delta));
+      if (next <= 1) {
+        setLightboxOffset({ x: 0, y: 0 });
+      }
+      return Math.round(next * 10) / 10;
+    });
+  }, []);
+
+  // Pan start (mouse down or touch start)
+  const handlePanStart = useCallback((clientX: number, clientY: number) => {
+    if (lightboxZoom <= 1) return;
+    setLightboxPanning(true);
+    lightboxPanStart.current = { x: clientX, y: clientY };
+    lightboxOffsetStart.current = { x: lightboxOffset.x, y: lightboxOffset.y };
+  }, [lightboxZoom, lightboxOffset]);
+
+  // Pan move
+  const handlePanMove = useCallback((clientX: number, clientY: number) => {
+    if (!lightboxPanning) return;
+    const dx = clientX - lightboxPanStart.current.x;
+    const dy = clientY - lightboxPanStart.current.y;
+    setLightboxOffset({
+      x: lightboxOffsetStart.current.x + dx,
+      y: lightboxOffsetStart.current.y + dy,
+    });
+  }, [lightboxPanning]);
+
+  // Pan end
+  const handlePanEnd = useCallback(() => {
+    setLightboxPanning(false);
   }, []);
 
   // Lightbox navigation
@@ -351,6 +408,7 @@ export default function ProductDetail() {
     const imgCount = currentImages.length;
     if (imgCount <= 1) return;
     setLightboxZoom(1);
+    setLightboxOffset({ x: 0, y: 0 });
     if (direction === 'prev') {
       setLightboxIndex((prev) => (prev > 0 ? prev - 1 : imgCount - 1));
     } else {
@@ -666,13 +724,22 @@ export default function ProductDetail() {
                   key={`main-${selectedColor}-${activeSlideIndex}`}
                   src={currentImages[activeSlideIndex] || currentImages[0]}
                   alt={`${selectedProduct.name} ${selectedColor} - imagen ${activeSlideIndex + 1}`}
-                  className="w-full h-full object-contain transition-transform duration-700 ease-out cursor-zoom-in"
+                  className="w-full h-full object-contain cursor-zoom-in ken-burns-image"
                   onClick={() => openLightbox()}
                 />
               )}
 
+              {/* Image count badge - top right */}
+              {!showingVideo && currentImages.length > 1 && (
+                <div className="absolute top-2.5 right-2.5 z-10">
+                  <span className="bg-black/50 backdrop-blur-sm text-white text-[9px] font-montserrat-bold px-2 py-0.5 rounded-full">
+                    {currentSlidePosition}/{totalSlides}
+                  </span>
+                </div>
+              )}
+
               {/* Zoom indicator - mobile */}
-              {!showingVideo && (
+              {!showingVideo && currentImages.length <= 1 && (
                 <div className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-10 sm:hidden">
                   <div className="w-8 h-8 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white/60 pointer-events-none">
                     <ZoomIn className="h-4 w-4" />
@@ -730,8 +797,8 @@ export default function ProductDetail() {
                     key={`thumb-${selectedColor}-${idx}`}
                     className={`relative flex-shrink-0 w-12 h-15 rounded-lg overflow-hidden transition-all duration-300 cursor-pointer ${
                       activeSlideIndex === idx
-                        ? 'ring-2 ring-[#E30613] scale-105 shadow-lg shadow-[#E30613]/20'
-                        : 'ring-1 ring-white/10 opacity-50 hover:opacity-100 hover:ring-white/30'
+                        ? 'ring-2 ring-[#E30613] scale-105 shadow-lg shadow-[#E30613]/30 opacity-100'
+                        : 'ring-1 ring-white/5 opacity-40 hover:opacity-80 hover:ring-white/20'
                     }`}
                     onClick={() => setActiveSlideIndex(idx)}
                   >
@@ -748,8 +815,8 @@ export default function ProductDetail() {
                     key={`thumb-video`}
                     className={`relative flex-shrink-0 w-12 h-15 rounded-lg overflow-hidden transition-all duration-300 cursor-pointer ${
                       activeSlideIndex === videoSlideIndex
-                        ? 'ring-2 ring-[#E30613] scale-105 shadow-lg shadow-[#E30613]/20'
-                        : 'ring-1 ring-white/10 opacity-50 hover:opacity-100 hover:ring-white/30'
+                        ? 'ring-2 ring-[#E30613] scale-105 shadow-lg shadow-[#E30613]/30 opacity-100'
+                        : 'ring-1 ring-white/5 opacity-40 hover:opacity-80 hover:ring-white/20'
                     }`}
                     onClick={() => setActiveSlideIndex(videoSlideIndex)}
                     aria-label="Ver video"
@@ -767,6 +834,9 @@ export default function ProductDetail() {
                 )}
               </div>
             )}
+
+            {/* Subtle reflection/shadow below image area */}
+            <div className="h-6 bg-gradient-to-b from-black/20 to-transparent pointer-events-none" />
           </div>
 
           {/* Add to Cart — below images */}
@@ -1130,13 +1200,22 @@ export default function ProductDetail() {
                   key={`main-${selectedColor}-${activeSlideIndex}`}
                   src={currentImages[activeSlideIndex] || currentImages[0]}
                   alt={`${selectedProduct.name} ${selectedColor} - imagen ${activeSlideIndex + 1}`}
-                  className="w-full h-full object-contain transition-transform duration-700 ease-out cursor-zoom-in hidden md:block"
+                  className="w-full h-full object-contain cursor-zoom-in ken-burns-image hidden md:block"
                   onClick={() => openLightbox()}
                 />
               )}
 
+              {/* Image count badge - top right */}
+              {!showingVideo && currentImages.length > 1 && (
+                <div className="absolute top-3 right-3 z-10">
+                  <span className="bg-black/50 backdrop-blur-sm text-white text-[10px] font-montserrat-bold px-2.5 py-1 rounded-full">
+                    {currentSlidePosition}/{totalSlides}
+                  </span>
+                </div>
+              )}
+
               {/* Zoom hint icon - desktop */}
-              {!showingVideo && (
+              {!showingVideo && currentImages.length <= 1 && (
                 <div className="absolute top-3 right-3 z-10 hidden md:block opacity-0 group-hover:opacity-60 transition-opacity duration-300 pointer-events-none">
                   <div className="w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white">
                     <ZoomIn className="h-4 w-4" />
@@ -1181,8 +1260,8 @@ export default function ProductDetail() {
                     key={`thumb-${selectedColor}-${idx}`}
                     className={`relative flex-shrink-0 w-16 h-20 rounded-lg overflow-hidden transition-all duration-300 cursor-pointer ${
                       activeSlideIndex === idx
-                        ? 'ring-2 ring-[#E30613] scale-105 shadow-lg shadow-[#E30613]/20'
-                        : 'ring-1 ring-white/10 opacity-50 hover:opacity-100 hover:ring-white/30'
+                        ? 'ring-2 ring-[#E30613] scale-105 shadow-lg shadow-[#E30613]/30 opacity-100'
+                        : 'ring-1 ring-white/5 opacity-40 hover:opacity-80 hover:ring-white/20'
                     }`}
                     onClick={() => setActiveSlideIndex(idx)}
                   >
@@ -1199,8 +1278,8 @@ export default function ProductDetail() {
                     key={`thumb-video`}
                     className={`relative flex-shrink-0 w-16 h-20 rounded-lg overflow-hidden transition-all duration-300 cursor-pointer ${
                       activeSlideIndex === videoSlideIndex
-                        ? 'ring-2 ring-[#E30613] scale-105 shadow-lg shadow-[#E30613]/20'
-                        : 'ring-1 ring-white/10 opacity-50 hover:opacity-100 hover:ring-white/30'
+                        ? 'ring-2 ring-[#E30613] scale-105 shadow-lg shadow-[#E30613]/30 opacity-100'
+                        : 'ring-1 ring-white/5 opacity-40 hover:opacity-80 hover:ring-white/20'
                     }`}
                     onClick={() => setActiveSlideIndex(videoSlideIndex)}
                     aria-label="Ver video"
@@ -1218,6 +1297,9 @@ export default function ProductDetail() {
                 )}
               </div>
             )}
+
+            {/* Subtle reflection/shadow below image area */}
+            <div className="h-8 bg-gradient-to-b from-black/20 to-transparent pointer-events-none" />
 
             {/* Add to Cart — below images */}
             <div className="p-5 bg-[#0A0A0A]">
@@ -1319,20 +1401,68 @@ export default function ProductDetail() {
             </button>
           )}
 
+          {/* Zoom hint */}
+          {lightboxShowHint && lightboxZoom <= 1 && (
+            <div className="absolute bottom-20 sm:bottom-24 left-1/2 -translate-x-1/2 z-10 bg-black/60 backdrop-blur-sm text-white/70 text-xs px-4 py-2 rounded-full transition-opacity duration-1000 pointer-events-none">
+              <ZoomIn className="h-3.5 w-3.5 inline mr-1.5 -mt-0.5" />
+              Doble clic para ampliar
+            </div>
+          )}
+
           {/* Main lightbox image */}
           <div
-            className="relative max-w-[90vw] max-h-[85vh] flex items-center justify-center"
-            onClick={(e) => e.stopPropagation()}
-            onTouchEnd={handleDoubleTap}
+            className="relative max-w-[90vw] max-h-[85vh] flex items-center justify-center overflow-hidden"
+            onClick={(e) => {
+              e.stopPropagation();
+              // Double-click to toggle zoom
+              const now = Date.now();
+              const lastTap = lastTapRef.current;
+              if (now - lastTap < 300) {
+                setLightboxZoom((prev) => {
+                  if (prev > 1) {
+                    setLightboxOffset({ x: 0, y: 0 });
+                    return 1;
+                  }
+                  return 2;
+                });
+              }
+              lastTapRef.current = now;
+            }}
+            onTouchEnd={(e) => {
+              handleDoubleTap();
+              handlePanEnd(e);
+            }}
+            onWheel={handleLightboxWheel}
+            onMouseDown={(e) => {
+              if (lightboxZoom > 1) {
+                e.preventDefault();
+                handlePanStart(e.clientX, e.clientY);
+              }
+            }}
+            onMouseMove={(e) => handlePanMove(e.clientX, e.clientY)}
+            onMouseUp={handlePanEnd}
+            onMouseLeave={handlePanEnd}
+            onTouchStart={(e) => {
+              if (lightboxZoom > 1 && e.touches.length === 1) {
+                handlePanStart(e.touches[0].clientX, e.touches[0].clientY);
+              }
+            }}
+            onTouchMove={(e) => {
+              if (lightboxZoom > 1 && e.touches.length === 1) {
+                handlePanMove(e.touches[0].clientX, e.touches[0].clientY);
+              }
+            }}
+            style={{ cursor: lightboxZoom > 1 ? (lightboxPanning ? 'grabbing' : 'grab') : 'zoom-in' }}
           >
             <img
               key={`lightbox-${selectedColor}-${lightboxIndex}`}
               src={currentImages[lightboxIndex] || currentImages[0]}
               alt={`${selectedProduct.name} ${selectedColor} - imagen ${lightboxIndex + 1}`}
-              className="max-w-full max-h-[85vh] object-contain transition-transform duration-300 ease-out select-none"
+              className="max-w-full max-h-[85vh] object-contain select-none"
               style={{
-                transform: `scale(${lightboxZoom})`,
+                transform: `scale(${lightboxZoom}) translate(${lightboxOffset.x / lightboxZoom}px, ${lightboxOffset.y / lightboxZoom}px)`,
                 transformOrigin: 'center center',
+                transition: lightboxPanning ? 'none' : 'transform 0.3s ease-out',
               }}
               draggable={false}
             />
@@ -1349,7 +1479,7 @@ export default function ProductDetail() {
                       ? 'ring-2 ring-[#E30613] scale-110 shadow-lg shadow-[#E30613]/30'
                       : 'ring-1 ring-white/20 opacity-50 hover:opacity-100 hover:ring-white/40'
                   }`}
-                  onClick={(e) => { e.stopPropagation(); setLightboxIndex(idx); setLightboxZoom(1); }}
+                  onClick={(e) => { e.stopPropagation(); setLightboxIndex(idx); setLightboxZoom(1); setLightboxOffset({ x: 0, y: 0 }); }}
                   aria-label={`Ir a imagen ${idx + 1}`}
                 >
                   <img src={img} alt={`Miniatura ${idx + 1}`} className="w-full h-full object-cover" />

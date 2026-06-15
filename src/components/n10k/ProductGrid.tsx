@@ -3,7 +3,7 @@
 import React from 'react';
 import { Product, useCartStore, categories, FetchStatus, fetchGuard } from '@/lib/store';
 import { Badge } from '@/components/ui/badge';
-import { Heart, ShoppingBag, ArrowRight, AlertCircle, RefreshCw, ChevronDown, GitCompare, Eye, SlidersHorizontal, Play } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowRight, AlertCircle, RefreshCw, ChevronDown, GitCompare, Eye, SlidersHorizontal, Play, Star, Palette } from 'lucide-react';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useMouseGlow } from '@/hooks/use-scroll-animation';
 import { SplitWords, BlurIn } from '@/components/n10k/TextAnimations';
@@ -48,6 +48,8 @@ export default function ProductGrid() {
   // Price range filter
   const [filterMin, setFilterMin] = useState(0);
   const [filterMax, setFilterMax] = useState(999);
+  // Color filter
+  const [activeColorFilter, setActiveColorFilter] = useState<string | null>(null);
   const products = useCartStore((state) => state.products);
   const productsStatus = useCartStore((state) => state.productsStatus);
   const productsError = useCartStore((state) => state.productsError);
@@ -111,10 +113,24 @@ export default function ProductGrid() {
     () => products.filter((p) => {
       const catMatch = activeCategory === 'Todos' || p.category === activeCategory;
       const priceMatch = p.price >= filterMin && p.price <= filterMax;
-      return catMatch && priceMatch;
+      const colorMatch = !activeColorFilter || p.colors.some((c) => c.name === activeColorFilter);
+      return catMatch && priceMatch && colorMatch;
     }),
-    [products, activeCategory, filterMin, filterMax]
+    [products, activeCategory, filterMin, filterMax, activeColorFilter]
   );
+
+  // Extract available colors from all products
+  const availableColors = useMemo(() => {
+    const colorMap = new Map<string, { name: string; hex: string }>();
+    products.forEach((p) => {
+      p.colors.forEach((c) => {
+        if (!colorMap.has(c.name)) {
+          colorMap.set(c.name, c);
+        }
+      });
+    });
+    return Array.from(colorMap.values());
+  }, [products]);
 
   // Sort filtered products based on sortBy
   const sortedProducts = useMemo(() => {
@@ -345,6 +361,47 @@ export default function ProductGrid() {
               </BlurIn>
             )}
           </div>
+
+          {/* Color Swatch Filter */}
+          {productsStatus === 'success' && availableColors.length > 0 && (
+            <BlurIn delay={0.65} duration={0.8}>
+              <div className="mt-4 flex items-center gap-3 flex-wrap">
+                <span className="text-[.65rem] sm:text-[.7rem] font-montserrat-semibold tracking-[.08em] uppercase text-muted-foreground flex items-center gap-1.5">
+                  <Palette className="h-3 w-3 text-[#E30613]" />
+                  Color:
+                </span>
+                <div className="flex items-center gap-2">
+                  {availableColors.map((color) => (
+                    <button
+                      key={color.name}
+                      className={`group relative w-5 h-5 rounded-full border-2 transition-all duration-300 cursor-pointer ${
+                        activeColorFilter === color.name
+                          ? 'border-[#E30613] scale-125 shadow-lg shadow-[#E30613]/40 ring-2 ring-[#E30613]/30'
+                          : 'border-white/20 hover:border-white/50 hover:scale-110'
+                      }`}
+                      style={{ backgroundColor: color.hex }}
+                      onClick={() => setActiveColorFilter(activeColorFilter === color.name ? null : color.name)}
+                      title={color.name}
+                      aria-label={`Filtrar por color ${color.name}`}
+                    >
+                      {/* Tooltip */}
+                      <span className="absolute -top-7 left-1/2 -translate-x-1/2 text-[9px] font-montserrat-semibold text-white bg-black/80 px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none capitalize">
+                        {color.name}
+                      </span>
+                    </button>
+                  ))}
+                  {activeColorFilter && (
+                    <button
+                      className="text-[9px] text-[#E30613] font-montserrat-bold tracking-wider uppercase hover:underline cursor-pointer ml-1"
+                      onClick={() => setActiveColorFilter(null)}
+                    >
+                      Limpiar
+                    </button>
+                  )}
+                </div>
+              </div>
+            </BlurIn>
+          )}
 
           {/* Product Grid - 2 Column Orvian Cascade */}
           {productsStatus === 'loading' && (
@@ -795,9 +852,21 @@ function ProductCard({
 
         {/* Below-Image Info Section — always visible */}
         <div className="product-card-info">
-          <p className="text-foreground text-[11px] sm:text-xs font-montserrat-bold tracking-[0.04em] truncate mb-1.5">
+          <p className="text-foreground text-[11px] sm:text-xs font-montserrat-bold tracking-[0.04em] truncate mb-0.5">
             {product.name}
           </p>
+          {/* Star Rating */}
+          {product.rating && product.rating > 0 && (
+            <div className="flex items-center gap-0.5 mb-1">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star
+                  key={i}
+                  className={`h-[10px] w-[10px] ${i < Math.round(product.rating!) ? 'text-[#E30613] fill-[#E30613]' : 'text-white/20'}`}
+                />
+              ))}
+              <span className="text-[9px] text-muted-foreground ml-0.5 font-montserrat-semibold">{product.rating.toFixed(1)}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <span className="text-foreground text-[11px] sm:text-xs font-montserrat-black">
@@ -1172,9 +1241,21 @@ function ColorProductCard({
 
         {/* Below-Image Info Section — always visible */}
         <div className="product-card-info">
-          <p className="text-foreground text-[11px] sm:text-xs font-montserrat-bold tracking-[0.04em] truncate mb-1.5">
+          <p className="text-foreground text-[11px] sm:text-xs font-montserrat-bold tracking-[0.04em] truncate mb-0.5">
             {product.name}
           </p>
+          {/* Star Rating */}
+          {product.rating && product.rating > 0 && (
+            <div className="flex items-center gap-0.5 mb-1">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star
+                  key={i}
+                  className={`h-[10px] w-[10px] ${i < Math.round(product.rating!) ? 'text-[#E30613] fill-[#E30613]' : 'text-white/20'}`}
+                />
+              ))}
+              <span className="text-[9px] text-muted-foreground ml-0.5 font-montserrat-semibold">{product.rating.toFixed(1)}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <span className="text-foreground text-[11px] sm:text-xs font-montserrat-black">

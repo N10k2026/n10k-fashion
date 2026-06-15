@@ -18,7 +18,12 @@ import {
   Heart,
   Settings,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   CheckCircle,
+  Truck,
+  Clock,
+  CheckCircle2,
 } from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';
@@ -573,6 +578,64 @@ function RegisterForm({
   );
 }
 
+type ProfileTab = 'perfil' | 'pedidos';
+
+/* ==================== MOCK ORDERS ==================== */
+interface MockOrderItem {
+  name: string;
+  size: string;
+  color: string;
+  price: number;
+  quantity: number;
+  image: string;
+}
+
+interface MockOrder {
+  id: string;
+  date: string;
+  status: 'entregado' | 'en-camino' | 'procesando';
+  total: number;
+  items: MockOrderItem[];
+}
+
+const mockOrders: MockOrder[] = [
+  {
+    id: '#N10K-2026-001',
+    date: '2026-02-28',
+    status: 'entregado',
+    total: 74.98,
+    items: [
+      { name: 'Hoodie Bold Negro', size: 'M', color: 'Negro', price: 39.99, quantity: 1, image: '/products/hoodie-negro.webp' },
+      { name: 'Sueter Clásico Perla', size: 'L', color: 'Perla', price: 34.99, quantity: 1, image: '/products/sueter-perla.webp' },
+    ],
+  },
+  {
+    id: '#N10K-2026-002',
+    date: '2026-03-10',
+    status: 'en-camino',
+    total: 54.98,
+    items: [
+      { name: 'Shorts Breeze Azul Claro', size: 'S', color: 'Azul Claro', price: 24.99, quantity: 1, image: '/products/shorts-breeze/azul-claro-1.webp' },
+      { name: 'Tee Esencial Blanco', size: 'M', color: 'Blanco', price: 29.99, quantity: 1, image: '/products/tee-blanco.webp' },
+    ],
+  },
+  {
+    id: '#N10K-2026-003',
+    date: '2026-03-14',
+    status: 'procesando',
+    total: 39.99,
+    items: [
+      { name: 'Hoodie Bold Vinotinto', size: 'XL', color: 'Vinotinto', price: 39.99, quantity: 1, image: '/products/hoodie-vinotinto.webp' },
+    ],
+  },
+];
+
+const statusConfig: Record<MockOrder['status'], { label: string; color: string; bg: string; icon: React.ReactNode }> = {
+  'entregado': { label: 'Entregado', color: 'text-emerald-400', bg: 'bg-emerald-400/10 border-emerald-400/20', icon: <CheckCircle2 className="h-3.5 w-3.5" /> },
+  'en-camino': { label: 'En camino', color: 'text-amber-400', bg: 'bg-amber-400/10 border-amber-400/20', icon: <Truck className="h-3.5 w-3.5" /> },
+  'procesando': { label: 'Procesando', color: 'text-sky-400', bg: 'bg-sky-400/10 border-sky-400/20', icon: <Clock className="h-3.5 w-3.5" /> },
+};
+
 /* ==================== PROFILE VIEW ==================== */
 function ProfileView({
   user,
@@ -588,6 +651,8 @@ function ProfileView({
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState(user.name);
   const [editPhone, setEditPhone] = useState(user.phone || '');
+  const [profileTab, setProfileTab] = useState<ProfileTab>('perfil');
+  const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
 
   const handleSave = () => {
     onUpdateProfile({ name: editName, phone: editPhone || undefined });
@@ -595,107 +660,242 @@ function ProfileView({
   };
 
   const profileItems = [
-    { icon: <Package className="h-5 w-5 text-[#E30613]" />, label: 'Mis Pedidos', desc: 'Ver historial y estado' },
     { icon: <Heart className="h-5 w-5 text-[#E30613]" />, label: 'Favoritos', desc: 'Productos guardados' },
     { icon: <MapPin className="h-5 w-5 text-[#E30613]" />, label: 'Direcciones', desc: 'Gestionar direcciones de envío' },
     { icon: <Settings className="h-5 w-5 text-[#E30613]" />, label: 'Configuración', desc: 'Notificaciones y privacidad' },
   ];
 
   return (
-    <div className="p-6 sm:p-8">
-      {/* Profile Header */}
-      <div className="flex items-center gap-4 mb-6">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#E30613] to-[#ff4d4f] flex items-center justify-center shadow-lg shadow-[#E30613]/25 flex-shrink-0">
-          {user.avatar ? (
-            <img src={user.avatar} alt={user.name} className="w-full h-full object-cover rounded-2xl" />
-          ) : (
-            <span className="text-2xl font-montserrat-black text-white">
-              {user.name.charAt(0).toUpperCase()}
-            </span>
+    <div>
+      {/* Profile Tab Header */}
+      <div className="flex border-b border-white/10">
+        <button
+          onClick={() => setProfileTab('perfil')}
+          className={`flex-1 py-3.5 text-sm font-montserrat-bold tracking-wider uppercase transition-all duration-300 cursor-pointer relative ${
+            profileTab === 'perfil'
+              ? 'text-[#E30613]'
+              : 'text-white/30 hover:text-white/60'
+          }`
+          }
+        >
+          <User className="h-4 w-4 inline mr-1.5 -mt-0.5" />
+          Perfil
+          {profileTab === 'perfil' && (
+            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#E30613]" />
           )}
-        </div>
-        <div className="flex-1 min-w-0">
-          {editing ? (
-            <div className="space-y-2">
-              <Input
-                value={editName}
-                onChange={(e) => setEditName(e.target.value)}
-                className="bg-white/5 border-white/10 text-white h-9 rounded-lg text-sm"
-                placeholder="Nombre"
-              />
-              <Input
-                value={editPhone}
-                onChange={(e) => setEditPhone(e.target.value)}
-                className="bg-white/5 border-white/10 text-white h-9 rounded-lg text-sm"
-                placeholder="Teléfono"
-              />
-              <div className="flex gap-2">
-                <Button size="sm" className="bg-[#E30613] hover:bg-[#ff2d34] text-white rounded-lg text-xs" onClick={handleSave}>
-                  Guardar
-                </Button>
-                <Button size="sm" variant="outline" className="border-white/10 text-gray-400 rounded-lg text-xs" onClick={() => setEditing(false)}>
-                  Cancelar
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <>
-              <h3 className="text-lg font-montserrat-extrabold text-white truncate">{user.name}</h3>
-              <p className="text-gray-500 text-sm truncate">{user.email}</p>
-              {user.phone && <p className="text-gray-600 text-xs">{user.phone}</p>}
-              <button
-                onClick={() => setEditing(true)}
-                className="text-[#E30613] text-xs font-montserrat-bold mt-1 hover:underline"
-              >
-                Editar perfil
-              </button>
-            </>
+        </button>
+        <button
+          onClick={() => setProfileTab('pedidos')}
+          className={`flex-1 py-3.5 text-sm font-montserrat-bold tracking-wider uppercase transition-all duration-300 cursor-pointer relative ${
+            profileTab === 'pedidos'
+              ? 'text-[#E30613]'
+              : 'text-white/30 hover:text-white/60'
+          }`}
+        >
+          <Package className="h-4 w-4 inline mr-1.5 -mt-0.5" />
+          Mis Pedidos
+          {profileTab === 'pedidos' && (
+            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#E30613]" />
           )}
-        </div>
+        </button>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-3 gap-3 mb-6">
-        {[
-          { label: 'Pedidos', value: '0' },
-          { label: 'Favoritos', value: '0' },
-          { label: 'Puntos', value: '0' },
-        ].map((stat) => (
-          <div key={stat.label} className="glass-card !rounded-xl p-3 text-center">
-            <p className="text-xl font-montserrat-extrabold text-white">{stat.value}</p>
-            <p className="text-[10px] text-gray-500 uppercase font-montserrat-bold">{stat.label}</p>
+      {profileTab === 'perfil' ? (
+        <div className="p-6 sm:p-8">
+          {/* Profile Header */}
+          <div className="flex items-center gap-4 mb-6">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#E30613] to-[#ff4d4f] flex items-center justify-center shadow-lg shadow-[#E30613]/25 flex-shrink-0">
+              {user.avatar ? (
+                <img src={user.avatar} alt={user.name} className="w-full h-full object-cover rounded-2xl" />
+              ) : (
+                <span className="text-2xl font-montserrat-black text-white">
+                  {user.name.charAt(0).toUpperCase()}
+                </span>
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              {editing ? (
+                <div className="space-y-2">
+                  <Input
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    className="bg-white/5 border-white/10 text-white h-9 rounded-lg text-sm"
+                    placeholder="Nombre"
+                  />
+                  <Input
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                    className="bg-white/5 border-white/10 text-white h-9 rounded-lg text-sm"
+                    placeholder="Teléfono"
+                  />
+                  <div className="flex gap-2">
+                    <Button size="sm" className="bg-[#E30613] hover:bg-[#ff2d34] text-white rounded-lg text-xs" onClick={handleSave}>
+                      Guardar
+                    </Button>
+                    <Button size="sm" variant="outline" className="border-white/10 text-gray-400 rounded-lg text-xs" onClick={() => setEditing(false)}>
+                      Cancelar
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <h3 className="text-lg font-montserrat-extrabold text-white truncate">{user.name}</h3>
+                  <p className="text-gray-500 text-sm truncate">{user.email}</p>
+                  {user.phone && <p className="text-gray-600 text-xs">{user.phone}</p>}
+                  <button
+                    onClick={() => setEditing(true)}
+                    className="text-[#E30613] text-xs font-montserrat-bold mt-1 hover:underline"
+                  >
+                    Editar perfil
+                  </button>
+                </>
+              )}
+            </div>
           </div>
-        ))}
-      </div>
 
-      {/* Menu Items */}
-      <div className="space-y-1 mb-6">
-        {profileItems.map((item) => (
-          <button
-            key={item.label}
-            className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-all duration-300 group"
+          {/* Stats */}
+          <div className="grid grid-cols-3 gap-3 mb-6">
+            {[
+              { label: 'Pedidos', value: '3' },
+              { label: 'Favoritos', value: '0' },
+              { label: 'Puntos', value: '0' },
+            ].map((stat) => (
+              <div key={stat.label} className="glass-card !rounded-xl p-3 text-center">
+                <p className="text-xl font-montserrat-extrabold text-white">{stat.value}</p>
+                <p className="text-[10px] text-gray-500 uppercase font-montserrat-bold">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Menu Items */}
+          <div className="space-y-1 mb-6">
+            {profileItems.map((item) => (
+              <button
+                key={item.label}
+                className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-all duration-300 group"
+              >
+                <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center flex-shrink-0 group-hover:bg-[#E30613]/10 transition-colors">
+                  {item.icon}
+                </div>
+                <div className="flex-1 text-left">
+                  <p className="text-sm font-montserrat-bold text-white">{item.label}</p>
+                  <p className="text-xs text-gray-600">{item.desc}</p>
+                </div>
+                <ChevronRight className="h-4 w-4 text-gray-600 group-hover:text-[#E30613] transition-colors" />
+              </button>
+            ))}
+          </div>
+
+          {/* Logout */}
+          <Button
+            variant="outline"
+            className="w-full border-[#E30613]/30 text-[#E30613] hover:bg-[#E30613]/10 hover:text-[#ff4d4f] font-montserrat-bold rounded-xl h-11"
+            onClick={onLogout}
           >
-            <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center flex-shrink-0 group-hover:bg-[#E30613]/10 transition-colors">
-              {item.icon}
-            </div>
-            <div className="flex-1 text-left">
-              <p className="text-sm font-montserrat-bold text-white">{item.label}</p>
-              <p className="text-xs text-gray-600">{item.desc}</p>
-            </div>
-            <ChevronRight className="h-4 w-4 text-gray-600 group-hover:text-[#E30613] transition-colors" />
-          </button>
-        ))}
-      </div>
+            <LogOut className="h-4 w-4 mr-2" />
+            Cerrar Sesión
+          </Button>
+        </div>
+      ) : (
+        /* ==================== ORDER HISTORY TAB ==================== */
+        <div className="p-6 sm:p-8 max-h-[65vh] overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full">
+          <div className="flex items-center gap-2 mb-5">
+            <Package className="h-5 w-5 text-[#E30613]" />
+            <h3 className="text-lg font-montserrat-extrabold text-white">Mis Pedidos</h3>
+          </div>
 
-      {/* Logout */}
-      <Button
-        variant="outline"
-        className="w-full border-[#E30613]/30 text-[#E30613] hover:bg-[#E30613]/10 hover:text-[#ff4d4f] font-montserrat-bold rounded-xl h-11"
-        onClick={onLogout}
-      >
-        <LogOut className="h-4 w-4 mr-2" />
-        Cerrar Sesión
-      </Button>
+          {mockOrders.length === 0 ? (
+            <div className="text-center py-10">
+              <Package className="h-12 w-12 text-white/10 mx-auto mb-3" />
+              <p className="text-white/40 text-sm">Aún no tienes pedidos</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {mockOrders.map((order) => {
+                const status = statusConfig[order.status];
+                const isExpanded = expandedOrder === order.id;
+                return (
+                  <div
+                    key={order.id}
+                    className="bg-white/[0.03] border border-white/[0.06] rounded-xl overflow-hidden transition-all duration-300 hover:border-white/10"
+                  >
+                    {/* Order header */}
+                    <button
+                      className="w-full p-4 flex items-center gap-3 cursor-pointer text-left"
+                      onClick={() => setExpandedOrder(isExpanded ? null : order.id)}
+                    >
+                      {/* Product thumbnails */}
+                      <div className="flex -space-x-2 flex-shrink-0">
+                        {order.items.slice(0, 3).map((item, idx) => (
+                          <div
+                            key={idx}
+                            className="w-10 h-10 rounded-lg overflow-hidden border-2 border-[#111] bg-[#1A1A1A]"
+                          >
+                            <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                          </div>
+                        ))}
+                        {order.items.length > 3 && (
+                          <div className="w-10 h-10 rounded-lg border-2 border-[#111] bg-[#1A1A1A] flex items-center justify-center">
+                            <span className="text-[10px] text-white/50 font-bold">+{order.items.length - 3}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-0.5">
+                          <span className="text-sm font-montserrat-bold text-white">{order.id}</span>
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${status.bg} ${status.color}`}>
+                            {status.icon}
+                            {status.label}
+                          </span>
+                        </div>
+                        <p className="text-xs text-white/30">
+                          {new Date(order.date).toLocaleDateString('es-VE', { year: 'numeric', month: 'short', day: 'numeric' })}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                        <span className="text-sm font-montserrat-extrabold text-white">${order.total.toFixed(2)}</span>
+                        {isExpanded ? (
+                          <ChevronUp className="h-4 w-4 text-white/30" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4 text-white/30" />
+                        )}
+                      </div>
+                    </button>
+
+                    {/* Expandable order details */}
+                    {isExpanded && (
+                      <div className="px-4 pb-4 border-t border-white/5 pt-3 space-y-3 animate-fade-in">
+                        {order.items.map((item, idx) => (
+                          <div key={idx} className="flex items-center gap-3">
+                            <div className="w-12 h-14 rounded-lg overflow-hidden bg-[#1A1A1A] flex-shrink-0">
+                              <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-montserrat-bold text-white truncate">{item.name}</p>
+                              <p className="text-[10px] text-white/30">
+                                Talla: {item.size} · Color: {item.color} · Cant: {item.quantity}
+                              </p>
+                            </div>
+                            <span className="text-xs font-bold text-white/60 flex-shrink-0">
+                              ${(item.price * item.quantity).toFixed(2)}
+                            </span>
+                          </div>
+                        ))}
+                        <div className="flex justify-between items-center pt-2 border-t border-white/5">
+                          <span className="text-xs text-white/30">Total del pedido</span>
+                          <span className="text-sm font-montserrat-extrabold text-[#E30613]">${order.total.toFixed(2)}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

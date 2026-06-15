@@ -1,0 +1,702 @@
+     1→'use client';
+     2→
+     3→import { useAuthStore } from '@/lib/auth-store';
+     4→import { Button } from '@/components/ui/button';
+     5→import { Input } from '@/components/ui/input';
+     6→import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+     7→import {
+     8→  User,
+     9→  Mail,
+    10→  Lock,
+    11→  Phone,
+    12→  Eye,
+    13→  EyeOff,
+    14→  ArrowRight,
+    15→  LogOut,
+    16→  Package,
+    17→  MapPin,
+    18→  Heart,
+    19→  Settings,
+    20→  ChevronRight,
+    21→  CheckCircle,
+    22→} from 'lucide-react';
+    23→import { useState } from 'react';
+    24→import Image from 'next/image';
+    25→import { toast } from '@/hooks/use-toast';
+    26→
+    27→type AuthTab = 'login' | 'register';
+    28→
+    29→// localStorage mock user store
+    30→interface MockUser {
+    31→  id: string;
+    32→  name: string;
+    33→  email: string;
+    34→  password: string;
+    35→  phone?: string;
+    36→  createdAt: string;
+    37→}
+    38→
+    39→function getMockUsers(): MockUser[] {
+    40→  try {
+    41→    const data = localStorage.getItem('n10k-mock-users');
+    42→    return data ? JSON.parse(data) : [];
+    43→  } catch {
+    44→    return [];
+    45→  }
+    46→}
+    47→
+    48→function saveMockUser(user: MockUser) {
+    49→  const users = getMockUsers();
+    50→  users.push(user);
+    51→  localStorage.setItem('n10k-mock-users', JSON.stringify(users));
+    52→}
+    53→
+    54→export default function AuthModal() {
+    55→  const isAuthModalOpen = useAuthStore((s) => s.isAuthModalOpen);
+    56→  const setAuthModalOpen = useAuthStore((s) => s.setAuthModalOpen);
+    57→  const authMode = useAuthStore((s) => s.authMode);
+    58→  const setAuthMode = useAuthStore((s) => s.setAuthMode);
+    59→  const user = useAuthStore((s) => s.user);
+    60→  const login = useAuthStore((s) => s.login);
+    61→  const register = useAuthStore((s) => s.register);
+    62→  const logout = useAuthStore((s) => s.logout);
+    63→  const updateProfile = useAuthStore((s) => s.updateProfile);
+    64→
+    65→  // Internal tab state for login/register view
+    66→  const [activeTab, setActiveTab] = useState<AuthTab>('login');
+    67→
+    68→  const handleTabChange = (tab: AuthTab) => {
+    69→    setActiveTab(tab);
+    70→  };
+    71→
+    72→  // Reset tab when modal opens
+    73→  const handleOpenChange = (open: boolean) => {
+    74→    setAuthModalOpen(open);
+    75→    if (open && authMode !== 'profile') {
+    76→      setActiveTab(authMode === 'register' ? 'register' : 'login');
+    77→    }
+    78→  };
+    79→
+    80→  return (
+    81→    <Dialog open={isAuthModalOpen} onOpenChange={handleOpenChange}>
+    82→      <DialogContent className="max-w-md w-[95vw] bg-[#000000]/98 backdrop-blur-2xl border-white/10 p-0 overflow-hidden rounded-3xl">
+    83→        <DialogTitle className="sr-only">
+    84→          {authMode === 'profile' ? 'Mi Perfil' : activeTab === 'login' ? 'Iniciar Sesión' : 'Crear Cuenta'}
+    85→        </DialogTitle>
+    86→        <DialogDescription className="sr-only">
+    87→          {authMode === 'profile'
+    88→            ? 'Gestiona tu perfil N10K'
+    89→            : activeTab === 'login'
+    90→              ? 'Ingresa a tu cuenta N10K'
+    91→              : 'Regístrate en N10K'}
+    92→        </DialogDescription>
+    93→
+    94→        {authMode === 'profile' && user ? (
+    95→          <ProfileView user={user} onLogout={logout} onUpdateProfile={updateProfile} onClose={() => setAuthModalOpen(false)} />
+    96→        ) : (
+    97→          <>
+    98→            {/* Tab Header */}
+    99→            <div className="flex border-b border-white/10">
+   100→              <button
+   101→                onClick={() => handleTabChange('login')}
+   102→                className={`flex-1 py-4 text-sm font-montserrat-bold tracking-wider uppercase transition-all duration-300 cursor-pointer relative ${
+   103→                  activeTab === 'login'
+   104→                    ? 'text-[#E30613]'
+   105→                    : 'text-white/30 hover:text-white/60'
+   106→                }`}
+   107→              >
+   108→                Iniciar Sesión
+   109→                {activeTab === 'login' && (
+   110→                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#E30613]" />
+   111→                )}
+   112→              </button>
+   113→              <button
+   114→                onClick={() => handleTabChange('register')}
+   115→                className={`flex-1 py-4 text-sm font-montserrat-bold tracking-wider uppercase transition-all duration-300 cursor-pointer relative ${
+   116→                  activeTab === 'register'
+   117→                    ? 'text-[#E30613]'
+   118→                    : 'text-white/30 hover:text-white/60'
+   119→                }`}
+   120→              >
+   121→                Registrarse
+   122→                {activeTab === 'register' && (
+   123→                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#E30613]" />
+   124→                )}
+   125→              </button>
+   126→            </div>
+   127→
+   128→            {/* Tab Content */}
+   129→            {activeTab === 'login' ? (
+   130→              <LoginForm
+   131→                onLogin={login}
+   132→                onSwitchToRegister={() => handleTabChange('register')}
+   133→                onClose={() => setAuthModalOpen(false)}
+   134→              />
+   135→            ) : (
+   136→              <RegisterForm
+   137→                onRegister={register}
+   138→                onSwitchToLogin={() => handleTabChange('login')}
+   139→                onClose={() => setAuthModalOpen(false)}
+   140→              />
+   141→            )}
+   142→          </>
+   143→        )}
+   144→      </DialogContent>
+   145→    </Dialog>
+   146→  );
+   147→}
+   148→
+   149→/* ==================== LOGIN FORM ==================== */
+   150→function LoginForm({
+   151→  onLogin,
+   152→  onSwitchToRegister,
+   153→  onClose,
+   154→}: {
+   155→  onLogin: (email: string, password: string) => Promise<boolean>;
+   156→  onSwitchToRegister: () => void;
+   157→  onClose: () => void;
+   158→}) {
+   159→  const [email, setEmail] = useState('');
+   160→  const [password, setPassword] = useState('');
+   161→  const [showPassword, setShowPassword] = useState(false);
+   162→  const [error, setError] = useState('');
+   163→  const [loading, setLoading] = useState(false);
+   164→
+   165→  const handleSubmit = async (e: React.FormEvent) => {
+   166→    e.preventDefault();
+   167→    if (!email || !password) {
+   168→      setError('Por favor completa todos los campos');
+   169→      return;
+   170→    }
+   171→    // Email format validation
+   172→    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+   173→    if (!emailRegex.test(email)) {
+   174→      setError('Formato de correo electrónico inválido');
+   175→      return;
+   176→    }
+   177→    setLoading(true);
+   178→    setError('');
+   179→
+   180→    // First try mock users in localStorage
+   181→    const mockUsers = getMockUsers();
+   182→    const mockUser = mockUsers.find((u) => u.email === email && u.password === password);
+   183→    if (mockUser) {
+   184→      // Auto-login with mock user
+   185→      useAuthStore.getState().setAuthModalOpen(false);
+   186→      useAuthStore.setState({
+   187→        user: {
+   188→          id: mockUser.id,
+   189→          name: mockUser.name,
+   190→          email: mockUser.email,
+   191→          phone: mockUser.phone,
+   192→          createdAt: mockUser.createdAt,
+   193→        },
+   194→      });
+   195→      toast({ title: 'Bienvenido', description: `Hola, ${mockUser.name}` });
+   196→      setLoading(false);
+   197→      return;
+   198→    }
+   199→
+   200→    // Then try the real API
+   201→    const success = await onLogin(email, password);
+   202→    setLoading(false);
+   203→    if (!success) setError('Credenciales incorrectas');
+   204→  };
+   205→
+   206→  return (
+   207→    <div className="p-6 sm:p-8">
+   208→      {/* Header */}
+   209→      <div className="text-center mb-8">
+   210→        <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#E30613] to-[#ff4d4f] flex items-center justify-center shadow-lg shadow-[#E30613]/25">
+   211→          <User className="h-8 w-8 text-white" />
+   212→        </div>
+   213→        <h2 className="text-2xl font-montserrat-extrabold text-white tracking-tight">BIENVENIDO</h2>
+   214→        <p className="text-gray-500 text-sm mt-1 font-montserrat-medium">Inicia sesión en tu cuenta N10K</p>
+   215→      </div>
+   216→
+   217→      {/* Form */}
+   218→      <form onSubmit={handleSubmit} className="space-y-4">
+   219→        {error && (
+   220→          <div className="bg-[#E30613]/10 border border-[#E30613]/30 text-[#E30613] text-sm rounded-xl p-3 text-center">
+   221→            {error}
+   222→          </div>
+   223→        )}
+   224→
+   225→        <div className="relative">
+   226→          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+   227→          <Input
+   228→            type="email"
+   229→            placeholder="Correo electrónico"
+   230→            value={email}
+   231→            onChange={(e) => { setEmail(e.target.value); setError(''); }}
+   232→            className="bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-[#E30613] pl-10 h-12 rounded-xl"
+   233→            aria-label="Correo electrónico"
+   234→            disabled={loading}
+   235→          />
+   236→        </div>
+   237→
+   238→        <div className="relative">
+   239→          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+   240→          <Input
+   241→            type={showPassword ? 'text' : 'password'}
+   242→            placeholder="Contraseña"
+   243→            value={password}
+   244→            onChange={(e) => { setPassword(e.target.value); setError(''); }}
+   245→            className="bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-[#E30613] pl-10 pr-10 h-12 rounded-xl"
+   246→            aria-label="Contraseña"
+   247→            disabled={loading}
+   248→          />
+   249→          <button
+   250→            type="button"
+   251→            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors cursor-pointer"
+   252→            onClick={() => setShowPassword(!showPassword)}
+   253→            aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+   254→          >
+   255→            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+   256→          </button>
+   257→        </div>
+   258→
+   259→        <div className="flex items-center justify-between">
+   260→          <label className="flex items-center gap-2 cursor-pointer">
+   261→            <input type="checkbox" className="accent-[#E30613] rounded" />
+   262→            <span className="text-gray-400 text-xs">Recordarme</span>
+   263→          </label>
+   264→          <button type="button" className="text-[#E30613] text-xs font-semibold hover:underline">
+   265→            ¿Olvidaste tu contraseña?
+   266→          </button>
+   267→        </div>
+   268→
+   269→        <Button
+   270→          type="submit"
+   271→          disabled={loading}
+   272→          className="w-full bg-[#E30613] hover:bg-[#ff2d34] text-white font-montserrat-black h-12 rounded-xl tracking-wider uppercase shadow-lg shadow-[#E30613]/25 transition-all duration-300 hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100"
+   273→        >
+   274→          {loading ? 'Ingresando...' : 'Iniciar Sesión'}
+   275→          {!loading && <ArrowRight className="h-4 w-4 ml-2" />}
+   276→        </Button>
+   277→      </form>
+   278→
+   279→      {/* Divider */}
+   280→      <div className="flex items-center gap-4 my-6">
+   281→        <div className="flex-1 h-px bg-white/10" />
+   282→        <span className="text-gray-600 text-xs uppercase">o</span>
+   283→        <div className="flex-1 h-px bg-white/10" />
+   284→      </div>
+   285→
+   286→      {/* Register link */}
+   287→      <div className="text-center">
+   288→        <p className="text-gray-500 text-sm">
+   289→          ¿No tienes cuenta?{' '}
+   290→          <button
+   291→            onClick={onSwitchToRegister}
+   292→            className="text-[#E30613] font-montserrat-bold hover:underline"
+   293→          >
+   294→            Regístrate aquí
+   295→          </button>
+   296→        </p>
+   297→      </div>
+   298→    </div>
+   299→  );
+   300→}
+   301→
+   302→/* ==================== REGISTER FORM ==================== */
+   303→function RegisterForm({
+   304→  onRegister,
+   305→  onSwitchToLogin,
+   306→  onClose,
+   307→}: {
+   308→  onRegister: (name: string, email: string, password: string, phone?: string) => Promise<boolean>;
+   309→  onSwitchToLogin: () => void;
+   310→  onClose: () => void;
+   311→}) {
+   312→  const [name, setName] = useState('');
+   313→  const [email, setEmail] = useState('');
+   314→  const [phone, setPhone] = useState('');
+   315→  const [password, setPassword] = useState('');
+   316→  const [confirmPassword, setConfirmPassword] = useState('');
+   317→  const [showPassword, setShowPassword] = useState(false);
+   318→  const [error, setError] = useState('');
+   319→  const [loading, setLoading] = useState(false);
+   320→
+   321→  // Field-level validation states
+   322→  const [emailError, setEmailError] = useState('');
+   323→  const [passwordError, setPasswordError] = useState('');
+   324→  const [confirmError, setConfirmError] = useState('');
+   325→
+   326→  const validateEmail = (val: string) => {
+   327→    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+   328→    if (val && !emailRegex.test(val)) {
+   329→      setEmailError('Formato de correo inválido');
+   330→    } else {
+   331→      setEmailError('');
+   332→    }
+   333→  };
+   334→
+   335→  const validatePassword = (val: string) => {
+   336→    if (val && val.length < 6) {
+   337→      setPasswordError('Mínimo 6 caracteres');
+   338→    } else {
+   339→      setPasswordError('');
+   340→    }
+   341→    // Also re-check confirm
+   342→    if (confirmPassword && val !== confirmPassword) {
+   343→      setConfirmError('Las contraseñas no coinciden');
+   344→    } else {
+   345→      setConfirmError('');
+   346→    }
+   347→  };
+   348→
+   349→  const validateConfirm = (val: string) => {
+   350→    if (val && val !== password) {
+   351→      setConfirmError('Las contraseñas no coinciden');
+   352→    } else {
+   353→      setConfirmError('');
+   354→    }
+   355→  };
+   356→
+   357→  const handleSubmit = async (e: React.FormEvent) => {
+   358→    e.preventDefault();
+   359→    setError('');
+   360→
+   361→    // Validate all fields
+   362→    if (!name || !email || !password || !confirmPassword) {
+   363→      setError('Por favor completa todos los campos obligatorios');
+   364→      return;
+   365→    }
+   366→
+   367→    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+   368→    if (!emailRegex.test(email)) {
+   369→      setError('Formato de correo electrónico inválido');
+   370→      return;
+   371→    }
+   372→
+   373→    if (password.length < 6) {
+   374→      setError('La contraseña debe tener al menos 6 caracteres');
+   375→      return;
+   376→    }
+   377→
+   378→    if (password !== confirmPassword) {
+   379→      setError('Las contraseñas no coinciden');
+   380→      return;
+   381→    }
+   382→
+   383→    setLoading(true);
+   384→
+   385→    // Check if email already exists in mock store
+   386→    const mockUsers = getMockUsers();
+   387→    if (mockUsers.some((u) => u.email === email)) {
+   388→      setLoading(false);
+   389→      setError('Este correo electrónico ya está registrado');
+   390→      return;
+   391→    }
+   392→
+   393→    // Save to localStorage mock store
+   394→    const newUser: MockUser = {
+   395→      id: `mock-${Date.now()}`,
+   396→      name,
+   397→      email,
+   398→      password,
+   399→      phone: phone || undefined,
+   400→      createdAt: new Date().toISOString(),
+   401→    };
+   402→    saveMockUser(newUser);
+   403→
+   404→    // Auto-login after registration
+   405→    useAuthStore.getState().setAuthModalOpen(false);
+   406→    useAuthStore.setState({
+   407→      user: {
+   408→        id: newUser.id,
+   409→        name: newUser.name,
+   410→        email: newUser.email,
+   411→        phone: newUser.phone,
+   412→        createdAt: newUser.createdAt,
+   413→      },
+   414→    });
+   415→
+   416→    toast({
+   417→      title: '¡Cuenta creada exitosamente!',
+   418→      description: `Bienvenido a N10K, ${name}`,
+   419→    });
+   420→
+   421→    setLoading(false);
+   422→
+   423→    // Also try the real API (non-blocking)
+   424→    onRegister(name, email, password, phone || undefined).catch(() => {});
+   425→  };
+   426→
+   427→  return (
+   428→    <div className="p-6 sm:p-8">
+   429→      {/* Header */}
+   430→      <div className="text-center mb-6">
+   431→        <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#E30613] to-[#ff4d4f] flex items-center justify-center shadow-lg shadow-[#E30613]/25">
+   432→          <Image
+   433→            src="/brand/nuevo-panda.webp"
+   434→            alt="N10K Panda"
+   435→            width={200}
+   436→            height={198}
+   437→            className="h-10 w-auto object-contain"
+   438→          />
+   439→        </div>
+   440→        <h2 className="text-2xl font-montserrat-extrabold text-white tracking-tight">CREAR CUENTA</h2>
+   441→        <p className="text-gray-500 text-sm mt-1 font-montserrat-medium leading-snug">
+   442→          Únete al<br />movimiento N10K Caballero
+   443→        </p>
+   444→      </div>
+   445→
+   446→      {/* Form */}
+   447→      <form onSubmit={handleSubmit} className="space-y-3">
+   448→        {error && (
+   449→          <div className="bg-[#E30613]/10 border border-[#E30613]/30 text-[#E30613] text-sm rounded-xl p-3 text-center">
+   450→            {error}
+   451→          </div>
+   452→        )}
+   453→
+   454→        <div className="relative">
+   455→          <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+   456→          <Input
+   457→            placeholder="Nombre completo *"
+   458→            value={name}
+   459→            onChange={(e) => { setName(e.target.value); setError(''); }}
+   460→            className="bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-[#E30613] pl-10 h-11 rounded-xl"
+   461→            aria-label="Nombre completo"
+   462→            disabled={loading}
+   463→          />
+   464→        </div>
+   465→
+   466→        <div>
+   467→          <div className="relative">
+   468→            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+   469→            <Input
+   470→              type="email"
+   471→              placeholder="Correo electrónico *"
+   472→              value={email}
+   473→              onChange={(e) => { setEmail(e.target.value); setError(''); validateEmail(e.target.value); }}
+   474→              className={`bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-[#E30613] pl-10 h-11 rounded-xl ${
+   475→                emailError ? 'border-[#E30613]/50' : ''
+   476→              }`}
+   477→              aria-label="Correo electrónico"
+   478→              disabled={loading}
+   479→            />
+   480→          </div>
+   481→          {emailError && (
+   482→            <p className="text-[#E30613] text-[10px] mt-1 ml-1 font-montserrat-medium">{emailError}</p>
+   483→          )}
+   484→        </div>
+   485→
+   486→        <div className="relative">
+   487→          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+   488→          <Input
+   489→            type="tel"
+   490→            placeholder="Teléfono (opcional)"
+   491→            value={phone}
+   492→            onChange={(e) => setPhone(e.target.value)}
+   493→            className="bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-[#E30613] pl-10 h-11 rounded-xl"
+   494→            aria-label="Teléfono"
+   495→            disabled={loading}
+   496→          />
+   497→        </div>
+   498→
+   499→        <div>
+   500→          <div className="relative">
+   501→            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+   502→            <Input
+   503→              type={showPassword ? 'text' : 'password'}
+   504→              placeholder="Contraseña *"
+   505→              value={password}
+   506→              onChange={(e) => { setPassword(e.target.value); setError(''); validatePassword(e.target.value); }}
+   507→              className={`bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-[#E30613] pl-10 pr-10 h-11 rounded-xl ${
+   508→                passwordError ? 'border-[#E30613]/50' : ''
+   509→              }`}
+   510→              aria-label="Contraseña"
+   511→              disabled={loading}
+   512→            />
+   513→            <button
+   514→              type="button"
+   515→              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors cursor-pointer"
+   516→              onClick={() => setShowPassword(!showPassword)}
+   517→              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+   518→            >
+   519→              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+   520→            </button>
+   521→          </div>
+   522→          {passwordError && (
+   523→            <p className="text-[#E30613] text-[10px] mt-1 ml-1 font-montserrat-medium">{passwordError}</p>
+   524→          )}
+   525→        </div>
+   526→
+   527→        <div>
+   528→          <div className="relative">
+   529→            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+   530→            <Input
+   531→              type={showPassword ? 'text' : 'password'}
+   532→              placeholder="Confirmar contraseña *"
+   533→              value={confirmPassword}
+   534→              onChange={(e) => { setConfirmPassword(e.target.value); setError(''); validateConfirm(e.target.value); }}
+   535→              className={`bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-[#E30613] pl-10 h-11 rounded-xl ${
+   536→                confirmError ? 'border-[#E30613]/50' : ''
+   537→              }`}
+   538→              aria-label="Confirmar contraseña"
+   539→              disabled={loading}
+   540→            />
+   541→            {!confirmError && confirmPassword && confirmPassword === password && (
+   542→              <CheckCircle className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-green-500" />
+   543→            )}
+   544→          </div>
+   545→          {confirmError && (
+   546→            <p className="text-[#E30613] text-[10px] mt-1 ml-1 font-montserrat-medium">{confirmError}</p>
+   547→          )}
+   548→        </div>
+   549→
+   550→        <Button
+   551→          type="submit"
+   552→          disabled={loading}
+   553→          className="w-full bg-[#E30613] hover:bg-[#ff2d34] text-white font-montserrat-black h-12 rounded-xl tracking-wider uppercase shadow-lg shadow-[#E30613]/25 transition-all duration-300 hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100"
+   554→        >
+   555→          {loading ? 'Creando cuenta...' : 'Crear Cuenta'}
+   556→          {!loading && <ArrowRight className="h-4 w-4 ml-2" />}
+   557→        </Button>
+   558→      </form>
+   559→
+   560→      {/* Login link */}
+   561→      <div className="text-center mt-6">
+   562→        <p className="text-gray-500 text-sm">
+   563→          ¿Ya tienes cuenta?{' '}
+   564→          <button
+   565→            onClick={onSwitchToLogin}
+   566→            className="text-[#E30613] font-montserrat-bold hover:underline"
+   567→          >
+   568→            Inicia sesión
+   569→          </button>
+   570→        </p>
+   571→      </div>
+   572→    </div>
+   573→  );
+   574→}
+   575→
+   576→/* ==================== PROFILE VIEW ==================== */
+   577→function ProfileView({
+   578→  user,
+   579→  onLogout,
+   580→  onUpdateProfile,
+   581→  onClose,
+   582→}: {
+   583→  user: { id: string; name: string; email: string; phone?: string; avatar?: string; createdAt: string };
+   584→  onLogout: () => void;
+   585→  onUpdateProfile: (data: Partial<typeof user>) => void;
+   586→  onClose: () => void;
+   587→}) {
+   588→  const [editing, setEditing] = useState(false);
+   589→  const [editName, setEditName] = useState(user.name);
+   590→  const [editPhone, setEditPhone] = useState(user.phone || '');
+   591→
+   592→  const handleSave = () => {
+   593→    onUpdateProfile({ name: editName, phone: editPhone || undefined });
+   594→    setEditing(false);
+   595→  };
+   596→
+   597→  const profileItems = [
+   598→    { icon: <Package className="h-5 w-5 text-[#E30613]" />, label: 'Mis Pedidos', desc: 'Ver historial y estado' },
+   599→    { icon: <Heart className="h-5 w-5 text-[#E30613]" />, label: 'Favoritos', desc: 'Productos guardados' },
+   600→    { icon: <MapPin className="h-5 w-5 text-[#E30613]" />, label: 'Direcciones', desc: 'Gestionar direcciones de envío' },
+   601→    { icon: <Settings className="h-5 w-5 text-[#E30613]" />, label: 'Configuración', desc: 'Notificaciones y privacidad' },
+   602→  ];
+   603→
+   604→  return (
+   605→    <div className="p-6 sm:p-8">
+   606→      {/* Profile Header */}
+   607→      <div className="flex items-center gap-4 mb-6">
+   608→        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#E30613] to-[#ff4d4f] flex items-center justify-center shadow-lg shadow-[#E30613]/25 flex-shrink-0">
+   609→          {user.avatar ? (
+   610→            <img src={user.avatar} alt={user.name} className="w-full h-full object-cover rounded-2xl" />
+   611→          ) : (
+   612→            <span className="text-2xl font-montserrat-black text-white">
+   613→              {user.name.charAt(0).toUpperCase()}
+   614→            </span>
+   615→          )}
+   616→        </div>
+   617→        <div className="flex-1 min-w-0">
+   618→          {editing ? (
+   619→            <div className="space-y-2">
+   620→              <Input
+   621→                value={editName}
+   622→                onChange={(e) => setEditName(e.target.value)}
+   623→                className="bg-white/5 border-white/10 text-white h-9 rounded-lg text-sm"
+   624→                placeholder="Nombre"
+   625→              />
+   626→              <Input
+   627→                value={editPhone}
+   628→                onChange={(e) => setEditPhone(e.target.value)}
+   629→                className="bg-white/5 border-white/10 text-white h-9 rounded-lg text-sm"
+   630→                placeholder="Teléfono"
+   631→              />
+   632→              <div className="flex gap-2">
+   633→                <Button size="sm" className="bg-[#E30613] hover:bg-[#ff2d34] text-white rounded-lg text-xs" onClick={handleSave}>
+   634→                  Guardar
+   635→                </Button>
+   636→                <Button size="sm" variant="outline" className="border-white/10 text-gray-400 rounded-lg text-xs" onClick={() => setEditing(false)}>
+   637→                  Cancelar
+   638→                </Button>
+   639→              </div>
+   640→            </div>
+   641→          ) : (
+   642→            <>
+   643→              <h3 className="text-lg font-montserrat-extrabold text-white truncate">{user.name}</h3>
+   644→              <p className="text-gray-500 text-sm truncate">{user.email}</p>
+   645→              {user.phone && <p className="text-gray-600 text-xs">{user.phone}</p>}
+   646→              <button
+   647→                onClick={() => setEditing(true)}
+   648→                className="text-[#E30613] text-xs font-montserrat-bold mt-1 hover:underline"
+   649→              >
+   650→                Editar perfil
+   651→              </button>
+   652→            </>
+   653→          )}
+   654→        </div>
+   655→      </div>
+   656→
+   657→      {/* Stats */}
+   658→      <div className="grid grid-cols-3 gap-3 mb-6">
+   659→        {[
+   660→          { label: 'Pedidos', value: '0' },
+   661→          { label: 'Favoritos', value: '0' },
+   662→          { label: 'Puntos', value: '0' },
+   663→        ].map((stat) => (
+   664→          <div key={stat.label} className="glass-card !rounded-xl p-3 text-center">
+   665→            <p className="text-xl font-montserrat-extrabold text-white">{stat.value}</p>
+   666→            <p className="text-[10px] text-gray-500 uppercase font-montserrat-bold">{stat.label}</p>
+   667→          </div>
+   668→        ))}
+   669→      </div>
+   670→
+   671→      {/* Menu Items */}
+   672→      <div className="space-y-1 mb-6">
+   673→        {profileItems.map((item) => (
+   674→          <button
+   675→            key={item.label}
+   676→            className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-all duration-300 group"
+   677→          >
+   678→            <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center flex-shrink-0 group-hover:bg-[#E30613]/10 transition-colors">
+   679→              {item.icon}
+   680→            </div>
+   681→            <div className="flex-1 text-left">
+   682→              <p className="text-sm font-montserrat-bold text-white">{item.label}</p>
+   683→              <p className="text-xs text-gray-600">{item.desc}</p>
+   684→            </div>
+   685→            <ChevronRight className="h-4 w-4 text-gray-600 group-hover:text-[#E30613] transition-colors" />
+   686→          </button>
+   687→        ))}
+   688→      </div>
+   689→
+   690→      {/* Logout */}
+   691→      <Button
+   692→        variant="outline"
+   693→        className="w-full border-[#E30613]/30 text-[#E30613] hover:bg-[#E30613]/10 hover:text-[#ff4d4f] font-montserrat-bold rounded-xl h-11"
+   694→        onClick={onLogout}
+   695→      >
+   696→        <LogOut className="h-4 w-4 mr-2" />
+   697→        Cerrar Sesión
+   698→      </Button>
+   699→    </div>
+   700→  );
+   701→}
+   702→

@@ -24,6 +24,9 @@ import SearchModal from '@/components/n10k/SearchModal';
 import ProductCompare from '@/components/n10k/ProductCompare';
 import WhatsAppButton from '@/components/n10k/WhatsAppButton';
 import InstallBanner from '@/components/n10k/InstallBanner';
+import SocialProofToast from '@/components/n10k/SocialProofToast';
+import WishlistSection from '@/components/n10k/WishlistSection';
+import OnboardingTour from '@/components/n10k/OnboardingTour';
 import { Marquee } from '@/components/n10k/TextAnimations';
 import dynamic from 'next/dynamic';
 
@@ -55,6 +58,8 @@ export default function Home() {
       {/* Content layer - above the background */}
       <div className="relative z-10 flex flex-col min-h-screen pb-20">
         <Header />
+        {/* Wishlist horizontal section — below header */}
+        <WishlistSection />
         <main id="main-content" className="flex-1">
           <HeroSection />
 
@@ -139,6 +144,12 @@ export default function Home() {
 
       {/* PWA install banner */}
       <InstallBanner />
+
+      {/* Social proof toast notifications */}
+      <SocialProofToast />
+
+      {/* Onboarding tour for first-time visitors */}
+      <OnboardingTour />
 
       {/* Modals */}
       <ProductDetail />

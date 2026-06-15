@@ -168,3 +168,149 @@ Unresolved / Next Phase Recommendations:
 5. Add size recommendation algorithm based on user input
 6. Add social proof notifications ("X personas están viendo este producto")
 7. Add animated onboarding tour for first-time visitors
+
+---
+
+Task ID: 12-a
+Agent: Styling Improvements Agent
+Task: Implement premium styling improvements (star ratings, social proof toasts, color filter, product detail gallery, newsletter enhancements)
+
+Work Log:
+- Read worklog.md and assessed full project history (11 previous task rounds)
+- Read all key files: ProductGrid.tsx, ProductDetail.tsx, NewsletterSection.tsx, globals.css, page.tsx, store.ts
+- Implemented 5 major styling improvements:
+
+  1. **Product Card Rating Stars** — Added star rating display below product name in both ProductCard and ColorProductCard
+     - 5 small (10px) red (#E30613) filled stars based on product.rating, unfilled in white/20
+     - Numeric rating (e.g., "4.7") displayed next to stars in muted text
+     - Added Star import from lucide-react
+     - File: ProductGrid.tsx
+
+  2. **Social Proof Toast Notifications** — Created new SocialProofToast component
+     - Shows messages like "Carlos de Caracas compró Hoodie BOLD hace 2 horas"
+     - Three message types: purchase, cart addition, viewing count
+     - Random notification every 15-25 seconds, auto-dismiss after 4 seconds
+     - Slides in from bottom-left with smooth CSS transition
+     - Colored avatar circle (initial letter), message text, dismiss button
+     - Only shows after user has been on page for 10+ seconds
+     - Spanish names and Venezuelan cities
+     - Files: New SocialProofToast.tsx, page.tsx
+
+  3. **Product Grid Color Swatch Filter** — Added color filter row below category pills
+     - Colors extracted dynamically from product data
+     - Each circle: 20px, subtle border, hover shows color name tooltip
+     - Active filter: red (#E30613) ring + scale + shadow
+     - Clicking filters products by that color, "Limpiar" to clear
+     - Added Palette icon, activeColorFilter state, colorMatch in filteredProducts
+     - File: ProductGrid.tsx
+
+  4. **Premium Product Detail Image Section** — Enhanced image gallery
+     - Ken-burns (slow 12s zoom) effect on main image via CSS class
+     - Subtle reflection/shadow below main image area
+     - Polished thumbnail strip: active = red ring + glow, inactive = subtle with hover
+     - Image count badge "1/5" overlay on main image (top-right) for mobile + desktop
+     - File: ProductDetail.tsx, globals.css
+
+  5. **Newsletter Section Enhancement** — Improved visual appeal
+     - Animated gradient border around email input (red-to-orange shifting gradient)
+     - Sparkle/shine animation on submit button hover (CSS ::after pseudo-element)
+     - ConfettiDots component for success state (12 colored dots animate upward)
+     - "¡Únete a +2,500 caballeros!" social proof text with Users icon
+     - File: NewsletterSection.tsx, globals.css
+
+  Also fixed pre-existing lint errors:
+  - OnboardingTour.tsx: reordered handleFinish before handleNext/handleSkip (accessed before declared)
+  - OnboardingTour.tsx: wrapped updatePosition() in requestAnimationFrame (setState in effect)
+  - ProductDetail.tsx: merged duplicate onTouchEnd props in lightbox component
+
+Stage Summary:
+- 1 new file: SocialProofToast.tsx
+- 6 files modified: ProductGrid.tsx, ProductDetail.tsx, NewsletterSection.tsx, globals.css, page.tsx, OnboardingTour.tsx
+- Zero lint errors, zero compile errors
+- All text in Spanish, N10K brand identity maintained (#E30613, dark-only theme)
+
+---
+
+Task ID: 12-b
+Agent: New Features Agent (Task 12-b)
+Task: Add 5 new features to N10K e-commerce site (Onboarding Tour, Order History, Image Zoom, Wishlist Section, Delivery Countdown)
+
+Work Log:
+- Read worklog.md and assessed full project history (11+ previous task rounds)
+- Read all key files: AuthModal.tsx, ProductDetail.tsx, CartSidebar.tsx, Header.tsx, WishlistSidebar.tsx, store.ts, auth-store.ts, page.tsx, globals.css
+- Implemented 5 major features:
+
+  1. **Animated Onboarding Tour for First-Time Visitors** (OnboardingTour.tsx)
+     - 5-step guided tour: Welcome → Explore Collection → Add Favorites → Shop via WhatsApp → Need Help?
+     - Dark semi-transparent backdrop with spotlight on highlighted element
+     - Red (#E30613) numbered step badges with Sparkles icon on first step
+     - "Siguiente" (Next) button and "Omitir" (Skip) link on each step
+     - Progress dots at bottom — clickable to jump between steps
+     - Last step shows "¡Empezar!" instead of "Siguiente"
+     - Only shows once per user (localStorage flag: n10k-onboarding-seen)
+     - Triggers after 3 seconds on first visit
+     - Positioned tooltips relative to target elements (top/bottom/left/center)
+     - Uses requestAnimationFrame to avoid setState-in-effect lint issues
+     - File: src/components/n10k/OnboardingTour.tsx (new)
+
+  2. **Order History Mock Page in Auth Modal** (AuthModal.tsx)
+     - Added "Perfil" and "Mis Pedidos" tabs to the profile view
+     - "Mis Pedidos" tab shows 3 mock orders with:
+       - Order number (e.g., "#N10K-2026-001")
+       - Date formatted in Spanish locale
+       - Status badge: "Entregado" (green/emerald), "En camino" (yellow/amber), "Procesando" (sky blue)
+       - Each status has its own icon (CheckCircle2, Truck, Clock)
+       - Product thumbnails with stack overlap effect
+       - Total amount
+       - "Ver detalle" expandable row showing order items with images
+     - Profile stats updated: "Pedidos: 3"
+     - Removed "Mis Pedidos" from menu items list (now it's a tab)
+     - File: src/components/n10k/AuthModal.tsx (modified)
+
+  3. **Product Detail Image Zoom with Pinch/Scroll** (ProductDetail.tsx)
+     - Mouse wheel zoom (desktop): scale from 1x to 3x in 0.2 increments
+     - Double-click to toggle between 1x and 2x zoom
+     - Double-tap on mobile for same toggle
+     - When zoomed (>1x), allow panning by dragging (mouse + touch)
+     - Cursor changes: zoom-in when 1x, grab/grabbing when zoomed
+     - Smooth transition when not panning, no transition during active pan
+     - "Doble clic para ampliar" hint text that fades after 3 seconds (with ZoomIn icon)
+     - Reset zoom and offset when changing images or navigating
+     - lightboxOffset managed as state (not ref) for reactivity
+     - File: src/components/n10k/ProductDetail.tsx (modified)
+
+  4. **Wishlist Section (Full-Width Below Header)** (WishlistSection.tsx)
+     - Horizontal scroll of wishlist items below the header, above the hero
+     - Only visible when wishlist has items
+     - Each item card shows: thumbnail (160-180px wide), product name, color indicator, price, "Mover al Carrito" button, remove (X) on hover
+     - "Mi Lista de Deseos (X)" heading with filled red heart icon
+     - "Ver todo" link opens the full wishlist sidebar
+     - Cards have hover border animation (red glow)
+     - Clicking thumbnail opens product detail with preselected color
+     - "Mover al Carrito" adds to cart and removes from wishlist
+     - Hidden scrollbar with CSS
+     - File: src/components/n10k/WishlistSection.tsx (new)
+
+  5. **Estimated Delivery Countdown in Cart Sidebar** (CartSidebar.tsx)
+     - Below the delivery badge in cart summary
+     - "¡Pide ahora y recíbelo antes del [date]!" urgency header with AlertTriangle icon
+     - Animated truck icon with n10k-truck CSS animation (horizontal oscillation)
+     - Pulsing red dot indicator
+     - "Recíbelo estimado: [minDate] – [maxDate]" with bold date display
+     - "En camino en 3-5 días hábiles" countdown-like display with Clock icon
+     - Business days calculation (skips weekends) for accurate estimates
+     - Dates formatted in Spanish locale
+     - Only shows when cart has items
+     - Added n10k-truck CSS keyframe animation to globals.css
+     - File: src/components/n10k/CartSidebar.tsx (modified), src/app/globals.css (modified)
+
+  Also updated:
+  - src/app/page.tsx: Added imports and integration for WishlistSection and OnboardingTour
+  - src/app/globals.css: Added .animate-truck CSS animation
+
+Stage Summary:
+- 2 new files: OnboardingTour.tsx, WishlistSection.tsx
+- 5 files modified: AuthModal.tsx, ProductDetail.tsx, CartSidebar.tsx, page.tsx, globals.css
+- Zero lint errors (0 errors, 0 warnings)
+- Dev server: stable, all routes 200
+- All text in Spanish, N10K brand identity maintained (#E30613, dark-only theme)

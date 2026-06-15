@@ -5,7 +5,39 @@ import { useCartStore, selectTotalItems, Product } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
-import { Minus, Plus, ShoppingBag, Trash2, MessageCircle, Truck } from 'lucide-react';
+import { Minus, Plus, ShoppingBag, Trash2, MessageCircle, Truck, Clock, AlertTriangle } from 'lucide-react';
+
+/** Calculate estimated delivery date (3-5 business days from now) */
+function getEstimatedDelivery(): { minDate: Date; maxDate: Date; minDays: number; maxDays: number; formattedMin: string; formattedMax: string } {
+  const now = new Date();
+  let minDays = 0;
+  let maxDays = 0;
+  const minDate = new Date(now);
+  const maxDate = new Date(now);
+
+  // Add 3 business days for min
+  while (minDays < 3) {
+    minDate.setDate(minDate.getDate() + 1);
+    const day = minDate.getDay();
+    if (day !== 0 && day !== 6) minDays++;
+  }
+
+  // Add 5 business days for max
+  while (maxDays < 5) {
+    maxDate.setDate(maxDate.getDate() + 1);
+    const day = maxDate.getDay();
+    if (day !== 0 && day !== 6) maxDays++;
+  }
+
+  return {
+    minDate,
+    maxDate,
+    minDays,
+    maxDays,
+    formattedMin: minDate.toLocaleDateString('es-VE', { day: 'numeric', month: 'short' }),
+    formattedMax: maxDate.toLocaleDateString('es-VE', { day: 'numeric', month: 'short' }),
+  };
+}
 
 /** Get images for a given product and color name */
 function getImagesForColor(product: Product, colorName: string): string[] {
@@ -205,6 +237,44 @@ const CartSidebar = function CartSidebar() {
                 <Truck className="h-4 w-4 text-[#25D366]" />
                 <span className="text-[#25D366] text-xs font-bold">Envío disponible</span>
               </div>
+
+              {/* Estimated Delivery Countdown */}
+              {items.length > 0 && (
+                <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-3.5 space-y-2.5">
+                  {/* Urgency header */}
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="h-3.5 w-3.5 text-[#E30613]" />
+                    <span className="text-[11px] font-montserrat-extrabold text-[#E30613] uppercase tracking-wider">
+                      ¡Pide ahora y recíbelo antes del {getEstimatedDelivery().formattedMax}!
+                    </span>
+                  </div>
+
+                  {/* Delivery estimate */}
+                  <div className="flex items-center gap-3">
+                    <div className="relative flex-shrink-0">
+                      <div className="w-9 h-9 rounded-lg bg-[#E30613]/10 flex items-center justify-center">
+                        <Truck className="h-4.5 w-4.5 text-[#E30613] animate-truck" />
+                      </div>
+                      {/* Animated dot */}
+                      <div className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#E30613] animate-ping" style={{ animationDuration: '2s' }} />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-[10px] text-white/30 uppercase tracking-wide">Recíbelo estimado</p>
+                      <p className="text-sm font-montserrat-extrabold text-white">
+                        {getEstimatedDelivery().formattedMin} – {getEstimatedDelivery().formattedMax}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Countdown-like display */}
+                  <div className="flex items-center gap-2 bg-[#E30613]/5 rounded-lg px-3 py-2">
+                    <Clock className="h-3.5 w-3.5 text-[#E30613]/60" />
+                    <span className="text-[11px] text-white/50">
+                      En camino en <span className="text-[#E30613] font-bold">{getEstimatedDelivery().minDays}-{getEstimatedDelivery().maxDays}</span> días hábiles
+                    </span>
+                  </div>
+                </div>
+              )}
 
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">

@@ -2162,3 +2162,116 @@ textarea:focus-visible {
 .price-range-input::-moz-range-track {
   background: transparent;
 }
+
+/* ========================================
+   N10K KEN BURNS IMAGE EFFECT
+   Slow zoom on product detail main image
+   ======================================== */
+
+@keyframes ken-burns-zoom {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.05);
+  }
+}
+
+.ken-burns-image {
+  animation: ken-burns-zoom 12s ease-in-out alternate infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ken-burns-image {
+    animation: none !important;
+  }
+}
+
+/* ========================================
+   N10K NEWSLETTER ENHANCEMENTS
+   Animated gradient border + sparkle + confetti
+   ======================================== */
+
+/* Animated gradient border around email input */
+@keyframes newsletter-gradient-border {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.newsletter-input-wrapper {
+  position: relative;
+  border-radius: 0.75rem;
+  padding: 2px;
+  background: linear-gradient(135deg, #E30613, #ff6b35, #E30613, #ff2d34, #E30613);
+  background-size: 300% 300%;
+  animation: newsletter-gradient-border 4s ease infinite;
+}
+
+.newsletter-input-wrapper:focus-within {
+  box-shadow: 0 0 20px rgba(227, 6, 19, 0.3);
+}
+
+.newsletter-input-inner {
+  border-radius: calc(0.75rem - 2px);
+  overflow: hidden;
+}
+
+/* Sparkle/shine animation on submit button hover */
+@keyframes sparkle-shine {
+  0% { transform: translateX(-100%) skewX(-15deg); }
+  100% { transform: translateX(200%) skewX(-15deg); }
+}
+
+.newsletter-btn-sparkle {
+  position: relative;
+  overflow: hidden;
+}
+
+.newsletter-btn-sparkle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transform: translateX(-100%) skewX(-15deg);
+  transition: none;
+}
+
+.newsletter-btn-sparkle:hover::after {
+  animation: sparkle-shine 0.6s ease-out;
+}
+
+/* Confetti dots animation on success */
+@keyframes confetti-dot {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.3);
+  }
+}
+
+.confetti-dot {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  animation: confetti-dot 1s ease-out forwards;
+  pointer-events: none;
+}
+
+/* Truck animation for delivery countdown */
+@keyframes n10k-truck {
+  0% { transform: translateX(-2px); }
+  50% { transform: translateX(2px); }
+  100% { transform: translateX(-2px); }
+}
+
+.animate-truck {
+  animation: n10k-truck 1.5s ease-in-out infinite;
+}

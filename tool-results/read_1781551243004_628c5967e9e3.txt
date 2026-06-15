@@ -1,0 +1,1470 @@
+     1→'use client';
+     2→
+     3→import React from 'react';
+     4→import { Product, useCartStore, categories, FetchStatus, fetchGuard } from '@/lib/store';
+     5→import { Badge } from '@/components/ui/badge';
+     6→import { Heart, ShoppingBag, ArrowRight, AlertCircle, RefreshCw, ChevronDown, GitCompare, Eye, SlidersHorizontal, Play } from 'lucide-react';
+     7→import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+     8→import { useMouseGlow } from '@/hooks/use-scroll-animation';
+     9→import { SplitWords, BlurIn } from '@/components/n10k/TextAnimations';
+    10→import { gsap, ScrollTrigger } from '@/lib/gsap-init';
+    11→import { toast } from '@/hooks/use-toast';
+    12→
+    13→type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'newest' | 'name-asc';
+    14→
+    15→const sortOptions: { value: SortOption; label: string }[] = [
+    16→  { value: 'featured', label: 'Destacados' },
+    17→  { value: 'price-asc', label: 'Precio: Menor a Mayor' },
+    18→  { value: 'price-desc', label: 'Precio: Mayor a Menor' },
+    19→  { value: 'newest', label: 'Más Recientes' },
+    20→  { value: 'name-asc', label: 'Nombre: A-Z' },
+    21→];
+    22→
+    23→/** Skeleton loading card — matches the product card layout */
+    24→function SkeletonCard() {
+    25→  return (
+    26→    <div className="skeleton-card">
+    27→      <div className="skeleton-image skeleton-shimmer" />
+    28→      <div className="product-card-info">
+    29→        <div className="skeleton-text skeleton-shimmer mb-2" />
+    30→        <div className="flex items-center justify-between">
+    31→          <div className="skeleton-price skeleton-shimmer" />
+    32→          <div className="flex gap-1.5">
+    33→            <div className="skeleton-dot skeleton-shimmer" />
+    34→            <div className="skeleton-dot skeleton-shimmer" />
+    35→            <div className="skeleton-dot skeleton-shimmer" />
+    36→          </div>
+    37→        </div>
+    38→      </div>
+    39→    </div>
+    40→  );
+    41→}
+    42→
+    43→export default function ProductGrid() {
+    44→  const [activeCategory, setActiveCategory] = useState('Todos');
+    45→  const [sortBy, setSortBy] = useState<SortOption>('featured');
+    46→  const [sortOpen, setSortOpen] = useState(false);
+    47→  const sortRef = useRef<HTMLDivElement>(null);
+    48→  // Price range filter
+    49→  const [filterMin, setFilterMin] = useState(0);
+    50→  const [filterMax, setFilterMax] = useState(999);
+    51→  const products = useCartStore((state) => state.products);
+    52→  const productsStatus = useCartStore((state) => state.productsStatus);
+    53→  const productsError = useCartStore((state) => state.productsError);
+    54→  const fetchProducts = useCartStore((state) => state.fetchProducts);
+    55→  // Compute price bounds from products (derived, no state needed)
+    56→  const priceMin = useMemo(() => {
+    57→    if (products.length === 0) return 0;
+    58→    return Math.floor(Math.min(...products.map((p) => p.price)));
+    59→  }, [products]);
+    60→  const priceMax = useMemo(() => {
+    61→    if (products.length === 0) return 999;
+    62→    return Math.ceil(Math.max(...products.map((p) => p.price)));
+    63→  }, [products]);
+    64→  const setSelectedProduct = useCartStore((state) => state.setSelectedProduct);
+    65→  const setPreselectedColor = useCartStore((state) => state.setPreselectedColor);
+    66→  const setDetailOpen = useCartStore((state) => state.setDetailOpen);
+    67→  const addItem = useCartStore((state) => state.addItem);
+    68→  const toggleWishlistItem = useCartStore((state) => state.toggleWishlistItem);
+    69→  const wishlist = useCartStore((state) => state.wishlist);
+    70→  const setWishlistOpen = useCartStore((state) => state.setWishlistOpen);
+    71→
+    72→  useEffect(() => {
+    73→    fetchProducts();
+    74→  }, [fetchProducts]);
+    75→
+    76→  // Listen for breadcrumb navigation events from ProductDetail
+    77→  useEffect(() => {
+    78→    const handler = (e: Event) => {
+    79→      const customEvent = e as CustomEvent;
+    80→      const cat = customEvent.detail as string;
+    81→      if (cat && categories.includes(cat)) {
+    82→        setActiveCategory(cat);
+    83→      }
+    84→    };
+    85→    window.addEventListener('n10k-navigate-category', handler);
+    86→    return () => window.removeEventListener('n10k-navigate-category', handler);
+    87→  }, []);
+    88→
+    89→  // Close sort dropdown on outside click
+    90→  useEffect(() => {
+    91→    function handleClickOutside(e: MouseEvent) {
+    92→      if (sortRef.current && !sortRef.current.contains(e.target as Node)) {
+    93→        setSortOpen(false);
+    94→      }
+    95→    }
+    96→    if (sortOpen) {
+    97→      document.addEventListener('mousedown', handleClickOutside);
+    98→      return () => document.removeEventListener('mousedown', handleClickOutside);
+    99→    }
+   100→  }, [sortOpen]);
+   101→
+   102→  // Retry handler — resets status and refetches
+   103→  const handleRetry = useCallback(() => {
+   104→    useCartStore.setState({ productsStatus: 'idle' as FetchStatus, productsError: null });
+   105→    fetchGuard.inProgress = false; // Reset guard so fetch can run again
+   106→    fetchProducts();
+   107→  }, [fetchProducts]);
+   108→
+   109→  // PERF-5: Memoize filtered products
+   110→  const filteredProducts = useMemo(
+   111→    () => products.filter((p) => {
+   112→      const catMatch = activeCategory === 'Todos' || p.category === activeCategory;
+   113→      const priceMatch = p.price >= filterMin && p.price <= filterMax;
+   114→      return catMatch && priceMatch;
+   115→    }),
+   116→    [products, activeCategory, filterMin, filterMax]
+   117→  );
+   118→
+   119→  // Sort filtered products based on sortBy
+   120→  const sortedProducts = useMemo(() => {
+   121→    const sorted = [...filteredProducts];
+   122→    switch (sortBy) {
+   123→      case 'price-asc':
+   124→        sorted.sort((a, b) => a.price - b.price);
+   125→        break;
+   126→      case 'price-desc':
+   127→        sorted.sort((a, b) => b.price - a.price);
+   128→        break;
+   129→      case 'newest':
+   130→        sorted.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+   131→        break;
+   132→      case 'name-asc':
+   133→        sorted.sort((a, b) => a.name.localeCompare(b.name));
+   134→        break;
+   135→      case 'featured':
+   136→      default:
+   137→        // Default order (featured): best sellers first, then by id
+   138→        sorted.sort((a, b) => (b.isBestSeller ? 1 : 0) - (a.isBestSeller ? 1 : 0));
+   139→        break;
+   140→    }
+   141→    return sorted;
+   142→  }, [filteredProducts, sortBy]);
+   143→
+   144→  // When a specific category is selected, expand products by color
+   145→  // Each color variant becomes its own card
+   146→  const colorExpandedProducts = useMemo(() => {
+   147→    if (activeCategory === 'Todos') return [];
+   148→    return sortedProducts.flatMap((product) =>
+   149→      product.colors.map((color) => ({
+   150→        product,
+   151→        color,
+   152→        images: getImagesForColor(product, color.name),
+   153→        key: `${product.id}-${color.name}`,
+   154→      }))
+   155→    );
+   156→  }, [sortedProducts, activeCategory]);
+   157→
+   158→  // PERF-5: Memoize new products
+   159→  const newProducts = useMemo(
+   160→    () => products.filter((p) => p.isNew),
+   161→    [products]
+   162→  );
+   163→
+   164→  // PERF-6: Use Set for O(1) wishlist lookup — composite keys for color-specific wishlists
+   165→  const wishlistSet = useMemo(() => new Set(wishlist.map((w) => `${w.productId}|${w.colorName}`)), [wishlist]);
+   166→
+   167→  const handleQuickAdd = useCallback((product: Product, colorName?: string) => {
+   168→    addItem({
+   169→      product,
+   170→      quantity: 1,
+   171→      selectedSize: product.sizes[0],
+   172→      selectedColor: colorName || product.colors[0].name,
+   173→    });
+   174→    toast({
+   175→      title: 'Agregado al carrito',
+   176→      description: `${product.name} — ${colorName || product.colors[0].name}`,
+   177→    });
+   178→  }, [addItem]);
+   179→
+   180→  const handleViewDetail = useCallback((product: Product, colorName?: string) => {
+   181→    setSelectedProduct(product);
+   182→    setPreselectedColor(colorName || null);
+   183→    setDetailOpen(true);
+   184→  }, [setSelectedProduct, setPreselectedColor, setDetailOpen]);
+   185→
+   186→  const handleToggleWishlist = useCallback((productId: string, colorName: string) => {
+   187→    toggleWishlistItem(productId, colorName);
+   188→    const isCurrentlyWished = wishlistSet.has(`${productId}|${colorName}`);
+   189→    if (!isCurrentlyWished) {
+   190→      toast({
+   191→        title: 'Agregado a favoritos',
+   192→        description: `Se guardó en tu lista de deseos`,
+   193→      });
+   194→    }
+   195→  }, [toggleWishlistItem, wishlistSet]);
+   196→
+   197→  const activeSortLabel = sortOptions.find((o) => o.value === sortBy)?.label || 'Destacados';
+   198→
+   199→  return (
+   200→    <>
+   201→      {/* Full Collection - DARK BACKGROUND */}
+   202→      <section id="collection" className="relative py-16 sm:py-24 px-4 collection-pattern-bg overflow-hidden">
+   203→        <div className="max-w-7xl mx-auto">
+   204→          {/* Collection Header — Desine-style: kicker + title + description */}
+   205→          <div className="mb-12 sm:mb-16">
+   206→            {/* Kicker: small red label with line before text */}
+   207→            <BlurIn delay={0.1} duration={0.8}>
+   208→              <p className="text-[.65rem] font-montserrat-bold tracking-[.2em] uppercase text-[#E30613] mb-2 flex items-center gap-2.5">
+   209→                <span className="inline-block w-5 h-[1.5px] bg-[#E30613]" />
+   210→                Ropa de Caballero
+   211→              </p>
+   212→            </BlurIn>
+   213→
+   214→            {/* Large Montserrat Black title */}
+   215→            <SplitWords
+   216→              text="Colecciones"
+   217→              tag="h2"
+   218→              className="font-montserrat-black text-foreground leading-[.95] mb-3 break-words"
+   219→              style={{ fontSize: 'clamp(2rem, 10vw, 5.5rem)', letterSpacing: 'clamp(0.01em, 0.04em, 0.04em)' }}
+   220→              staggerDelay={0.08}
+   221→              threshold={0.2}
+   222→            />
+   223→
+   224→            {/* Description — muted, left-aligned, max-width */}
+   225→            <BlurIn delay={0.4} duration={0.8}>
+   226→              <p className="text-sm sm:text-[.88rem] text-muted-foreground leading-[1.7] max-w-[380px] mb-8 font-montserrat-medium break-words hyphens-auto">
+   227→                Una selección de prendas masculinas que reflejan nuestra esencia — audaz, auténtica y hecha para el hombre que marca su propio estilo urbano.
+   228→              </p>
+   229→            </BlurIn>
+   230→
+   231→            {/* Category Filters + Sort Controls */}
+   232→            <BlurIn delay={0.5} duration={0.8}>
+   233→              <div className="flex flex-wrap items-center gap-2.5">
+   234→                {categories.map((cat) => {
+   235→                  const count = cat === 'Todos'
+   236→                    ? products.length
+   237→                    : products.filter((p) => p.category === cat).length;
+   238→                  return (
+   239→                    <button
+   240→                      key={cat}
+   241→                      className={`category-pill px-4 sm:px-5 py-1.5 sm:py-2 text-[.65rem] sm:text-[.7rem] font-montserrat-semibold tracking-[.08em] uppercase transition-all duration-300 cursor-pointer border rounded-full inline-flex items-center gap-1.5 ${
+   242→                        activeCategory === cat
+   243→                          ? 'bg-[#E30613] border-[#E30613] text-white shadow-lg shadow-[#E30613]/30 active:scale-95'
+   244→                          : 'bg-[#111] border-white/10 text-muted-foreground hover:text-foreground hover:border-white/20 active:scale-95'
+   245→                      }`}
+   246→                      onClick={() => setActiveCategory(cat)}
+   247→                    >
+   248→                      {cat}
+   249→                      <span className={`text-[9px] sm:text-[10px] font-montserrat-bold ${
+   250→                        activeCategory === cat
+   251→                          ? 'text-white/70'
+   252→                          : 'text-muted-foreground/50'
+   253→                      }`}>
+   254→                        ({count})
+   255→                      </span>
+   256→                    </button>
+   257→                  );
+   258→                })}
+   259→
+   260→                {/* Sort Dropdown */}
+   261→                {productsStatus === 'success' && filteredProducts.length > 0 && (
+   262→                  <div ref={sortRef} className="sort-dropdown ml-auto">
+   263→                    <button
+   264→                      className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 text-[.65rem] sm:text-[.7rem] font-montserrat-semibold tracking-[.08em] uppercase transition-all duration-200 cursor-pointer border border-border text-muted-foreground hover:text-foreground hover:border-foreground/25"
+   265→                      onClick={() => setSortOpen(!sortOpen)}
+   266→                    >
+   267→                      <span className="hidden sm:inline">Ordenar:</span> {activeSortLabel}
+   268→                      <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${sortOpen ? 'rotate-180' : ''}`} />
+   269→                    </button>
+   270→                    <div className={`sort-dropdown-menu ${sortOpen ? 'open' : ''}`}>
+   271→                      {sortOptions.map((option) => (
+   272→                        <button
+   273→                          key={option.value}
+   274→                          className={`sort-dropdown-item ${sortBy === option.value ? 'active' : ''}`}
+   275→                          onClick={() => {
+   276→                            setSortBy(option.value);
+   277→                            setSortOpen(false);
+   278→                          }}
+   279→                        >
+   280→                          {option.label}
+   281→                        </button>
+   282→                      ))}
+   283→                    </div>
+   284→                  </div>
+   285→                )}
+   286→              </div>
+   287→            </BlurIn>
+   288→
+   289→            {/* Price Range Filter */}
+   290→            {productsStatus === 'success' && products.length > 0 && (
+   291→              <BlurIn delay={0.6} duration={0.8}>
+   292→                <div className="mt-5 p-4 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+   293→                  <div className="flex items-center gap-2 mb-3">
+   294→                    <SlidersHorizontal className="h-3.5 w-3.5 text-[#E30613]" />
+   295→                    <span className="text-[.65rem] sm:text-[.7rem] font-montserrat-semibold tracking-[.08em] uppercase text-muted-foreground">
+   296→                      Filtrar por precio
+   297→                    </span>
+   298→                    <span className="ml-auto text-xs font-montserrat-bold text-[#E30613]">
+   299→                      ${filterMin} — ${filterMax}
+   300→                    </span>
+   301→                  </div>
+   302→                  <div className="flex items-center gap-3">
+   303→                    <span className="text-[10px] text-muted-foreground font-montserrat-medium shrink-0">${priceMin}</span>
+   304→                    <div className="relative flex-1 flex items-center h-6">
+   305→                      {/* Track background */}
+   306→                      <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1 bg-white/10 rounded-full" />
+   307→                      {/* Active track */}
+   308→                      <div
+   309→                        className="absolute top-1/2 -translate-y-1/2 h-1 bg-[#E30613] rounded-full"
+   310→                        style={{
+   311→                          left: `${((filterMin - priceMin) / (priceMax - priceMin || 1)) * 100}%`,
+   312→                          right: `${100 - ((filterMax - priceMin) / (priceMax - priceMin || 1)) * 100}%`,
+   313→                        }}
+   314→                      />
+   315→                      {/* Min range input */}
+   316→                      <input
+   317→                        type="range"
+   318→                        min={priceMin}
+   319→                        max={priceMax}
+   320→                        value={filterMin}
+   321→                        onChange={(e) => {
+   322→                          const val = Math.min(Number(e.target.value), filterMax - 1);
+   323→                          setFilterMin(val);
+   324→                        }}
+   325→                        className="price-range-input absolute inset-0 w-full"
+   326→                        aria-label="Precio mínimo"
+   327→                      />
+   328→                      {/* Max range input */}
+   329→                      <input
+   330→                        type="range"
+   331→                        min={priceMin}
+   332→                        max={priceMax}
+   333→                        value={filterMax}
+   334→                        onChange={(e) => {
+   335→                          const val = Math.max(Number(e.target.value), filterMin + 1);
+   336→                          setFilterMax(val);
+   337→                        }}
+   338→                        className="price-range-input absolute inset-0 w-full"
+   339→                        aria-label="Precio máximo"
+   340→                      />
+   341→                    </div>
+   342→                    <span className="text-[10px] text-muted-foreground font-montserrat-medium shrink-0">${priceMax}</span>
+   343→                  </div>
+   344→                </div>
+   345→              </BlurIn>
+   346→            )}
+   347→          </div>
+   348→
+   349→          {/* Product Grid - 2 Column Orvian Cascade */}
+   350→          {productsStatus === 'loading' && (
+   351→            <div className="grid grid-cols-2 gap-2 sm:gap-3">
+   352→              {Array.from({ length: 6 }).map((_, i) => (
+   353→                <SkeletonCard key={i} />
+   354→              ))}
+   355→            </div>
+   356→          )}
+   357→
+   358→          {productsStatus === 'error' && (
+   359→            <div className="flex flex-col items-center justify-center py-20 gap-4">
+   360→              <AlertCircle className="h-10 w-10 text-[#E30613]" />
+   361→              <p className="text-muted-foreground text-sm font-montserrat-medium text-center max-w-xs">{productsError || 'Error al cargar productos'}</p>
+   362→              <button
+   363→                onClick={handleRetry}
+   364→                className="flex items-center gap-2 px-5 py-2 rounded-full bg-[#E30613] text-white text-xs font-montserrat-bold tracking-wider uppercase hover:bg-[#c20510] transition-colors cursor-pointer"
+   365→              >
+   366→                <RefreshCw className="h-3.5 w-3.5" />
+   367→                Reintentar
+   368→              </button>
+   369→            </div>
+   370→          )}
+   371→
+   372→          {productsStatus === 'success' && filteredProducts.length === 0 && (
+   373→            <div className="flex flex-col items-center justify-center py-20 gap-3">
+   374→              <p className="text-muted-foreground text-sm font-montserrat-medium">No hay productos en esta categoría</p>
+   375→            </div>
+   376→          )}
+   377→
+   378→          {productsStatus === 'success' && activeCategory === 'Todos' && sortedProducts.length > 0 && (
+   379→            <div className="grid grid-cols-2 gap-2 sm:gap-3 items-start">
+   380→              {sortedProducts.map((product, index) => {
+   381→                const colIndex = index % 2;
+   382→                const staggerOffset = colIndex * 80;
+   383→
+   384→                return (
+   385→                  <MemoizedProductCard
+   386→                    key={product.id}
+   387→                    product={product}
+   388→                    index={index}
+   389→                    staggerOffset={staggerOffset}
+   390→                    colIndex={colIndex}
+   391→                    wishlistSet={wishlistSet}
+   392→                    onToggleWishlist={handleToggleWishlist}
+   393→                    onQuickAdd={handleQuickAdd}
+   394→                    onViewDetail={handleViewDetail}
+   395→                  />
+   396→                );
+   397→              })}
+   398→            </div>
+   399→          )}
+   400→
+   401→          {productsStatus === 'success' && activeCategory !== 'Todos' && colorExpandedProducts.length > 0 && (
+   402→            <div className="grid grid-cols-2 gap-2 sm:gap-3 items-start">
+   403→              {colorExpandedProducts.map((item, index) => {
+   404→                const colIndex = index % 2;
+   405→                const staggerOffset = colIndex * 80;
+   406→
+   407→                return (
+   408→                  <MemoizedColorProductCard
+   409→                    key={item.key}
+   410→                    product={item.product}
+   411→                    color={item.color}
+   412→                    images={item.images}
+   413→                    index={index}
+   414→                    staggerOffset={staggerOffset}
+   415→                    colIndex={colIndex}
+   416→                    isWished={wishlistSet.has(`${item.product.id}|${item.color.name}`)}
+   417→                    onToggleWishlist={handleToggleWishlist}
+   418→                    onQuickAdd={handleQuickAdd}
+   419→                    onViewDetail={handleViewDetail}
+   420→                  />
+   421→                );
+   422→              })}
+   423→            </div>
+   424→          )}
+   425→        </div>
+   426→      </section>
+   427→
+   428→      {/* New Arrivals Highlight - RED BACKGROUND */}
+   429→      <MemoizedNewArrivalsSection
+   430→        newProducts={newProducts}
+   431→        onQuickAdd={handleQuickAdd}
+   432→        onViewDetail={handleViewDetail}
+   433→      />
+   434→    </>
+   435→  );
+   436→}
+   437→
+   438→/** Get images for a given product and color name */
+   439→function getImagesForColor(product: Product, colorName: string): string[] {
+   440→  if (product.colorImages && product.colorImages[colorName]) {
+   441→    return product.colorImages[colorName];
+   442→  }
+   443→  return product.images.length > 0 ? product.images : [product.image];
+   444→}
+   445→
+   446→function ProductCard({
+   447→  product,
+   448→  index,
+   449→  wishlistSet,
+   450→  onToggleWishlist,
+   451→  onQuickAdd,
+   452→  onViewDetail,
+   453→  staggerOffset = 0,
+   454→  colIndex = 0,
+   455→}: {
+   456→  product: Product;
+   457→  index: number;
+   458→  wishlistSet: Set<string>;
+   459→  onToggleWishlist: (productId: string, colorName: string) => void;
+   460→  onQuickAdd: (product: Product, colorName?: string) => void;
+   461→  onViewDetail: (product: Product, colorName?: string) => void;
+   462→  staggerOffset?: number;
+   463→  colIndex?: number;
+   464→}) {
+   465→  const cardRef = useRef<HTMLDivElement>(null);
+   466→  const imageRef = useRef<HTMLImageElement>(null);
+   467→  const videoRef = useRef<HTMLVideoElement>(null);
+   468→  const [heartAnimating, setHeartAnimating] = useState(false);
+   469→  const [parallaxStyle, setParallaxStyle] = useState({ transform: '' });
+   470→  const [isVideoHovering, setIsVideoHovering] = useState(false);
+   471→  const hasVideo = !!product.video;
+   472→
+   473→  // Track selected color for image switching
+   474→  const [activeColor, setActiveColor] = useState(product.colors[0]?.name || '');
+   475→
+   476→  // Derived: is the active color wished?
+   477→  const isWished = wishlistSet.has(`${product.id}|${activeColor}`);
+   478→
+   479→  // Get current images based on selected color
+   480→  const currentImages = useMemo(() => getImagesForColor(product, activeColor), [product, activeColor]);
+   481→
+   482→  // Image carousel state — clamp index to valid range when images change
+   483→  const [activeImageIndex, setActiveImageIndex] = useState(0);
+   484→  const safeImageIndex = Math.min(activeImageIndex, Math.max(currentImages.length - 1, 0));
+   485→
+   486→  // Auto-cycle images
+   487→  useEffect(() => {
+   488→    if (currentImages.length <= 1) return;
+   489→    const interval = setInterval(() => {
+   490→      setActiveImageIndex((prev) => (prev + 1) % currentImages.length);
+   491→    }, 3000);
+   492→    return () => clearInterval(interval);
+   493→  }, [currentImages.length]);
+   494→
+   495→  // GSAP entrance animation with stagger cascade offset
+   496→  useEffect(() => {
+   497→    if (!cardRef.current) return;
+   498→    gsap.set(cardRef.current, { autoAlpha: 0, y: 60 + staggerOffset });
+   499→    ScrollTrigger.create({
+   500→      trigger: cardRef.current,
+   501→      start: 'top 108%',
+   502→      once: true,
+   503→      onEnter: () => {
+   504→        gsap.to(cardRef.current, {
+   505→          autoAlpha: 1,
+   506→          y: staggerOffset,
+   507→          duration: 0.8,
+   508→          delay: colIndex * 0.1,
+   509→          ease: 'power3.out',
+   510→        });
+   511→      },
+   512→    });
+   513→  }, [index, staggerOffset, colIndex]);
+   514→
+   515→  // Parallax effect on hover - shift image based on mouse position
+   516→  const handleParallaxMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+   517→    if (!imageRef.current) return;
+   518→    const rect = e.currentTarget.getBoundingClientRect();
+   519→    const x = (e.clientX - rect.left) / rect.width - 0.5;
+   520→    const y = (e.clientY - rect.top) / rect.height - 0.5;
+   521→    setParallaxStyle({
+   522→      transform: `translate(${x * -8}px, ${y * -8}px) scale(1.05)`,
+   523→    });
+   524→  }, []);
+   525→
+   526→  const handleParallaxLeave = useCallback(() => {
+   527→    setParallaxStyle({ transform: '' });
+   528→  }, []);
+   529→
+   530→  // Video hover play/pause
+   531→  useEffect(() => {
+   532→    const video = videoRef.current;
+   533→    if (!video || !hasVideo) return;
+   534→    if (isVideoHovering) {
+   535→      video.play().catch(() => {});
+   536→    } else {
+   537→      video.pause();
+   538→      video.currentTime = 0;
+   539→    }
+   540→  }, [isVideoHovering, hasVideo]);
+   541→
+   542→  return (
+   543→    <div
+   544→      ref={cardRef}
+   545→      className="stagger-card"
+   546→      style={{ '--stagger-offset': `${staggerOffset}px` } as React.CSSProperties}
+   547→    >
+   548→      <div
+   549→        className="group relative glass-card-strong-red gradient-border-red glass-glow overflow-hidden cursor-pointer"
+   550→        style={{ '--glow-x': '50%', '--glow-y': '50%' } as React.CSSProperties}
+   551→        onClick={() => onViewDetail(product, activeColor)}
+   552→        onMouseMove={handleParallaxMove}
+   553→        onMouseEnter={() => hasVideo && setIsVideoHovering(true)}
+   554→        onMouseLeave={() => { handleParallaxLeave(); setIsVideoHovering(false); }}
+   555→      >
+   556→        {/* Image Area with Zoom + Frosted Blur Effect */}
+   557→        <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12px] sm:rounded-t-[24px]">
+   558→          {/* Primary image - zooms and blurs on hover, parallax on mouse move */}
+   559→          <img
+   560→            ref={imageRef}
+   561→            key={`primary-${activeColor}-${safeImageIndex}`}
+   562→            src={currentImages[safeImageIndex] || currentImages[0]}
+   563→            alt={product.name}
+   564→            className={`product-card-image product-card-parallax w-full h-full object-cover transition-opacity duration-500 ${
+   565→              hasVideo && isVideoHovering ? 'opacity-0' : ''
+   566→            }`}
+   567→            style={parallaxStyle}
+   568→          />
+   569→
+   570→          {/* Video layer - plays on hover */}
+   571→          {hasVideo && (
+   572→            <video
+   573→              ref={videoRef}
+   574→              src={product.video}
+   575→              muted
+   576→              loop
+   577→              playsInline
+   578→              preload="metadata"
+   579→              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+   580→                isVideoHovering ? 'opacity-100' : 'opacity-0'
+   581→              }`}
+   582→            />
+   583→          )}
+   584→
+   585→          {/* Badges - always visible at top-left */}
+   586→          <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 flex flex-col gap-1.5 z-10">
+   587→            {product.isNew && (
+   588→              <Badge className="bg-[#E30613] text-white font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5 shadow-lg shadow-black/30">
+   589→                NUEVO
+   590→              </Badge>
+   591→            )}
+   592→            {product.isBestSeller && (
+   593→              <Badge className="bg-white/90 backdrop-blur-sm text-black font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5">
+   594→                TOP
+   595→              </Badge>
+   596→            )}
+   597→            {product.originalPrice && (
+   598→              <Badge className="bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5">
+   599→                -{Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
+   600→              </Badge>
+   601→            )}
+   602→            {hasVideo && (
+   603→              <Badge className="bg-black/60 backdrop-blur-sm text-[#E30613] font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5 flex items-center gap-1">
+   604→                <Play className="h-2.5 w-2.5 fill-[#E30613]" />
+   605→                Video
+   606→              </Badge>
+   607→            )}
+   608→          </div>
+   609→
+   610→          {/* Wishlist button - top right, always visible */}
+   611→          <button
+   612→            className={`absolute top-2 right-2 sm:top-3 sm:right-3 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer ${
+   613→              isWished
+   614→                ? 'bg-black/50 backdrop-blur-sm text-[#E30613] shadow-lg shadow-[#E30613]/30'
+   615→                : 'bg-black/40 backdrop-blur-sm text-white/60 hover:bg-black/60 hover:text-white'
+   616→            }`}
+   617→            onClick={(e) => {
+   618→              e.stopPropagation();
+   619→              onToggleWishlist(product.id, activeColor);
+   620→              setHeartAnimating(true);
+   621→              setTimeout(() => setHeartAnimating(false), 700);
+   622→            }}
+   623→            aria-label={isWished ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+   624→          >
+   625→            {/* Burst ring animation on like */}
+   626→            {heartAnimating && isWished && (
+   627→              <span className="absolute inset-0 rounded-full border-2 border-[#E30613] heart-burst-ring" />
+   628→            )}
+   629→            <Heart
+   630→              className={`h-5 w-5 sm:h-5.5 sm:w-5.5 transition-all duration-300 ${isWished ? 'fill-[#E30613] text-[#E30613]' : ''} ${heartAnimating ? 'heart-animate' : ''}`}
+   631→            />
+   632→          </button>
+   633→
+   634→          {/* ===== FROSTED GLASS OVERLAY - appears on hover ===== */}
+   635→          <div className="frost-overlay" />
+   636→
+   637→          {/* ===== Floating Quick-Action Buttons - slide up on hover ===== */}
+   638→          <div className="product-card-actions">
+   639→            <button
+   640→              className="product-card-action-primary product-card-action-btn"
+   641→              onClick={(e) => {
+   642→                e.stopPropagation();
+   643→                onViewDetail(product, activeColor);
+   644→              }}
+   645→            >
+   646→              Ver Detalle
+   647→            </button>
+   648→            <button
+   649→              className="product-card-action-secondary product-card-action-btn"
+   650→              onClick={(e) => {
+   651→                e.stopPropagation();
+   652→                onQuickAdd(product, activeColor);
+   653→              }}
+   654→              aria-label="Vista rápida"
+   655→            >
+   656→              <Eye className="h-3.5 w-3.5" />
+   657→            </button>
+   658→          </div>
+   659→
+   660→          {/* Image Carousel Dots + Progress Bar */}
+   661→          {currentImages.length > 1 && (
+   662→            <div className="absolute bottom-2 sm:bottom-3 left-0 right-0 z-[6] flex flex-col items-center gap-1">
+   663→              <div className="flex items-center gap-1.5">
+   664→                {currentImages.map((_, imgIdx) => (
+   665→                  <button
+   666→                    key={imgIdx}
+   667→                    className={`carousel-dot w-2 h-2 rounded-full transition-all duration-300 ${
+   668→                      imgIdx === safeImageIndex
+   669→                        ? 'bg-[#E30613] scale-125 shadow-sm shadow-[#E30613]/50'
+   670→                        : 'bg-white/40 hover:bg-white/60'
+   671→                    }`}
+   672→                    onClick={(e) => {
+   673→                      e.stopPropagation();
+   674→                      setActiveImageIndex(imgIdx);
+   675→                    }}
+   676→                    aria-label={`Imagen ${imgIdx + 1}`}
+   677→                  />
+   678→                ))}
+   679→              </div>
+   680→              {/* Progress bar */}
+   681→              <div className="w-12 h-0.5 bg-white/10 rounded-full overflow-hidden">
+   682→                <div
+   683→                  className="h-full bg-[#E30613] rounded-full transition-all duration-300"
+   684→                  style={{ width: `${((safeImageIndex + 1) / currentImages.length) * 100}%` }}
+   685→                />
+   686→              </div>
+   687→            </div>
+   688→          )}
+   689→
+   690→          {/* Frosted content that slides in on hover */}
+   691→          <div className="frost-content">
+   692→            {/* Category */}
+   693→            <div className="frost-content-item">
+   694→              <p className="text-white/60 text-xs font-montserrat-semibold tracking-[0.25em] uppercase mb-2">
+   695→                {product.category}
+   696→              </p>
+   697→            </div>
+   698→
+   699→            {/* Product name */}
+   700→            <div className="frost-content-item">
+   701→              <h3 className="text-white text-xl sm:text-2xl font-montserrat-extrabold tracking-[0.06em] text-center leading-tight mb-2">
+   702→                {product.name}
+   703→              </h3>
+   704→            </div>
+   705→
+   706→            {/* Divider */}
+   707→            <div className="frost-content-item">
+   708→              <div className="frost-divider mx-auto mb-3" />
+   709→            </div>
+   710→
+   711→            {/* Price */}
+   712→            <div className="frost-content-item">
+   713→              <div className="flex items-center gap-2 justify-center mb-4">
+   714→                <span className="text-2xl font-montserrat-black text-white">
+   715→                  ${product.price.toFixed(2)}
+   716→                </span>
+   717→                {product.originalPrice && (
+   718→                  <span className="text-sm text-white/50 line-through">
+   719→                    ${product.originalPrice.toFixed(2)}
+   720→                  </span>
+   721→                )}
+   722→              </div>
+   723→            </div>
+   724→
+   725→            {/* Color dots */}
+   726→            {product.colors.length > 1 && (
+   727→              <div className="frost-content-item">
+   728→                <div className="flex gap-2.5 justify-center mb-5">
+   729→                  {product.colors.map((color) => (
+   730→                    <button
+   731→                      key={color.name}
+   732→                      className={`w-5 h-5 rounded-full border-2 transition-all duration-200 hover:scale-125 cursor-pointer ${
+   733→                        activeColor === color.name
+   734→                          ? 'border-white scale-110 shadow-sm shadow-white/40'
+   735→                          : 'border-white/20 hover:border-white/50'
+   736→                      }`}
+   737→                      style={{ backgroundColor: color.hex }}
+   738→                      title={color.name}
+   739→                      aria-label={`Color ${color.name}`}
+   740→                      onClick={(e) => {
+   741→                        e.stopPropagation();
+   742→                        setActiveColor(color.name);
+   743→                      }}
+   744→                    />
+   745→                  ))}
+   746→                </div>
+   747→              </div>
+   748→            )}
+   749→
+   750→            {/* Action buttons */}
+   751→            <div className="frost-content-item flex items-center gap-3">
+   752→              <button
+   753→                className="frost-pill-red flex items-center gap-2"
+   754→                onClick={(e) => {
+   755→                  e.stopPropagation();
+   756→                  onQuickAdd(product, activeColor);
+   757→                }}
+   758→              >
+   759→                <ShoppingBag className="h-3.5 w-3.5" />
+   760→                Ver
+   761→              </button>
+   762→
+   763→              <button
+   764→                className="frost-icon-btn-red"
+   765→                onClick={(e) => {
+   766→                  e.stopPropagation();
+   767→                  onViewDetail(product, activeColor);
+   768→                }}
+   769→                aria-label="Ver detalle del producto"
+   770→              >
+   771→                <ArrowRight className="h-4 w-4" />
+   772→              </button>
+   773→
+   774→              <button
+   775→                className="frost-icon-btn-red"
+   776→                onClick={(e) => {
+   777→                  e.stopPropagation();
+   778→                  const compareList = useCartStore.getState().compareList;
+   779→                  if (compareList.length >= 2 && !compareList.some((p) => p.id === product.id)) {
+   780→                    toast({ title: 'Máximo 2 productos para comparar', variant: 'destructive' });
+   781→                    return;
+   782→                  }
+   783→                  useCartStore.getState().addToCompare(product);
+   784→                  if (!compareList.some((p) => p.id === product.id)) {
+   785→                    toast({ title: 'Agregado a comparación' });
+   786→                  }
+   787→                }}
+   788→                aria-label="Comparar producto"
+   789→              >
+   790→                <GitCompare className="h-4 w-4" />
+   791→              </button>
+   792→            </div>
+   793→          </div>
+   794→        </div>
+   795→
+   796→        {/* Below-Image Info Section — always visible */}
+   797→        <div className="product-card-info">
+   798→          <p className="text-foreground text-[11px] sm:text-xs font-montserrat-bold tracking-[0.04em] truncate mb-1.5">
+   799→            {product.name}
+   800→          </p>
+   801→          <div className="flex items-center justify-between">
+   802→            <div className="flex items-center gap-1.5">
+   803→              <span className="text-foreground text-[11px] sm:text-xs font-montserrat-black">
+   804→                ${product.price.toFixed(2)}
+   805→              </span>
+   806→              {product.originalPrice && (
+   807→                <span className="text-muted-foreground text-[9px] sm:text-[10px] line-through">
+   808→                  ${product.originalPrice.toFixed(2)}
+   809→                </span>
+   810→              )}
+   811→            </div>
+   812→            {product.colors.length > 1 && (
+   813→              <div className="flex gap-1">
+   814→                {product.colors.slice(0, 4).map((color) => (
+   815→                  <span
+   816→                    key={color.name}
+   817→                    className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full border transition-all duration-200 ${
+   818→                      activeColor === color.name
+   819→                        ? 'border-foreground/60 scale-110'
+   820→                        : 'border-border'
+   821→                    }`}
+   822→                    style={{ backgroundColor: color.hex }}
+   823→                    title={color.name}
+   824→                  />
+   825→                ))}
+   826→                {product.colors.length > 4 && (
+   827→                  <span className="text-muted-foreground text-[8px] sm:text-[9px] self-center ml-0.5">
+   828→                    +{product.colors.length - 4}
+   829→                  </span>
+   830→                )}
+   831→              </div>
+   832→            )}
+   833→          </div>
+   834→        </div>
+   835→      </div>
+   836→    </div>
+   837→  );
+   838→}
+   839→
+   840→// PERF-8: React.memo on ProductCard
+   841→const MemoizedProductCard = React.memo(ProductCard);
+   842→
+   843→/** Color-specific product card — shown when a category filter is active.
+   844→ *  Each card represents one product in one specific color. */
+   845→function ColorProductCard({
+   846→  product,
+   847→  color,
+   848→  images,
+   849→  index,
+   850→  isWished,
+   851→  onToggleWishlist,
+   852→  onQuickAdd,
+   853→  onViewDetail,
+   854→  staggerOffset = 0,
+   855→  colIndex = 0,
+   856→}: {
+   857→  product: Product;
+   858→  color: { name: string; hex: string };
+   859→  images: string[];
+   860→  index: number;
+   861→  isWished: boolean;
+   862→  onToggleWishlist: (productId: string, colorName: string) => void;
+   863→  onQuickAdd: (product: Product, colorName?: string) => void;
+   864→  onViewDetail: (product: Product, colorName?: string) => void;
+   865→  staggerOffset?: number;
+   866→  colIndex?: number;
+   867→}) {
+   868→  const cardRef = useRef<HTMLDivElement>(null);
+   869→  const imageRef = useRef<HTMLImageElement>(null);
+   870→  const videoRef = useRef<HTMLVideoElement>(null);
+   871→  const [heartAnimating, setHeartAnimating] = useState(false);
+   872→  const [parallaxStyle, setParallaxStyle] = useState({ transform: '' });
+   873→  const [isVideoHovering, setIsVideoHovering] = useState(false);
+   874→  const hasVideo = !!product.video;
+   875→
+   876→  // Image carousel state — clamp index to valid range when images change
+   877→  const [activeImageIndex, setActiveImageIndex] = useState(0);
+   878→  const safeImageIndexColor = Math.min(activeImageIndex, Math.max(images.length - 1, 0));
+   879→
+   880→  // Auto-cycle images
+   881→  useEffect(() => {
+   882→    if (images.length <= 1) return;
+   883→    const interval = setInterval(() => {
+   884→      setActiveImageIndex((prev) => (prev + 1) % images.length);
+   885→    }, 3000);
+   886→    return () => clearInterval(interval);
+   887→  }, [images.length]);
+   888→
+   889→  useEffect(() => {
+   890→    if (!cardRef.current) return;
+   891→    gsap.set(cardRef.current, { autoAlpha: 0, y: 60 + staggerOffset });
+   892→    ScrollTrigger.create({
+   893→      trigger: cardRef.current,
+   894→      start: 'top 108%',
+   895→      once: true,
+   896→      onEnter: () => {
+   897→        gsap.to(cardRef.current, {
+   898→          autoAlpha: 1,
+   899→          y: staggerOffset,
+   900→          duration: 0.8,
+   901→          delay: colIndex * 0.1,
+   902→          ease: 'power3.out',
+   903→        });
+   904→      },
+   905→    });
+   906→  }, [index, staggerOffset, colIndex]);
+   907→
+   908→  // Parallax effect on hover
+   909→  const handleParallaxMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+   910→    if (!imageRef.current) return;
+   911→    const rect = e.currentTarget.getBoundingClientRect();
+   912→    const x = (e.clientX - rect.left) / rect.width - 0.5;
+   913→    const y = (e.clientY - rect.top) / rect.height - 0.5;
+   914→    setParallaxStyle({
+   915→      transform: `translate(${x * -8}px, ${y * -8}px) scale(1.05)`,
+   916→    });
+   917→  }, []);
+   918→
+   919→  const handleParallaxLeave = useCallback(() => {
+   920→    setParallaxStyle({ transform: '' });
+   921→  }, []);
+   922→
+   923→  // Video hover play/pause
+   924→  useEffect(() => {
+   925→    const video = videoRef.current;
+   926→    if (!video || !hasVideo) return;
+   927→    if (isVideoHovering) {
+   928→      video.play().catch(() => {});
+   929→    } else {
+   930→      video.pause();
+   931→      video.currentTime = 0;
+   932→    }
+   933→  }, [isVideoHovering, hasVideo]);
+   934→
+   935→  return (
+   936→    <div
+   937→      ref={cardRef}
+   938→      className="stagger-card"
+   939→      style={{ '--stagger-offset': `${staggerOffset}px` } as React.CSSProperties}
+   940→    >
+   941→      <div
+   942→        className="group relative glass-card-strong-red gradient-border-red glass-glow overflow-hidden cursor-pointer"
+   943→        style={{ '--glow-x': '50%', '--glow-y': '50%' } as React.CSSProperties}
+   944→        onClick={() => onViewDetail(product, color.name)}
+   945→        onMouseMove={handleParallaxMove}
+   946→        onMouseEnter={() => hasVideo && setIsVideoHovering(true)}
+   947→        onMouseLeave={() => { handleParallaxLeave(); setIsVideoHovering(false); }}
+   948→      >
+   949→        <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12px] sm:rounded-t-[24px]">
+   950→          <img
+   951→            ref={imageRef}
+   952→            key={`primary-${color.name}-${safeImageIndexColor}`}
+   953→            src={images[safeImageIndexColor] || images[0]}
+   954→            alt={`${product.name} — ${color.name}`}
+   955→            className={`product-card-image product-card-parallax w-full h-full object-cover transition-opacity duration-500 ${
+   956→              hasVideo && isVideoHovering ? 'opacity-0' : ''
+   957→            }`}
+   958→            style={parallaxStyle}
+   959→          />
+   960→
+   961→          {/* Video layer - plays on hover */}
+   962→          {hasVideo && (
+   963→            <video
+   964→              ref={videoRef}
+   965→              src={product.video}
+   966→              muted
+   967→              loop
+   968→              playsInline
+   969→              preload="metadata"
+   970→              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+   971→                isVideoHovering ? 'opacity-100' : 'opacity-0'
+   972→              }`}
+   973→            />
+   974→          )}
+   975→
+   976→          {/* Badges */}
+   977→          <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 flex flex-col gap-1.5 z-10">
+   978→            {product.isNew && (
+   979→              <Badge className="bg-[#E30613] text-white font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5 shadow-lg shadow-black/30">
+   980→                NUEVO
+   981→              </Badge>
+   982→            )}
+   983→            {product.isBestSeller && (
+   984→              <Badge className="bg-white/90 backdrop-blur-sm text-black font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5">
+   985→                TOP
+   986→              </Badge>
+   987→            )}
+   988→            {product.originalPrice && (
+   989→              <Badge className="bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5">
+   990→                -{Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
+   991→              </Badge>
+   992→            )}
+   993→            {hasVideo && (
+   994→              <Badge className="bg-black/60 backdrop-blur-sm text-[#E30613] font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5 flex items-center gap-1">
+   995→                <Play className="h-2.5 w-2.5 fill-[#E30613]" />
+   996→                Video
+   997→              </Badge>
+   998→            )}
+   999→          </div>
+  1000→
+  1001→          {/* Wishlist button */}
+  1002→          <button
+  1003→            className={`absolute top-2 right-2 sm:top-3 sm:right-3 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer ${
+  1004→              isWished
+  1005→                ? 'bg-black/50 backdrop-blur-sm text-[#E30613] shadow-lg shadow-[#E30613]/30'
+  1006→                : 'bg-black/40 backdrop-blur-sm text-white/60 hover:bg-black/60 hover:text-white'
+  1007→            }`}
+  1008→            onClick={(e) => {
+  1009→              e.stopPropagation();
+  1010→              onToggleWishlist(product.id, color.name);
+  1011→              setHeartAnimating(true);
+  1012→              setTimeout(() => setHeartAnimating(false), 700);
+  1013→            }}
+  1014→            aria-label={isWished ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+  1015→          >
+  1016→            {heartAnimating && isWished && (
+  1017→              <span className="absolute inset-0 rounded-full border-2 border-[#E30613] heart-burst-ring" />
+  1018→            )}
+  1019→            <Heart
+  1020→              className={`h-5 w-5 sm:h-5.5 sm:w-5.5 transition-all duration-300 ${isWished ? 'fill-[#E30613] text-[#E30613]' : ''} ${heartAnimating ? 'heart-animate' : ''}`}
+  1021→            />
+  1022→          </button>
+  1023→
+  1024→          {/* Frosted overlay */}
+  1025→          <div className="frost-overlay" />
+  1026→
+  1027→          {/* ===== Floating Quick-Action Buttons - slide up on hover ===== */}
+  1028→          <div className="product-card-actions">
+  1029→            <button
+  1030→              className="product-card-action-primary product-card-action-btn"
+  1031→              onClick={(e) => {
+  1032→                e.stopPropagation();
+  1033→                onViewDetail(product, color.name);
+  1034→              }}
+  1035→            >
+  1036→              Ver Detalle
+  1037→            </button>
+  1038→            <button
+  1039→              className="product-card-action-secondary product-card-action-btn"
+  1040→              onClick={(e) => {
+  1041→                e.stopPropagation();
+  1042→                onQuickAdd(product, color.name);
+  1043→              }}
+  1044→              aria-label="Vista rápida"
+  1045→            >
+  1046→              <Eye className="h-3.5 w-3.5" />
+  1047→            </button>
+  1048→          </div>
+  1049→
+  1050→          {/* Image Carousel Dots + Progress Bar */}
+  1051→          {images.length > 1 && (
+  1052→            <div className="absolute bottom-2 sm:bottom-3 left-0 right-0 z-[6] flex flex-col items-center gap-1">
+  1053→              <div className="flex items-center gap-1.5">
+  1054→                {images.map((_, imgIdx) => (
+  1055→                  <button
+  1056→                    key={imgIdx}
+  1057→                    className={`carousel-dot w-2 h-2 rounded-full transition-all duration-300 ${
+  1058→                      imgIdx === safeImageIndexColor
+  1059→                        ? 'bg-[#E30613] scale-125 shadow-sm shadow-[#E30613]/50'
+  1060→                        : 'bg-white/40 hover:bg-white/60'
+  1061→                    }`}
+  1062→                    onClick={(e) => {
+  1063→                      e.stopPropagation();
+  1064→                      setActiveImageIndex(imgIdx);
+  1065→                    }}
+  1066→                    aria-label={`Imagen ${imgIdx + 1}`}
+  1067→                  />
+  1068→                ))}
+  1069→              </div>
+  1070→              {/* Progress bar */}
+  1071→              <div className="w-12 h-0.5 bg-white/10 rounded-full overflow-hidden">
+  1072→                <div
+  1073→                  className="h-full bg-[#E30613] rounded-full transition-all duration-300"
+  1074→                  style={{ width: `${((safeImageIndexColor + 1) / images.length) * 100}%` }}
+  1075→                />
+  1076→              </div>
+  1077→            </div>
+  1078→          )}
+  1079→
+  1080→          {/* Frosted content */}
+  1081→          <div className="frost-content">
+  1082→            {/* Category */}
+  1083→            <div className="frost-content-item">
+  1084→              <p className="text-white/60 text-xs font-montserrat-semibold tracking-[0.25em] uppercase mb-2">
+  1085→                {product.category}
+  1086→              </p>
+  1087→            </div>
+  1088→
+  1089→            {/* Product name + color */}
+  1090→            <div className="frost-content-item">
+  1091→              <h3 className="text-white text-xl sm:text-2xl font-montserrat-extrabold tracking-[0.06em] text-center leading-tight mb-1">
+  1092→                {product.name}
+  1093→              </h3>
+  1094→              <span className="text-white/60 text-sm font-montserrat-medium capitalize">{color.name}</span>
+  1095→            </div>
+  1096→
+  1097→            {/* Divider */}
+  1098→            <div className="frost-content-item">
+  1099→              <div className="frost-divider mx-auto mb-3" />
+  1100→            </div>
+  1101→
+  1102→            {/* Price */}
+  1103→            <div className="frost-content-item">
+  1104→              <div className="flex items-center gap-2 justify-center mb-4">
+  1105→                <span className="text-2xl font-montserrat-black text-white">
+  1106→                  ${product.price.toFixed(2)}
+  1107→                </span>
+  1108→                {product.originalPrice && (
+  1109→                  <span className="text-sm text-white/50 line-through">
+  1110→                    ${product.originalPrice.toFixed(2)}
+  1111→                  </span>
+  1112→                )}
+  1113→              </div>
+  1114→            </div>
+  1115→
+  1116→            {/* Color swatch */}
+  1117→            <div className="frost-content-item">
+  1118→              <div className="flex items-center gap-1.5 justify-center mb-4">
+  1119→                <span
+  1120→                  className="w-4 h-4 rounded-full border border-white/30"
+  1121→                  style={{ backgroundColor: color.hex }}
+  1122→                />
+  1123→                <span className="text-white/50 text-xs font-montserrat-medium capitalize">{color.name}</span>
+  1124→              </div>
+  1125→            </div>
+  1126→
+  1127→            {/* Action buttons */}
+  1128→            <div className="frost-content-item flex items-center gap-3">
+  1129→              <button
+  1130→                className="frost-pill-red flex items-center gap-2"
+  1131→                onClick={(e) => {
+  1132→                  e.stopPropagation();
+  1133→                  onQuickAdd(product, color.name);
+  1134→                }}
+  1135→              >
+  1136→                <ShoppingBag className="h-3.5 w-3.5" />
+  1137→                Ver
+  1138→              </button>
+  1139→
+  1140→              <button
+  1141→                className="frost-icon-btn-red"
+  1142→                onClick={(e) => {
+  1143→                  e.stopPropagation();
+  1144→                  onViewDetail(product, color.name);
+  1145→                }}
+  1146→                aria-label="Ver detalle del producto"
+  1147→              >
+  1148→                <ArrowRight className="h-4 w-4" />
+  1149→              </button>
+  1150→
+  1151→              <button
+  1152→                className="frost-icon-btn-red"
+  1153→                onClick={(e) => {
+  1154→                  e.stopPropagation();
+  1155→                  const compareList = useCartStore.getState().compareList;
+  1156→                  if (compareList.length >= 2 && !compareList.some((p) => p.id === product.id)) {
+  1157→                    toast({ title: 'Máximo 2 productos para comparar', variant: 'destructive' });
+  1158→                    return;
+  1159→                  }
+  1160→                  useCartStore.getState().addToCompare(product);
+  1161→                  if (!compareList.some((p) => p.id === product.id)) {
+  1162→                    toast({ title: 'Agregado a comparación' });
+  1163→                  }
+  1164→                }}
+  1165→                aria-label="Comparar producto"
+  1166→              >
+  1167→                <GitCompare className="h-4 w-4" />
+  1168→              </button>
+  1169→            </div>
+  1170→          </div>
+  1171→        </div>
+  1172→
+  1173→        {/* Below-Image Info Section — always visible */}
+  1174→        <div className="product-card-info">
+  1175→          <p className="text-foreground text-[11px] sm:text-xs font-montserrat-bold tracking-[0.04em] truncate mb-1.5">
+  1176→            {product.name}
+  1177→          </p>
+  1178→          <div className="flex items-center justify-between">
+  1179→            <div className="flex items-center gap-1.5">
+  1180→              <span className="text-foreground text-[11px] sm:text-xs font-montserrat-black">
+  1181→                ${product.price.toFixed(2)}
+  1182→              </span>
+  1183→              {product.originalPrice && (
+  1184→                <span className="text-muted-foreground text-[9px] sm:text-[10px] line-through">
+  1185→                  ${product.originalPrice.toFixed(2)}
+  1186→                </span>
+  1187→              )}
+  1188→            </div>
+  1189→            <div className="flex items-center gap-1">
+  1190→              <span
+  1191→                className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full border border-border"
+  1192→                style={{ backgroundColor: color.hex }}
+  1193→              />
+  1194→              <span className="text-muted-foreground text-[9px] sm:text-[10px] capitalize">{color.name}</span>
+  1195→            </div>
+  1196→          </div>
+  1197→        </div>
+  1198→      </div>
+  1199→    </div>
+  1200→  );
+  1201→}
+  1202→
+  1203→const MemoizedColorProductCard = React.memo(ColorProductCard);
+  1204→
+  1205→function NewArrivalsSection({
+  1206→  newProducts,
+  1207→  onQuickAdd,
+  1208→  onViewDetail,
+  1209→}: {
+  1210→  newProducts: Product[];
+  1211→  onQuickAdd: (product: Product, colorName?: string) => void;
+  1212→  onViewDetail: (product: Product, colorName?: string) => void;
+  1213→}) {
+  1214→  return (
+  1215→    <section id="new-arrivals" className="py-10 sm:py-20 px-4 novedades-bg overflow-hidden">
+  1216→      <div className="max-w-7xl mx-auto">
+  1217→        <div className="text-center mb-6 sm:mb-12">
+  1218→          <BlurIn delay={0.1} duration={0.8}>
+  1219→            <p className="text-white/70 text-sm font-montserrat-bold tracking-[0.15em] mb-2">
+  1220→              Lo Nuevo
+  1221→            </p>
+  1222→          </BlurIn>
+  1223→          <SplitWords
+  1224→            text="NOVEDADES"
+  1225→            tag="h2"
+  1226→            className="text-3xl sm:text-5xl md:text-6xl font-montserrat-black text-white tracking-[-0.02em] break-words"
+  1227→            staggerDelay={0.06}
+  1228→            threshold={0.2}
+  1229→          />
+  1230→          <BlurIn delay={0.3} duration={0.8}>
+  1231→            <div className="w-20 h-1 bg-gradient-to-r from-transparent via-white/60 to-transparent mx-auto mt-4" />
+  1232→          </BlurIn>
+  1233→        </div>
+  1234→
+  1235→        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+  1236→          {newProducts.map((product, index) => {
+  1237→            return (
+  1238→              <MemoizedNewArrivalCard
+  1239→                key={product.id}
+  1240→                product={product}
+  1241→                index={index}
+  1242→                onQuickAdd={onQuickAdd}
+  1243→                onViewDetail={onViewDetail}
+  1244→              />
+  1245→            );
+  1246→          })}
+  1247→        </div>
+  1248→      </div>
+  1249→    </section>
+  1250→  );
+  1251→}
+  1252→
+  1253→function NewArrivalCard({
+  1254→  product,
+  1255→  index,
+  1256→  onQuickAdd,
+  1257→  onViewDetail,
+  1258→}: {
+  1259→  product: Product;
+  1260→  index: number;
+  1261→  onQuickAdd: (product: Product, colorName?: string) => void;
+  1262→  onViewDetail: (product: Product, colorName?: string) => void;
+  1263→}) {
+  1264→  const cardRef = useRef<HTMLDivElement>(null);
+  1265→  const videoRef = useRef<HTMLVideoElement>(null);
+  1266→  const [isHovering, setIsHovering] = useState(false);
+  1267→
+  1268→  // GSAP entrance animation
+  1269→  useEffect(() => {
+  1270→    if (!cardRef.current) return;
+  1271→    gsap.set(cardRef.current, { autoAlpha: 0, x: -50 });
+  1272→    ScrollTrigger.create({
+  1273→      trigger: cardRef.current,
+  1274→      start: 'top 88%',
+  1275→      once: true,
+  1276→      onEnter: () => {
+  1277→        gsap.to(cardRef.current, {
+  1278→          autoAlpha: 1,
+  1279→          x: 0,
+  1280→          duration: 0.8,
+  1281→          delay: index * 0.12,
+  1282→          ease: 'power3.out',
+  1283→        });
+  1284→      },
+  1285→    });
+  1286→  }, [index]);
+  1287→
+  1288→  // Play/pause video on hover
+  1289→  useEffect(() => {
+  1290→    const video = videoRef.current;
+  1291→    if (!video) return;
+  1292→    if (isHovering) {
+  1293→      video.play().catch(() => {});
+  1294→    } else {
+  1295→      video.pause();
+  1296→      video.currentTime = 0;
+  1297→    }
+  1298→  }, [isHovering]);
+  1299→
+  1300→  // Track selected color for image switching
+  1301→  const [activeColor, setActiveColor] = useState(product.colors[0]?.name || '');
+  1302→  const currentImages = useMemo(() => getImagesForColor(product, activeColor), [product, activeColor]);
+  1303→
+  1304→  const hasVideo = !!product.video;
+  1305→
+  1306→  return (
+  1307→    <div
+  1308→      ref={cardRef}
+  1309→    >
+  1310→      <div
+  1311→        className="orvian-card group relative overflow-hidden cursor-pointer rounded-md sm:rounded-xl"
+  1312→        onClick={() => onViewDetail(product, activeColor)}
+  1313→        onMouseEnter={() => setIsHovering(true)}
+  1314→        onMouseLeave={() => setIsHovering(false)}
+  1315→      >
+  1316→        {/* Image fills the ENTIRE card - 4:5 aspect ratio */}
+  1317→        <div className="relative aspect-[4/5] overflow-hidden rounded-md sm:rounded-xl">
+  1318→          {/* Static image - fades out when video plays on hover */}
+  1319→          <img
+  1320→            key={`primary-${activeColor}`}
+  1321→            src={currentImages[0]}
+  1322→            alt={product.name}
+  1323→            className={`w-full h-full object-cover transition-all duration-700 ease-out ${
+  1324→              hasVideo ? 'sm:group-hover:opacity-0 sm:group-hover:scale-105' : 'sm:group-hover:scale-105'
+  1325→            }`}
+  1326→          />
+  1327→
+  1328→          {/* Video layer - plays on hover (desktop only) */}
+  1329→          {hasVideo && (
+  1330→            <video
+  1331→              ref={videoRef}
+  1332→              src={product.video}
+  1333→              muted
+  1334→              loop
+  1335→              playsInline
+  1336→              preload="metadata"
+  1337→              className="absolute inset-0 w-full h-full object-cover opacity-0 sm:group-hover:opacity-100 transition-opacity duration-700 ease-out"
+  1338→            />
+  1339→          )}
+  1340→
+  1341→          {/* NEW Badge - always visible */}
+  1342→          <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 flex flex-col gap-1.5 z-10">
+  1343→            {product.isNew && (
+  1344→              <Badge className="bg-[#E30613] text-white font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5 shadow-lg shadow-black/30">
+  1345→                NUEVO
+  1346→              </Badge>
+  1347→            )}
+  1348→            {product.isBestSeller && (
+  1349→              <Badge className="bg-white/90 backdrop-blur-sm text-black font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5">
+  1350→                TOP
+  1351→              </Badge>
+  1352→            )}
+  1353→            {product.originalPrice && (
+  1354→              <Badge className="bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-bold rounded-md text-[9px] sm:text-[10px] px-2 py-0.5">
+  1355→                -{Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
+  1356→              </Badge>
+  1357→            )}
+  1358→          </div>
+  1359→
+  1360→          {/* Image count */}
+  1361→          {currentImages.length > 1 && (
+  1362→            <div className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10">
+  1363→              <Badge className="bg-black/50 backdrop-blur-sm text-white font-bold rounded-lg sm:rounded-xl text-[9px] sm:text-xs px-1.5 sm:px-3 py-0.5 sm:py-1">
+  1364→                {currentImages.length} fotos
+  1365→              </Badge>
+  1366→            </div>
+  1367→          )}
+  1368→
+  1369→          {/* ===== BOTTOM OVERLAY - hover (desktop) / always visible (mobile) ===== */}
+  1370→          <div className="orvian-card-overlay" />
+  1371→
+  1372→          {/* Info content at bottom of card */}
+  1373→          <div className="orvian-card-info">
+  1374→            {/* Row 1: Product name */}
+  1375→            <div className="orvian-info-item">
+  1376→              <h3 className="text-white text-xs sm:text-sm md:text-base font-montserrat-extrabold tracking-[0.04em] leading-tight line-clamp-1 mb-1">
+  1377→                {product.name}
+  1378→              </h3>
+  1379→            </div>
+  1380→
+  1381→            {/* Row 2: Price + Ver button */}
+  1382→            <div className="orvian-info-item">
+  1383→              <div className="flex items-center justify-between gap-1.5">
+  1384→                <div className="flex flex-col min-w-0">
+  1385→                  <span className="text-white text-xs sm:text-sm font-montserrat-bold leading-tight">
+  1386→                    ${product.price.toFixed(2)}
+  1387→                  </span>
+  1388→                  {product.originalPrice && (
+  1389→                    <span className="text-white/40 text-[8px] sm:text-[10px] line-through leading-tight">
+  1390→                      ${product.originalPrice.toFixed(2)}
+  1391→                    </span>
+  1392→                  )}
+  1393→                </div>
+  1394→
+  1395→                <div className="flex items-center gap-1.5">
+  1396→                  <button
+  1397→                    className="shrink-0 flex items-center gap-1.5 px-3 py-2 sm:px-3 sm:py-1.5 rounded-full bg-[#E30613] text-white text-[11px] sm:text-[10px] font-montserrat-bold tracking-[0.06em] uppercase transition-colors duration-200 active:bg-[#c20510] sm:hover:bg-[#c20510] cursor-pointer border-none shadow-sm shadow-[#E30613]/30"
+  1398→                    onClick={(e) => {
+  1399→                      e.stopPropagation();
+  1400→                      onQuickAdd(product, activeColor);
+  1401→                    }}
+  1402→                  >
+  1403→                    <ShoppingBag className="h-3 w-3 sm:h-3 sm:w-3" />
+  1404→                    <span>Ver</span>
+  1405→                  </button>
+  1406→                  <button
+  1407→                    className="shrink-0 w-8 h-8 sm:w-8 sm:h-8 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white/60 hover:text-white hover:bg-white/20 transition-all duration-200 cursor-pointer border-none"
+  1408→                    onClick={(e) => {
+  1409→                      e.stopPropagation();
+  1410→                      const compareList = useCartStore.getState().compareList;
+  1411→                      if (compareList.length >= 2 && !compareList.some((p) => p.id === product.id)) {
+  1412→                        toast({ title: 'Máximo 2 productos para comparar', variant: 'destructive' });
+  1413→                        return;
+  1414→                      }
+  1415→                      useCartStore.getState().addToCompare(product);
+  1416→                      if (!compareList.some((p) => p.id === product.id)) {
+  1417→                        toast({ title: 'Agregado a comparación' });
+  1418→                      }
+  1419→                    }}
+  1420→                    aria-label="Comparar producto"
+  1421→                  >
+  1422→                    <GitCompare className="h-3.5 w-3.5" />
+  1423→                  </button>
+  1424→                </div>
+  1425→              </div>
+  1426→            </div>
+  1427→
+  1428→            {/* Row 3: Color dots + Category tag (hidden on mobile to save space) */}
+  1429→            <div className="orvian-info-item hidden sm:block">
+  1430→              <div className="flex items-center justify-between gap-2 mt-1.5">
+  1431→                {product.colors.length > 1 && (
+  1432→                  <div className="flex gap-1">
+  1433→                    {product.colors.map((color) => (
+  1434→                      <button
+  1435→                        key={color.name}
+  1436→                        className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border transition-all duration-200 hover:scale-125 cursor-pointer ${
+  1437→                          activeColor === color.name
+  1438→                            ? 'border-white scale-110'
+  1439→                            : 'border-white/20 hover:border-white/50'
+  1440→                        }`}
+  1441→                        style={{ backgroundColor: color.hex }}
+  1442→                        title={color.name}
+  1443→                        aria-label={`Color ${color.name}`}
+  1444→                        onClick={(e) => {
+  1445→                          e.stopPropagation();
+  1446→                          setActiveColor(color.name);
+  1447→                        }}
+  1448→                      />
+  1449→                    ))}
+  1450→                  </div>
+  1451→                )}
+  1452→
+  1453→                <span className="shrink-0 px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-sm text-white/80 text-[9px] sm:text-[10px] font-montserrat-bold tracking-[0.1em] uppercase">
+  1454→                  {product.category}
+  1455→                </span>
+  1456→              </div>
+  1457→            </div>
+  1458→          </div>
+  1459→        </div>
+  1460→      </div>
+  1461→    </div>
+  1462→  );
+  1463→}
+  1464→
+  1465→// PERF-8: React.memo on NewArrivalCard
+  1466→const MemoizedNewArrivalCard = React.memo(NewArrivalCard);
+  1467→
+  1468→// PERF-8: React.memo on NewArrivalsSection
+  1469→const MemoizedNewArrivalsSection = React.memo(NewArrivalsSection);
+  1470→
