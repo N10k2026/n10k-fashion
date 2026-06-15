@@ -1286,6 +1286,219 @@ body.is-loading {
 }
 
 /* ========================================
+   N10K ENHANCED CSS ANIMATION UTILITIES
+   ======================================== */
+
+/* Gentle floating animation (up/down 4px over 3s) */
+@keyframes n10k-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.animate-float {
+  animation: n10k-float 3s ease-in-out infinite;
+}
+
+/* Pulsing glow effect with box-shadow */
+@keyframes n10k-pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(227, 6, 19, 0.2), 0 0 15px rgba(227, 6, 19, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 15px rgba(227, 6, 19, 0.5), 0 0 40px rgba(227, 6, 19, 0.2);
+  }
+}
+
+.animate-pulse-glow {
+  animation: n10k-pulse-glow 2.5s ease-in-out infinite;
+}
+
+/* Shimmer sweep effect for loading states */
+@keyframes n10k-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(227, 6, 19, 0.08) 25%,
+    rgba(227, 6, 19, 0.15) 50%,
+    rgba(227, 6, 19, 0.08) 75%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: n10k-shimmer 2s ease-in-out infinite;
+}
+
+/* Slide up with fade-in */
+@keyframes n10k-slide-up {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: n10k-slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Scale from 0.9 to 1 with fade-in */
+@keyframes n10k-scale-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-scale-in {
+  animation: n10k-scale-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Lightbox overlay fade */
+@keyframes n10k-lightbox-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.animate-lightbox-in {
+  animation: n10k-lightbox-in 0.3s ease-out forwards;
+}
+
+/* Footer gradient border animation */
+@keyframes n10k-footer-gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Typewriter cursor blink */
+@keyframes n10k-cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.animate-cursor-blink {
+  animation: n10k-cursor-blink 0.8s step-end infinite;
+}
+
+/* Product card parallax shift */
+.product-card-parallax {
+  transition: transform 0.15s ease-out;
+}
+
+/* Floating action buttons on product card hover */
+.product-card-actions {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  opacity: 0;
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .group:hover .product-card-actions {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+}
+
+/* On touch devices, show actions always */
+@media (hover: none) {
+  .product-card-actions {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+}
+
+.product-card-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.product-card-action-primary {
+  background: #E30613;
+  color: white;
+  border: none;
+  box-shadow: 0 4px 12px rgba(227, 6, 19, 0.3);
+}
+
+.product-card-action-primary:hover {
+  background: #ff2d34;
+  transform: scale(1.05);
+}
+
+.product-card-action-secondary {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.product-card-action-secondary:hover {
+  background: rgba(0, 0, 0, 0.7);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
+}
+
+/* Zoom cursor on lightbox-trigger images */
+.cursor-zoom-in {
+  cursor: zoom-in;
+}
+
+/* Reduced motion for new animation utilities */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-pulse-glow,
+  .animate-shimmer,
+  .animate-slide-up,
+  .animate-scale-in,
+  .animate-lightbox-in,
+  .animate-cursor-blink {
+    animation: none !important;
+  }
+  .animate-slide-up,
+  .animate-scale-in {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .product-card-actions {
+    transition: none !important;
+  }
+  .product-card-parallax {
+    transition: none !important;
+  }
+}
+
+/* ========================================
    PRODUCT CARD BELOW-IMAGE INFO SECTION
    Visible info strip below product image — theme-aware
    ======================================== */
@@ -1493,6 +1706,36 @@ body.is-loading {
   background: linear-gradient(90deg, transparent, #E30613, #ff4d4d, #E30613, transparent);
   background-size: 200% auto;
   animation: gradient-shift 4s ease infinite;
+}
+
+/* ========================================
+   FOOTER GRADIENT TOP BORDER — ANIMATED
+   Shifting gradient with wider color range
+   ======================================== */
+
+.footer-gradient-border-animated {
+  position: relative;
+}
+
+.footer-gradient-border-animated::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 15%,
+    #ff4d4d 30%,
+    #ffffff 50%,
+    #ff4d4d 70%,
+    rgba(255, 255, 255, 0.4) 85%,
+    transparent 100%
+  );
+  background-size: 200% auto;
+  animation: n10k-footer-gradient 3s ease infinite;
 }
 
 /* ========================================

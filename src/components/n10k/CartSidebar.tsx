@@ -5,7 +5,7 @@ import { useCartStore, selectTotalItems, Product } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
-import { Minus, Plus, ShoppingBag, Trash2, MessageCircle } from 'lucide-react';
+import { Minus, Plus, ShoppingBag, Trash2, MessageCircle, Truck } from 'lucide-react';
 
 /** Get images for a given product and color name */
 function getImagesForColor(product: Product, colorName: string): string[] {
@@ -67,7 +67,7 @@ const CartSidebar = function CartSidebar() {
             <SheetTitle className="text-foreground font-black tracking-wider flex items-center gap-3">
               <ShoppingBag className="h-5 w-5 text-[#E30613]" />
               CARRITO
-              <span className="text-sm text-[#E30613] font-bold">({totalItems})</span>
+              <span key={totalItems} className="text-sm text-[#E30613] font-bold animate-bounce" style={{ animationIterationCount: 1, animationDuration: '0.4s' }}>({totalItems})</span>
             </SheetTitle>
             <SheetDescription className="sr-only">Carrito de compras</SheetDescription>
           </div>
@@ -188,6 +188,12 @@ const CartSidebar = function CartSidebar() {
 
             {/* Summary */}
             <div className="border-t border-border p-6 space-y-4 bg-muted/50">
+              {/* Delivery badge */}
+              <div className="flex items-center gap-2 px-3 py-2 bg-[#25D366]/10 border border-[#25D366]/20 rounded-xl">
+                <span className="text-base animate-bounce">🚚</span>
+                <span className="text-[#25D366] text-xs font-bold">Envío disponible</span>
+              </div>
+
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Subtotal</span>

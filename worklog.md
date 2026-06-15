@@ -1,4 +1,26 @@
 ---
+Task ID: 10-a
+Agent: Styling Improvements Agent
+Task: Implement styling improvements (lightbox, scroll progress, card animations, footer, CSS utilities)
+
+Work Log:
+- Read worklog.md and assessed full project history (7+ previous task rounds)
+- Read all key files: ProductDetail.tsx, ProductGrid.tsx, Footer.tsx, globals.css, page.tsx
+- Implemented 5 major styling improvements:
+  1. Image Lightbox/Zoom in ProductDetail — fullscreen overlay, arrows, escape, double-tap zoom, counter, thumbnails
+  2. Scroll Progress Indicator — thin red #E30613 bar at top, animated, disappears at top
+  3. Product Card Quick-View Animation — parallax hover, floating "Ver Detalle" + "Vista Rápida" buttons
+  4. Enhanced Footer — pulsing red glow on logo, typewriter tagline cycling phrases, animated gradient border
+  5. Enhanced CSS Animations — .animate-float, .animate-pulse-glow, .animate-shimmer, .animate-slide-up, .animate-scale-in + reduced-motion alternatives
+
+Stage Summary:
+- 1 new file: ScrollProgress.tsx
+- 5 files modified: ProductDetail.tsx, ProductGrid.tsx, Footer.tsx, globals.css, page.tsx
+- Zero lint errors, zero compile errors
+- All text in Spanish, N10K brand identity maintained (#E30613, dark-only theme)
+
+---
+
 Task ID: 7-b
 Agent: New Features Agent (Round 4)
 Task: Product Reviews/Ratings + Enhanced Search + Product Compare
@@ -482,3 +504,115 @@ Stage Summary:
 - Full QA pass: PASSED (all features working, no errors)
 - Cron job created for automated QA + development (job_id: 207571)
 - Site is stable and fully functional
+
+---
+Task ID: 10-b
+Agent: New Features Agent
+Task: Add new features — Stock Notifications, Smart Recommendations, Wishlist Sharing, Order Summary, WhatsApp Button
+
+Work Log:
+- Read worklog.md and assessed full project history (8+ previous task rounds)
+- Read all key files: ProductDetail.tsx, CartSidebar.tsx, WishlistSidebar.tsx, page.tsx, store.ts, product-utils.ts, schema.prisma, seed.ts, CookieConsent.tsx, FloatingNavBar.tsx
+- Implemented 5 major features:
+
+1. **Product Availability/Stock Notification Component**
+   - Added `outOfStock?: string[]` and `rating?: number` fields to Product interface in store.ts
+   - Added `outOfStock` boolean field to ProductSize model in Prisma schema
+   - Added `rating` float field to Product model in Prisma schema
+   - Updated product-utils.ts transformProduct to map outOfStock and rating from DB
+   - Updated seed.ts with outOfStock sizes and ratings for all products
+   - Modified ProductDetail.tsx mobile + desktop size buttons to show "Agotado" badge on out-of-stock sizes
+   - Out-of-stock sizes show: line-through, reduced opacity, "Agotado" label badge
+   - Clicking an out-of-stock size reveals "Notificarme" panel with email input + "Enviar" button
+   - Submitting shows toast: "Te notificaremos cuando esté disponible"
+
+2. **Product Recommendations Engine Enhancement**
+   - Replaced simple relatedProducts (3 same-category) with smarter recommendedProducts (up to 6)
+   - Same-category products shown first, then best-sellers from other categories fill remaining slots
+   - Renamed section header to "Porque te puede interesar" (Because you might be interested)
+   - Added star rating display on each recommendation card using renderStars helper
+   - Stars use #E30613 accent color, show half-stars, and display numeric rating
+   - Added snap-x scroll animation on mobile (snap-start)
+   - Desktop shows horizontal scroll with more products
+
+3. **Enhanced Wishlist with Sharing**
+   - Added "Compartir Lista" (Share List) button in green WhatsApp style at top of WishlistSidebar
+   - Added "Copiar lista" (Copy list) button next to share button
+   - Compartir Lista opens WhatsApp with formatted message including product names, colors, prices, and total
+   - Copiar lista copies plain text version to clipboard
+   - Both show toast notifications on success/failure
+   - Buttons only visible when wishlist has items
+
+4. **Order Summary Mini-Preview in Cart**
+   - Added animated "🚚 Envío disponible" delivery badge above the summary section
+   - Badge uses green #25D366 color scheme with bouncing truck emoji
+   - Cart item count now bounces when items change (using React key trick with animate-bounce)
+   - Summary shows: Subtotal, Envío (Cobro a destino), Separator, Total
+
+5. **Contact/Chat Floating WhatsApp Button**
+   - Created new WhatsAppButton.tsx component
+   - Fixed position bottom-right (above FloatingNavBar), z-40
+   - Green WhatsApp icon (#25D366) with subtle ping pulse animation (2s duration)
+   - Click opens WhatsApp with pre-filled message: "Hola N10K, quiero información sobre sus productos"
+   - "¿Necesitas ayuda?" tooltip appears on hover and fades after 3 seconds
+   - Auto-shows tooltip 2 seconds after first render
+   - Hides when cookie consent banner is visible (polls localStorage)
+   - Arrow pointer on tooltip for visual polish
+
+- Database changes: Added `outOfStock` to ProductSize, `rating` to Product, re-seeded
+- Had to restart dev server due to Prisma client cache issues after schema changes
+- Zero lint errors, zero compile errors
+- All text in Spanish, N10K brand identity maintained (#E30613, dark-only theme)
+
+Stage Summary:
+- 1 new file: WhatsAppButton.tsx
+- 7 files modified: store.ts, product-utils.ts, schema.prisma, seed.ts, ProductDetail.tsx, WishlistSidebar.tsx, CartSidebar.tsx, page.tsx
+- Work log written to /agent-ctx/10-b-new-features-agent.md
+
+---
+Task ID: 10
+Agent: Main Agent (Cron Auto-Dev)
+Task: QA + Styling Improvements + New Features Round 5
+
+Work Log:
+- Read worklog.md — assessed 9 previous task rounds (project is stable)
+- Performed QA with agent-browser (desktop 1280x800 + mobile 375x812):
+  - Homepage: loads correctly, no errors
+  - Product detail: opens, reviews load, no errors
+  - Search modal: opens, search returns results
+  - Cart sidebar: adding items works
+  - Mobile: responsive layout works
+  - Console errors: 0, Page errors: 0, Lint: 0
+- Delegated 2 subagent tasks in parallel:
+  - Task 10-a (Styling): Image lightbox/zoom in ProductDetail, Scroll progress indicator, Product card parallax + slide-up buttons, Footer typewriter + glow + gradient border, New CSS animations
+  - Task 10-b (Features): Out-of-stock notifications, Smart recommendations, Wishlist sharing, Cart order summary, WhatsApp floating button
+- Verified all changes:
+  - Scroll progress bar ✅ visible when scrolling
+  - WhatsApp floating button ✅ visible after cookie consent
+  - "XL AGOTADO" ✅ visible on product sizes, "Notificarme" form appears on click
+  - Recommendations with star ratings ✅ showing "Porque te puede interesar"
+  - Footer typewriter effect ✅ implemented (hard to see in static screenshot)
+  - Lint: 0 errors
+  - Server: all routes 200
+
+Stage Summary:
+- 5 styling improvements: image lightbox, scroll progress, card parallax, footer animations, CSS utilities
+- 5 new features: stock notifications, smart recommendations, wishlist sharing, cart summary, WhatsApp button
+- 2 new files: ScrollProgress.tsx, WhatsAppButton.tsx
+- Prisma schema: added outOfStock (ProductSize), rating (Product)
+- All lint errors: 0
+- Dev server: stable, all routes 200
+
+Current Project Status:
+- Fully functional N10K e-commerce site with 6 products
+- Core features: Hero, Product Grid, Product Detail, Cart, Wishlist, Auth, Search, Reviews, Compare
+- Enhanced features: Lightbox, Stock Notifications, Smart Recommendations, Wishlist Sharing, WhatsApp Button, Scroll Progress, Cookie Consent, Quick View, Featured Products, Size Guide, Testimonials, Stats Counter, Recently Viewed, Back to Top
+- All text in Spanish, N10K dark theme with red #E30613 accent
+
+Unresolved / Next Phase Recommendations:
+1. Add PWA support (manifest + service worker) for mobile installation
+2. Add product video auto-play on hover in product grid
+3. Add order tracking/history for logged-in users
+4. Optimize image loading with next/image for all product images
+5. Add product filters by price range slider
+6. Add size recommendation algorithm based on user input

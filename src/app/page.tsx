@@ -18,9 +18,11 @@ import InteractiveBackground from '@/components/n10k/InteractiveBackground';
 import FloatingNavBar from '@/components/n10k/FloatingNavBar';
 import AuthModal from '@/components/n10k/AuthModal';
 import BackToTop from '@/components/n10k/BackToTop';
+import ScrollProgress from '@/components/n10k/ScrollProgress';
 import CookieConsent from '@/components/n10k/CookieConsent';
 import SearchModal from '@/components/n10k/SearchModal';
 import ProductCompare from '@/components/n10k/ProductCompare';
+import WhatsAppButton from '@/components/n10k/WhatsAppButton';
 import { Marquee } from '@/components/n10k/TextAnimations';
 import dynamic from 'next/dynamic';
 
@@ -42,6 +44,9 @@ export default function Home() {
     <div className="min-h-screen flex flex-col bg-background relative">
       {/* Accessibility: Skip Link */}
       <a href="#main-content" className="skip-link">Saltar al contenido principal</a>
+
+      {/* Scroll Progress Indicator */}
+      <ScrollProgress />
 
       {/* Interactive blur background - behind everything */}
       <InteractiveBackground />
@@ -127,6 +132,9 @@ export default function Home() {
 
       {/* Cookie consent banner */}
       <CookieConsent />
+
+      {/* WhatsApp floating button */}
+      <WhatsAppButton />
 
       {/* Modals */}
       <ProductDetail />

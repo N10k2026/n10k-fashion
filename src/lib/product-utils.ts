@@ -9,9 +9,10 @@ type DbProductWithRelations = {
   video: string | null;
   isNew: boolean;
   isBestSeller: boolean;
+  rating: number | null;
   images: { url: string; colorName: string | null; sortOrder: number }[];
   colors: { name: string; hex: string }[];
-  sizes: { label: string }[];
+  sizes: { label: string; outOfStock: boolean }[];
 };
 
 export function transformProduct(dbProduct: DbProductWithRelations) {
@@ -44,10 +45,12 @@ export function transformProduct(dbProduct: DbProductWithRelations) {
     images: allImages.length > 0 ? allImages : [dbProduct.image],
     colorImages: Object.keys(colorImages).length > 0 ? colorImages : undefined,
     sizes: sizes.map((s) => s.label),
+    outOfStock: sizes.filter((s) => s.outOfStock).map((s) => s.label),
     colors: colors.map((c) => ({ name: c.name, hex: c.hex })),
     description: dbProduct.description,
     isNew: dbProduct.isNew,
     isBestSeller: dbProduct.isBestSeller,
     video: dbProduct.video ?? undefined,
+    rating: dbProduct.rating ?? undefined,
   };
 }

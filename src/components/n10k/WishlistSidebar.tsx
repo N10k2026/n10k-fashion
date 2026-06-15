@@ -4,8 +4,8 @@ import { useCartStore, Product } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import React from 'react';
-import { Heart, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
-import { useMemo } from 'react';
+import { Heart, Trash2, ShoppingBag, ArrowRight, Share2, Copy, MessageCircle } from 'lucide-react';
+import { useMemo, useCallback } from 'react';
 import { toast } from '@/hooks/use-toast';
 
 /** Get images for a given product and color name */
@@ -41,6 +41,49 @@ const WishlistSidebar = function WishlistSidebar() {
       .filter(Boolean) as { product: Product; colorName: string }[];
   }, [wishlist, products]);
 
+  // WhatsApp number for sharing
+  const WHATSAPP_NUMBER = '584122880228';
+
+  // Share wishlist via WhatsApp
+  const handleShareWhatsApp = useCallback(() => {
+    if (wishlistEntries.length === 0) return;
+    const lines = wishlistEntries.map((entry, i) =>
+      `${i + 1}. *${entry.product.name}* — ${entry.colorName} — $${entry.product.price.toFixed(2)}`
+    );
+    const message = [
+      `*Mi Lista de Favoritos — N10K Clothes*`,
+      ``,
+      lines.join('\n'),
+      ``,
+      `Total: *$${wishlistEntries.reduce((sum, e) => sum + e.product.price, 0).toFixed(2)}*`,
+      ``,
+      `¡Mira lo que me gusta de N10K!`,
+    ].join('\n');
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+    toast({ title: 'Lista compartida', description: 'Se abrió WhatsApp con tu lista de favoritos' });
+  }, [wishlistEntries]);
+
+  // Copy wishlist to clipboard
+  const handleCopyList = useCallback(async () => {
+    if (wishlistEntries.length === 0) return;
+    const lines = wishlistEntries.map((entry, i) =>
+      `${i + 1}. ${entry.product.name} — ${entry.colorName} — $${entry.product.price.toFixed(2)}`
+    );
+    const text = [
+      `Mi Lista de Favoritos — N10K Clothes`,
+      ``,
+      ...lines,
+      ``,
+      `Total: $${wishlistEntries.reduce((sum, e) => sum + e.product.price, 0).toFixed(2)}`,
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({ title: 'Lista copiada', description: 'Se copió tu lista de favoritos al portapapeles' });
+    } catch {
+      toast({ title: 'Error', description: 'No se pudo copiar la lista' });
+    }
+  }, [wishlistEntries]);
+
   return (
     <Sheet open={isWishlistOpen} onOpenChange={setWishlistOpen}>
       <SheetContent side="left" className="glass-sidebar w-full sm:max-w-md border-r border-border p-0 flex flex-col">
@@ -53,6 +96,25 @@ const WishlistSidebar = function WishlistSidebar() {
             </SheetTitle>
             <SheetDescription className="sr-only">Lista de favoritos</SheetDescription>
           </div>
+          {/* Share wishlist buttons */}
+          {wishlist.length > 0 && (
+            <div className="flex gap-2 mt-3">
+              <button
+                onClick={handleShareWhatsApp}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366]/15 text-[#25D366] text-[11px] font-bold hover:bg-[#25D366]/25 transition-colors cursor-pointer"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                Compartir Lista
+              </button>
+              <button
+                onClick={handleCopyList}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 text-white/60 text-[11px] font-bold hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+              >
+                <Copy className="h-3.5 w-3.5" />
+                Copiar lista
+              </button>
+            </div>
+          )}
         </SheetHeader>
 
         {/* Wishlist Items */}

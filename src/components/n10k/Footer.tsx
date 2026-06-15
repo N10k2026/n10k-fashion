@@ -1,12 +1,51 @@
 'use client';
 
 import { Instagram, Mail, MapPin, Phone, CreditCard, Wallet } from 'lucide-react';
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState, useCallback } from 'react';
 import Image from 'next/image';
 import { gsap, ScrollTrigger } from '@/lib/gsap-init';
 
+const TYPEWRITER_PHRASES = ['LIVE LIMITLESS', 'SIN LÍMITES', 'CABALLERO', 'STYLE'];
+
 export default function Footer() {
   const footerRef = useRef<HTMLElement>(null);
+  const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
+  const [displayedText, setDisplayedText] = useState('');
+  const [isTyping, setIsTyping] = useState(true);
+
+  // Typewriter effect
+  useEffect(() => {
+    const phrase = TYPEWRITER_PHRASES[currentPhraseIndex];
+    let charIndex = 0;
+
+    // Type forward
+    const typeInterval = setInterval(() => {
+      if (charIndex < phrase.length) {
+        setDisplayedText(phrase.slice(0, charIndex + 1));
+        charIndex++;
+      } else {
+        clearInterval(typeInterval);
+        // Pause, then erase and move to next phrase
+        setTimeout(() => {
+          setIsTyping(false);
+          // Erase
+          let eraseIndex = phrase.length;
+          const eraseInterval = setInterval(() => {
+            if (eraseIndex > 0) {
+              eraseIndex--;
+              setDisplayedText(phrase.slice(0, eraseIndex));
+            } else {
+              clearInterval(eraseInterval);
+              setIsTyping(true);
+              setCurrentPhraseIndex((prev) => (prev + 1) % TYPEWRITER_PHRASES.length);
+            }
+          }, 40);
+        }, 2000);
+      }
+    }, 80);
+
+    return () => clearInterval(typeInterval);
+  }, [currentPhraseIndex]);
 
   useEffect(() => {
     if (!footerRef.current) return;
@@ -59,20 +98,32 @@ export default function Footer() {
   ];
 
   return (
-    <footer ref={footerRef} id="contact" className="footer-gradient-border bg-[#E30613] pt-6 sm:pt-12 pb-2 sm:pb-6 px-4 sm:px-6">
+    <footer ref={footerRef} id="contact" className="footer-gradient-border-animated bg-[#E30613] pt-6 sm:pt-12 pb-2 sm:pb-6 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         {/* Mobile: Compact layout */}
         <div className="sm:hidden mb-3">
-          {/* Row 1: Logo + Social */}
-          <div className="footer-col flex items-center justify-between mb-4">
-            <Image
-              src="/brand/logo-3-n10kcaballero.webp"
-              alt="N10K Caballero"
-              width={300}
-              height={449}
-              className="h-7 w-auto object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.15)]"
-            />
-            <div className="flex gap-2">
+          {/* Row 1: Logo with pulsing glow + Typewriter tagline */}
+          <div className="footer-col flex flex-col items-center gap-2 mb-4">
+            <div className="relative">
+              {/* Pulsing red glow behind logo */}
+              <div className="absolute inset-0 rounded-full blur-xl bg-white/20 animate-pulse-glow scale-150" />
+              <Image
+                src="/brand/logo-3-n10kcaballero.webp"
+                alt="N10K Caballero"
+                width={300}
+                height={449}
+                className="h-7 w-auto object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.15)] relative z-10"
+              />
+            </div>
+            {/* Typewriter tagline */}
+            <div className="flex items-center h-4">
+              <span className="text-white/80 text-[10px] font-montserrat-extrabold tracking-[0.25em] uppercase">
+                {displayedText}
+              </span>
+              <span className="animate-cursor-blink text-white/80 text-[10px] font-montserrat-extrabold ml-0.5">|</span>
+            </div>
+            {/* Social icons */}
+            <div className="flex gap-2 mt-1">
               <a
                 href="https://www.instagram.com/n10kstore?igsh=MXZmM284YWx1MXBjbA=="
                 target="_blank"
@@ -134,14 +185,23 @@ export default function Footer() {
         <div className="hidden sm:flex sm:flex-row sm:items-start sm:justify-between sm:gap-12 mb-10">
           {/* Brand + Social */}
           <div className="footer-col">
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-3 mb-2 relative">
+              {/* Pulsing red glow behind logo */}
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full blur-2xl bg-white/15 animate-pulse-glow" />
               <Image
                 src="/brand/logo-3-n10kcaballero.webp"
                 alt="N10K Caballero"
                 width={300}
                 height={449}
-                className="h-12 w-auto object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.15)]"
+                className="h-12 w-auto object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.15)] relative z-10"
               />
+            </div>
+            {/* Typewriter tagline */}
+            <div className="flex items-center h-5 mb-3">
+              <span className="text-white/80 text-xs font-montserrat-extrabold tracking-[0.3em] uppercase">
+                {displayedText}
+              </span>
+              <span className="animate-cursor-blink text-white/80 text-xs font-montserrat-extrabold ml-0.5">|</span>
             </div>
             <p className="text-white/70 text-sm leading-relaxed mb-4">
               Ropa masculina urbana y deportiva. Streetwear con actitud.

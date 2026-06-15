@@ -4,7 +4,7 @@ import { useCartStore, Product } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { X, ShoppingBag, Heart, Minus, Plus, ChevronLeft, ChevronRight, Play, Ruler, Share2, Link2, MessageCircle } from 'lucide-react';
+import { X, ShoppingBag, Heart, Minus, Plus, ChevronLeft, ChevronRight, Play, Ruler, Share2, Link2, MessageCircle, ZoomIn, Bell, Send, Star } from 'lucide-react';
 import SizeGuide from '@/components/n10k/SizeGuide';
 import ProductReviews from '@/components/n10k/ProductReviews';
 
@@ -35,6 +35,17 @@ export default function ProductDetail() {
   const [openedProductId, setOpenedProductId] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const shareRef = useRef<HTMLDivElement>(null);
+  // Stock notification state
+  const [notifySize, setNotifySize] = useState<string | null>(null);
+  const [notifyEmail, setNotifyEmail] = useState('');
+  const [notifySubmitting, setNotifySubmitting] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [lightboxZoom, setLightboxZoom] = useState(1);
+  const [lightboxPanning, setLightboxPanning] = useState(false);
+  const lightboxPanStart = useRef({ x: 0, y: 0 });
+  const lightboxOffset = useRef({ x: 0, y: 0 });
+  const lastTapRef = useRef(0);
 
   // Computed defaults — first size and first color (or preselected)
   const defaultSize = selectedProduct?.sizes[0] || '';
@@ -80,6 +91,10 @@ export default function ProductDetail() {
       setActiveSlideIndex(0);
       setShowDescription(false);
       setShareOpen(false);
+      setLightboxOpen(false);
+      setLightboxZoom(1);
+      setNotifySize(null);
+      setNotifyEmail('');
     }
   }
 
@@ -169,14 +184,60 @@ export default function ProductDetail() {
     setShareOpen(false);
   }, [selectedProduct]);
 
-  // Related products (same category, excluding current product)
+  // Related products — enhanced recommendation engine
   const products = useCartStore((state) => state.products);
-  const relatedProducts = useMemo(() => {
+  const recommendedProducts = useMemo(() => {
     if (!selectedProduct) return [];
-    return products
-      .filter((p) => p.category === selectedProduct.category && p.id !== selectedProduct.id)
-      .slice(0, 3);
+    // Same category first (excluding current product)
+    const sameCategory = products
+      .filter((p) => p.category === selectedProduct.category && p.id !== selectedProduct.id);
+    // Best sellers from other categories (excluding current product and already in sameCategory)
+    const sameCategoryIds = new Set(sameCategory.map((p) => p.id));
+    const bestSellers = products
+      .filter((p) => p.isBestSeller && p.id !== selectedProduct.id && !sameCategoryIds.has(p.id));
+    // Fill: same category first, then best sellers, up to 6
+    const combined = [...sameCategory, ...bestSellers].slice(0, 6);
+    return combined;
   }, [products, selectedProduct]);
+
+  // Out-of-stock sizes for the current product
+  const outOfStockSizes = useMemo(() => {
+    if (!selectedProduct) return new Set<string>();
+    return new Set(selectedProduct.outOfStock || []);
+  }, [selectedProduct]);
+
+  const isSizeOutOfStock = (size: string) => outOfStockSizes.has(size);
+
+  // Handle notify me submission
+  const handleNotifySubmit = useCallback(() => {
+    if (!notifyEmail || !notifySize || !selectedProduct) return;
+    setNotifySubmitting(true);
+    // Simulate API call
+    setTimeout(() => {
+      toast({ title: 'Te notificaremos cuando esté disponible', description: `${selectedProduct.name} — Talla ${notifySize}` });
+      setNotifyEmail('');
+      setNotifySize(null);
+      setNotifySubmitting(false);
+    }, 800);
+  }, [notifyEmail, notifySize, selectedProduct]);
+
+  // Helper: render star rating
+  const renderStars = (rating?: number) => {
+    if (!rating || rating <= 0) return null;
+    const full = Math.floor(rating);
+    const half = rating % 1 >= 0.5;
+    return (
+      <div className="flex items-center gap-0.5">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Star
+            key={i}
+            className={`h-3 w-3 ${i < full ? 'text-[#E30613] fill-[#E30613]' : i === full && half ? 'text-[#E30613] fill-[#E30613]/50' : 'text-white/20'}`}
+          />
+        ))}
+        <span className="text-[10px] text-white/40 ml-1">{rating.toFixed(1)}</span>
+      </div>
+    );
+  };
 
   // Long press handlers for description overlay
   const handleTouchStart = useCallback(() => {
@@ -236,6 +297,24 @@ export default function ProductDetail() {
   // Keyboard navigation for gallery
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (!selectedProduct || !isDetailOpen) return;
+    // Lightbox escape
+    if (e.key === 'Escape' && lightboxOpen) {
+      setLightboxOpen(false);
+      setLightboxZoom(1);
+      return;
+    }
+    // Lightbox navigation
+    if (lightboxOpen) {
+      const imgCount = currentImages.length;
+      if (e.key === 'ArrowLeft') {
+        setLightboxIndex((prev) => (prev > 0 ? prev - 1 : imgCount - 1));
+        setLightboxZoom(1);
+      } else if (e.key === 'ArrowRight') {
+        setLightboxIndex((prev) => (prev < imgCount - 1 ? prev + 1 : 0));
+        setLightboxZoom(1);
+      }
+      return;
+    }
     if (totalSlides <= 1) return;
     const maxIdx = totalSlides - 1;
     if (e.key === 'ArrowLeft') {
@@ -243,12 +322,41 @@ export default function ProductDetail() {
     } else if (e.key === 'ArrowRight') {
       setActiveSlideIndex((prev) => (prev < maxIdx ? prev + 1 : 0));
     }
-  }, [selectedProduct, isDetailOpen, totalSlides]);
+  }, [selectedProduct, isDetailOpen, lightboxOpen, currentImages.length, totalSlides]);
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
+
+  // Open lightbox at current image
+  const openLightbox = useCallback((idx?: number) => {
+    setLightboxIndex(idx ?? activeSlideIndex);
+    setLightboxOpen(true);
+    setLightboxZoom(1);
+  }, [activeSlideIndex]);
+
+  // Double-tap zoom for mobile
+  const handleDoubleTap = useCallback(() => {
+    const now = Date.now();
+    const lastTap = lastTapRef.current;
+    if (now - lastTap < 300) {
+      setLightboxZoom((prev) => (prev > 1 ? 1 : 2.5));
+    }
+    lastTapRef.current = now;
+  }, []);
+
+  // Lightbox navigation
+  const navigateLightbox = useCallback((direction: 'prev' | 'next') => {
+    const imgCount = currentImages.length;
+    if (imgCount <= 1) return;
+    setLightboxZoom(1);
+    if (direction === 'prev') {
+      setLightboxIndex((prev) => (prev > 0 ? prev - 1 : imgCount - 1));
+    } else {
+      setLightboxIndex((prev) => (prev < imgCount - 1 ? prev + 1 : 0));
+    }
+  }, [currentImages.length]);
 
   if (!selectedProduct) return null;
 
@@ -399,20 +507,62 @@ export default function ProductDetail() {
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {selectedProduct.sizes.map((size) => (
-                <button
-                  key={size}
-                  className={`min-w-[36px] h-9 px-2.5 text-xs font-bold uppercase rounded-lg transition-all duration-300 cursor-pointer ${
-                    selectedSize === size
-                      ? 'bg-[#E30613] text-white border-[#E30613] shadow-lg shadow-[#E30613]/20'
-                      : 'bg-transparent text-gray-400 border border-white/20 hover:border-[#E30613] hover:text-white'
-                  }`}
-                  onClick={() => setUserSelectedSize(size)}
-                >
-                  {size}
-                </button>
-              ))}
+              {selectedProduct.sizes.map((size) => {
+                const isOOS = isSizeOutOfStock(size);
+                const isSelected = selectedSize === size;
+                return (
+                  <button
+                    key={size}
+                    className={`relative min-w-[36px] h-9 px-2.5 text-xs font-bold uppercase rounded-lg transition-all duration-300 cursor-pointer ${
+                      isOOS
+                        ? 'bg-transparent text-white/20 border border-white/10 line-through opacity-60'
+                        : isSelected
+                          ? 'bg-[#E30613] text-white border-[#E30613] shadow-lg shadow-[#E30613]/20'
+                          : 'bg-transparent text-gray-400 border border-white/20 hover:border-[#E30613] hover:text-white'
+                    }`}
+                    onClick={() => {
+                      if (isOOS) {
+                        setNotifySize(size);
+                        return;
+                      }
+                      setUserSelectedSize(size);
+                      setNotifySize(null);
+                    }}
+                  >
+                    {size}
+                    {isOOS && (
+                      <span className="absolute -top-1.5 -right-1.5 text-[7px] bg-white/10 text-white/40 px-1 rounded font-normal leading-none">Agotado</span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
+            {/* Notify me section - Mobile */}
+            {notifySize && (
+              <div className="mt-3 p-3 bg-[#1A1A1A] border border-white/10 rounded-xl animate-in slide-in-from-top-2 duration-300">
+                <div className="flex items-center gap-2 mb-2">
+                  <Bell className="h-4 w-4 text-[#E30613]" />
+                  <span className="text-xs text-white font-bold">Notificarme — Talla {notifySize}</span>
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    placeholder="tu@email.com"
+                    value={notifyEmail}
+                    onChange={(e) => setNotifyEmail(e.target.value)}
+                    className="flex-1 h-8 px-2.5 bg-white/5 border border-white/10 rounded-lg text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-[#E30613]/50"
+                  />
+                  <button
+                    onClick={handleNotifySubmit}
+                    disabled={!notifyEmail || notifySubmitting}
+                    className="h-8 px-3 bg-[#E30613] text-white text-xs font-bold rounded-lg hover:bg-[#ff2d34] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer"
+                  >
+                    <Send className="h-3 w-3" />
+                    Enviar
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Quantity + Subtotal */}
@@ -477,8 +627,18 @@ export default function ProductDetail() {
                   key={`main-${selectedColor}-${activeSlideIndex}`}
                   src={currentImages[activeSlideIndex] || currentImages[0]}
                   alt={`${selectedProduct.name} ${selectedColor} - imagen ${activeSlideIndex + 1}`}
-                  className="w-full h-full object-contain transition-transform duration-700 ease-out pointer-events-none"
+                  className="w-full h-full object-contain transition-transform duration-700 ease-out cursor-zoom-in"
+                  onClick={() => openLightbox()}
                 />
+              )}
+
+              {/* Zoom indicator - mobile */}
+              {!showingVideo && (
+                <div className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-10 sm:hidden">
+                  <div className="w-8 h-8 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white/60 pointer-events-none">
+                    <ZoomIn className="h-4 w-4" />
+                  </div>
+                </div>
               )}
 
               {/* Description overlay — gradient from bottom to top, appears on long press */}
@@ -588,16 +748,16 @@ export default function ProductDetail() {
           </div>
 
           {/* Customers Also Viewed - Mobile */}
-          {relatedProducts.length > 0 && (
+          {recommendedProducts.length > 0 && (
             <div className="px-5 py-4 bg-[#0A0A0A] border-t border-white/5">
               <p className="text-xs font-montserrat-bold text-white/60 tracking-[0.12em] uppercase mb-3">
-                Clientes también vieron
+                Porque te puede interesar
               </p>
-              <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
-                {relatedProducts.map((rp) => (
+              <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent snap-x snap-mandatory">
+                {recommendedProducts.map((rp) => (
                   <button
                     key={rp.id}
-                    className="flex-shrink-0 w-28 text-left cursor-pointer group"
+                    className="flex-shrink-0 w-28 text-left cursor-pointer group snap-start"
                     onClick={() => {
                       setSelectedProduct(rp);
                       setPreselectedColor(null);
@@ -614,6 +774,7 @@ export default function ProductDetail() {
                     <p className="text-white text-[10px] font-montserrat-bold truncate mt-1.5 group-hover:text-[#E30613] transition-colors">
                       {rp.name}
                     </p>
+                    {renderStars(rp.rating)}
                     <p className="text-[#E30613] text-[11px] font-montserrat-extrabold">
                       ${rp.price.toFixed(2)}
                     </p>
@@ -778,20 +939,62 @@ export default function ProductDetail() {
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
-                {selectedProduct.sizes.map((size) => (
-                  <button
-                    key={size}
-                    className={`min-w-[40px] h-10 px-3 text-sm font-bold uppercase rounded-xl transition-all duration-300 cursor-pointer ${
-                      selectedSize === size
-                        ? 'bg-[#E30613] text-white border-[#E30613] shadow-lg shadow-[#E30613]/20'
-                        : 'bg-transparent text-gray-400 border border-white/20 hover:border-[#E30613] hover:text-white'
-                    }`}
-                    onClick={() => setUserSelectedSize(size)}
-                  >
-                    {size}
-                  </button>
-                ))}
+                {selectedProduct.sizes.map((size) => {
+                  const isOOS = isSizeOutOfStock(size);
+                  const isSelected = selectedSize === size;
+                  return (
+                    <button
+                      key={size}
+                      className={`relative min-w-[40px] h-10 px-3 text-sm font-bold uppercase rounded-xl transition-all duration-300 cursor-pointer ${
+                        isOOS
+                          ? 'bg-transparent text-white/20 border border-white/10 line-through opacity-60'
+                          : isSelected
+                            ? 'bg-[#E30613] text-white border-[#E30613] shadow-lg shadow-[#E30613]/20'
+                            : 'bg-transparent text-gray-400 border border-white/20 hover:border-[#E30613] hover:text-white'
+                      }`}
+                      onClick={() => {
+                        if (isOOS) {
+                          setNotifySize(size);
+                          return;
+                        }
+                        setUserSelectedSize(size);
+                        setNotifySize(null);
+                      }}
+                    >
+                      {size}
+                      {isOOS && (
+                        <span className="absolute -top-2 -right-2 text-[8px] bg-white/10 text-white/40 px-1 rounded font-normal leading-none">Agotado</span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
+              {/* Notify me section - Desktop */}
+              {notifySize && (
+                <div className="mt-3 p-3 bg-[#1A1A1A] border border-white/10 rounded-xl animate-in slide-in-from-top-2 duration-300">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Bell className="h-4 w-4 text-[#E30613]" />
+                    <span className="text-xs text-white font-bold">Notificarme — Talla {notifySize}</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="email"
+                      placeholder="tu@email.com"
+                      value={notifyEmail}
+                      onChange={(e) => setNotifyEmail(e.target.value)}
+                      className="flex-1 h-9 px-3 bg-white/5 border border-white/10 rounded-lg text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#E30613]/50"
+                    />
+                    <button
+                      onClick={handleNotifySubmit}
+                      disabled={!notifyEmail || notifySubmitting}
+                      className="h-9 px-4 bg-[#E30613] text-white text-sm font-bold rounded-lg hover:bg-[#ff2d34] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      Enviar
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Quantity + Subtotal */}
@@ -852,8 +1055,18 @@ export default function ProductDetail() {
                   key={`main-${selectedColor}-${activeSlideIndex}`}
                   src={currentImages[activeSlideIndex] || currentImages[0]}
                   alt={`${selectedProduct.name} ${selectedColor} - imagen ${activeSlideIndex + 1}`}
-                  className="w-full h-full object-contain transition-transform duration-700 ease-out"
+                  className="w-full h-full object-contain transition-transform duration-700 ease-out cursor-zoom-in hidden md:block"
+                  onClick={() => openLightbox()}
                 />
+              )}
+
+              {/* Zoom hint icon - desktop */}
+              {!showingVideo && (
+                <div className="absolute top-3 right-3 z-10 hidden md:block opacity-0 group-hover:opacity-60 transition-opacity duration-300 pointer-events-none">
+                  <div className="w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white">
+                    <ZoomIn className="h-4 w-4" />
+                  </div>
+                </div>
               )}
 
               {/* Navigation arrows */}
@@ -946,16 +1159,16 @@ export default function ProductDetail() {
         </div>
 
         {/* Customers Also Viewed - Desktop */}
-        {relatedProducts.length > 0 && (
+        {recommendedProducts.length > 0 && (
           <div className="hidden md:block border-t border-white/5 bg-[#0A0A0A] px-6 md:px-8 py-5">
             <p className="text-xs font-montserrat-bold text-white/60 tracking-[0.12em] uppercase mb-3">
-              Clientes también vieron
+              Porque te puede interesar
             </p>
-            <div className="flex gap-4">
-              {relatedProducts.map((rp) => (
+            <div className="flex gap-4 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+              {recommendedProducts.map((rp) => (
                 <button
                   key={rp.id}
-                  className="flex-1 max-w-[180px] text-left cursor-pointer group"
+                  className="flex-shrink-0 max-w-[180px] text-left cursor-pointer group"
                   onClick={() => {
                     setSelectedProduct(rp);
                     setPreselectedColor(null);
@@ -972,6 +1185,7 @@ export default function ProductDetail() {
                   <p className="text-white text-xs font-montserrat-bold truncate mt-2 group-hover:text-[#E30613] transition-colors">
                     {rp.name}
                   </p>
+                  {renderStars(rp.rating)}
                   <p className="text-[#E30613] text-sm font-montserrat-extrabold">
                     ${rp.price.toFixed(2)}
                   </p>
@@ -984,6 +1198,92 @@ export default function ProductDetail() {
 
       {/* Size Guide Modal */}
       <SizeGuide isOpen={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} />
+
+      {/* Image Lightbox */}
+      {lightboxOpen && currentImages.length > 0 && (
+        <div
+          className="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center animate-lightbox-in"
+          onClick={() => { setLightboxOpen(false); setLightboxZoom(1); }}
+          role="dialog"
+          aria-label="Visor de imágenes"
+          aria-modal="true"
+        >
+          {/* Close button */}
+          <button
+            className="absolute top-4 right-4 z-10 w-11 h-11 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/20 transition-all duration-300 cursor-pointer"
+            onClick={(e) => { e.stopPropagation(); setLightboxOpen(false); setLightboxZoom(1); }}
+            aria-label="Cerrar visor"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          {/* Image counter */}
+          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 bg-black/50 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full z-10">
+            {lightboxIndex + 1} / {currentImages.length}
+          </div>
+
+          {/* Left arrow */}
+          {currentImages.length > 1 && (
+            <button
+              className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/10 backdrop-blur-sm text-white flex items-center justify-center hover:bg-[#E30613]/70 transition-all duration-300 cursor-pointer"
+              onClick={(e) => { e.stopPropagation(); navigateLightbox('prev'); }}
+              aria-label="Imagen anterior"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+          )}
+
+          {/* Right arrow */}
+          {currentImages.length > 1 && (
+            <button
+              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/10 backdrop-blur-sm text-white flex items-center justify-center hover:bg-[#E30613]/70 transition-all duration-300 cursor-pointer"
+              onClick={(e) => { e.stopPropagation(); navigateLightbox('next'); }}
+              aria-label="Siguiente imagen"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          )}
+
+          {/* Main lightbox image */}
+          <div
+            className="relative max-w-[90vw] max-h-[85vh] flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+            onTouchEnd={handleDoubleTap}
+          >
+            <img
+              key={`lightbox-${selectedColor}-${lightboxIndex}`}
+              src={currentImages[lightboxIndex] || currentImages[0]}
+              alt={`${selectedProduct.name} ${selectedColor} - imagen ${lightboxIndex + 1}`}
+              className="max-w-full max-h-[85vh] object-contain transition-transform duration-300 ease-out select-none"
+              style={{
+                transform: `scale(${lightboxZoom})`,
+                transformOrigin: 'center center',
+              }}
+              draggable={false}
+            />
+          </div>
+
+          {/* Thumbnail strip at bottom */}
+          {currentImages.length > 1 && (
+            <div className="absolute bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+              {currentImages.map((img, idx) => (
+                <button
+                  key={`lb-thumb-${idx}`}
+                  className={`relative flex-shrink-0 w-10 h-12 sm:w-12 sm:h-15 rounded-lg overflow-hidden transition-all duration-300 cursor-pointer ${
+                    lightboxIndex === idx
+                      ? 'ring-2 ring-[#E30613] scale-110 shadow-lg shadow-[#E30613]/30'
+                      : 'ring-1 ring-white/20 opacity-50 hover:opacity-100 hover:ring-white/40'
+                  }`}
+                  onClick={(e) => { e.stopPropagation(); setLightboxIndex(idx); setLightboxZoom(1); }}
+                  aria-label={`Ir a imagen ${idx + 1}`}
+                >
+                  <img src={img} alt={`Miniatura ${idx + 1}`} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </Dialog>
   );
 }

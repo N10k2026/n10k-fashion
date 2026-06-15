@@ -12,12 +12,16 @@ export interface Product {
   /** Images grouped by color name. Key = color name, Value = array of image paths */
   colorImages?: Record<string, string[]>;
   sizes: string[];
+  /** Sizes that are currently out of stock */
+  outOfStock?: string[];
   colors: { name: string; hex: string }[];
   description: string;
   isNew?: boolean;
   isBestSeller?: boolean;
   /** Product video URL for hover/preview playback */
   video?: string;
+  /** Average rating (1–5), used for recommendations */
+  rating?: number;
 }
 
 export interface CartItem {

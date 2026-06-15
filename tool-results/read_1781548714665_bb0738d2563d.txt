@@ -1,0 +1,1152 @@
+     1→'use client';
+     2→
+     3→import { useCartStore, Product } from '@/lib/store';
+     4→import { Button } from '@/components/ui/button';
+     5→import { Badge } from '@/components/ui/badge';
+     6→import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+     7→import { X, ShoppingBag, Heart, Minus, Plus, ChevronLeft, ChevronRight, Play, Ruler, Share2, Link2, MessageCircle, ZoomIn } from 'lucide-react';
+     8→import SizeGuide from '@/components/n10k/SizeGuide';
+     9→import ProductReviews from '@/components/n10k/ProductReviews';
+    10→
+    11→import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+    12→import { toast } from '@/hooks/use-toast';
+    13→
+    14→export default function ProductDetail() {
+    15→  const isDetailOpen = useCartStore((state) => state.isDetailOpen);
+    16→  const setDetailOpen = useCartStore((state) => state.setDetailOpen);
+    17→  const selectedProduct = useCartStore((state) => state.selectedProduct);
+    18→  const preselectedColor = useCartStore((state) => state.preselectedColor);
+    19→  const addItem = useCartStore((state) => state.addItem);
+    20→  const toggleWishlistItem = useCartStore((state) => state.toggleWishlistItem);
+    21→  const wishlist = useCartStore((state) => state.wishlist);
+    22→  const addRecentlyViewed = useCartStore((state) => state.addRecentlyViewed);
+    23→  // Track whether the user has manually changed size/color (overrides defaults)
+    24→  const [userSelectedSize, setUserSelectedSize] = useState<string | null>(null);
+    25→  const [userSelectedColor, setUserSelectedColor] = useState<string | null>(null);
+    26→  const [quantity, setQuantity] = useState(1);
+    27→  const [heartAnimating, setHeartAnimating] = useState(false);
+    28→  // activeSlideIndex: -1 = video, 0+ = image index in currentImages
+    29→  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+    30→  const [showDescription, setShowDescription] = useState(false);
+    31→  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+    32→  const detailVideoRef = useRef<HTMLVideoElement>(null);
+    33→  const detailVideoRefMobile = useRef<HTMLVideoElement>(null);
+    34→  const longPressTimer = useRef<NodeJS.Timeout | null>(null);
+    35→  const [openedProductId, setOpenedProductId] = useState<string | null>(null);
+    36→  const [shareOpen, setShareOpen] = useState(false);
+    37→  const shareRef = useRef<HTMLDivElement>(null);
+    38→  const [lightboxOpen, setLightboxOpen] = useState(false);
+    39→  const [lightboxIndex, setLightboxIndex] = useState(0);
+    40→  const [lightboxZoom, setLightboxZoom] = useState(1);
+    41→  const [lightboxPanning, setLightboxPanning] = useState(false);
+    42→  const lightboxPanStart = useRef({ x: 0, y: 0 });
+    43→  const lightboxOffset = useRef({ x: 0, y: 0 });
+    44→  const lastTapRef = useRef(0);
+    45→
+    46→  // Computed defaults — first size and first color (or preselected)
+    47→  const defaultSize = selectedProduct?.sizes[0] || '';
+    48→  const defaultColor = preselectedColor || selectedProduct?.colors[0].name || '';
+    49→
+    50→  // Final selected values: user choice > default
+    51→  const selectedSize = userSelectedSize ?? defaultSize;
+    52→  const selectedColor = userSelectedColor ?? defaultColor;
+    53→
+    54→  // Whether current product has a video
+    55→  const hasVideo = !!selectedProduct?.video;
+    56→  // Video slide index = number of images (last position)
+    57→  const videoSlideIndex = useMemo(() => {
+    58→    if (!selectedProduct) return -1;
+    59→    const imgCount = selectedProduct.colorImages && selectedColor && selectedProduct.colorImages[selectedColor]
+    60→      ? selectedProduct.colorImages[selectedColor].length
+    61→      : (selectedProduct.images.length > 0 ? selectedProduct.images.length : 1);
+    62→    return imgCount; // video is at the end
+    63→  }, [selectedProduct, selectedColor]);
+    64→  // Whether we are currently showing the video slide
+    65→  const showingVideo = hasVideo && activeSlideIndex === videoSlideIndex;
+    66→
+    67→  // Total slides: images + video (if exists)
+    68→  const totalSlides = useMemo(() => {
+    69→    const imgCount = selectedProduct ? (
+    70→      selectedProduct.colorImages && selectedColor && selectedProduct.colorImages[selectedColor]
+    71→        ? selectedProduct.colorImages[selectedColor].length
+    72→        : (selectedProduct.images.length > 0 ? selectedProduct.images.length : 1)
+    73→    ) : 0;
+    74→    return imgCount + (hasVideo ? 1 : 0);
+    75→  }, [selectedProduct, selectedColor, hasVideo]);
+    76→
+    77→  // Reset user selections when a new product dialog opens
+    78→  const currentProductId = isDetailOpen ? selectedProduct?.id ?? null : null;
+    79→  if (currentProductId !== openedProductId) {
+    80→    setOpenedProductId(currentProductId);
+    81→    if (currentProductId !== null) {
+    82→      setUserSelectedSize(null);
+    83→      setUserSelectedColor(null);
+    84→      setQuantity(1);
+    85→      setHeartAnimating(false);
+    86→      // Start at first image
+    87→      setActiveSlideIndex(0);
+    88→      setShowDescription(false);
+    89→      setShareOpen(false);
+    90→      setLightboxOpen(false);
+    91→      setLightboxZoom(1);
+    92→    }
+    93→  }
+    94→
+    95→  // Track recently viewed (must be in useEffect to avoid setState-during-render warning)
+    96→  useEffect(() => {
+    97→    if (currentProductId) {
+    98→      addRecentlyViewed(currentProductId);
+    99→    }
+   100→  }, [currentProductId, addRecentlyViewed]);
+   101→
+   102→  // Auto-play video when video slide is active, pause when switching away
+   103→  useEffect(() => {
+   104→    if (showingVideo && isDetailOpen) {
+   105→      const timer = setTimeout(() => {
+   106→        const videoEl = detailVideoRef.current;
+   107→        const videoElMobile = detailVideoRefMobile.current;
+   108→        if (videoEl) videoEl.play().catch(() => {});
+   109→        if (videoElMobile) videoElMobile.play().catch(() => {});
+   110→      }, 100);
+   111→      return () => {
+   112→        clearTimeout(timer);
+   113→        const videoEl = detailVideoRef.current;
+   114→        const videoElMobile = detailVideoRefMobile.current;
+   115→        if (videoEl) { videoEl.pause(); videoEl.currentTime = 0; }
+   116→        if (videoElMobile) { videoElMobile.pause(); videoElMobile.currentTime = 0; }
+   117→      };
+   118→    } else {
+   119→      // Pause videos when not on video slide
+   120→      const videoEl = detailVideoRef.current;
+   121→      const videoElMobile = detailVideoRefMobile.current;
+   122→      if (videoEl) { videoEl.pause(); }
+   123→      if (videoElMobile) { videoElMobile.pause(); }
+   124→    }
+   125→  }, [showingVideo, isDetailOpen]);
+   126→
+   127→  const handleAddToCart = useCallback(() => {
+   128→    if (!selectedProduct || !selectedSize || !selectedColor) return;
+   129→    addItem({
+   130→      product: selectedProduct,
+   131→      quantity,
+   132→      selectedSize,
+   133→      selectedColor,
+   134→    });
+   135→    toast({
+   136→      title: 'Agregado al carrito',
+   137→      description: `${selectedProduct.name} — ${selectedColor}`,
+   138→    });
+   139→    setDetailOpen(false);
+   140→  }, [selectedProduct, selectedSize, selectedColor, quantity, addItem, setDetailOpen]);
+   141→
+   142→  // Close share dropdown on click outside
+   143→  useEffect(() => {
+   144→    if (!shareOpen) return;
+   145→    const handleClickOutside = (e: MouseEvent) => {
+   146→      if (shareRef.current && !shareRef.current.contains(e.target as Node)) {
+   147→        setShareOpen(false);
+   148→      }
+   149→    };
+   150→    document.addEventListener('mousedown', handleClickOutside);
+   151→    return () => document.removeEventListener('mousedown', handleClickOutside);
+   152→  }, [shareOpen]);
+   153→
+   154→  const handleCopyLink = useCallback(async () => {
+   155→    const url = window.location.href;
+   156→    try {
+   157→      await navigator.clipboard.writeText(url);
+   158→      toast({ title: 'Enlace copiado', description: 'El enlace del producto se copió al portapapeles' });
+   159→    } catch {
+   160→      toast({ title: 'Error', description: 'No se pudo copiar el enlace' });
+   161→    }
+   162→    setShareOpen(false);
+   163→  }, []);
+   164→
+   165→  const handleShareWhatsApp = useCallback(() => {
+   166→    if (!selectedProduct) return;
+   167→    const url = window.location.href;
+   168→    const text = `¡Mira este producto de N10K! ${selectedProduct.name} - $${selectedProduct.price.toFixed(2)}`;
+   169→    window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank');
+   170→    setShareOpen(false);
+   171→  }, [selectedProduct]);
+   172→
+   173→  const handleShareTwitter = useCallback(() => {
+   174→    if (!selectedProduct) return;
+   175→    const url = window.location.href;
+   176→    const text = `¡Mira esto de N10K! ${selectedProduct.name}`;
+   177→    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
+   178→    setShareOpen(false);
+   179→  }, [selectedProduct]);
+   180→
+   181→  // Related products (same category, excluding current product)
+   182→  const products = useCartStore((state) => state.products);
+   183→  const relatedProducts = useMemo(() => {
+   184→    if (!selectedProduct) return [];
+   185→    return products
+   186→      .filter((p) => p.category === selectedProduct.category && p.id !== selectedProduct.id)
+   187→      .slice(0, 3);
+   188→  }, [products, selectedProduct]);
+   189→
+   190→  // Long press handlers for description overlay
+   191→  const handleTouchStart = useCallback(() => {
+   192→    longPressTimer.current = setTimeout(() => {
+   193→      setShowDescription(true);
+   194→    }, 400);
+   195→  }, []);
+   196→
+   197→  const handleTouchEnd = useCallback(() => {
+   198→    if (longPressTimer.current) {
+   199→      clearTimeout(longPressTimer.current);
+   200→      longPressTimer.current = null;
+   201→    }
+   202→    setShowDescription(false);
+   203→  }, []);
+   204→
+   205→  const handleMouseDown = useCallback(() => {
+   206→    longPressTimer.current = setTimeout(() => {
+   207→      setShowDescription(true);
+   208→    }, 400);
+   209→  }, []);
+   210→
+   211→  const handleMouseUp = useCallback(() => {
+   212→    if (longPressTimer.current) {
+   213→      clearTimeout(longPressTimer.current);
+   214→      longPressTimer.current = null;
+   215→    }
+   216→    setShowDescription(false);
+   217→  }, []);
+   218→
+   219→  // Get images for the currently selected color
+   220→  const currentImages = useMemo(() => {
+   221→    if (!selectedProduct) return [];
+   222→    if (selectedProduct.colorImages && selectedColor && selectedProduct.colorImages[selectedColor]) {
+   223→      return selectedProduct.colorImages[selectedColor];
+   224→    }
+   225→    return selectedProduct.images.length > 0 ? selectedProduct.images : [selectedProduct.image];
+   226→  }, [selectedProduct, selectedColor]);
+   227→
+   228→  // Reset slide index when color changes — go to first image
+   229→  const handleColorChange = (color: string) => {
+   230→    setUserSelectedColor(color);
+   231→    setActiveSlideIndex(0); // First image (not video)
+   232→  };
+   233→
+   234→  // Navigate between slides (images + video at the end)
+   235→  const navigateSlide = (direction: 'prev' | 'next') => {
+   236→    if (totalSlides <= 1) return;
+   237→    const maxIdx = totalSlides - 1;
+   238→    if (direction === 'prev') {
+   239→      setActiveSlideIndex((prev) => (prev > 0 ? prev - 1 : maxIdx));
+   240→    } else {
+   241→      setActiveSlideIndex((prev) => (prev < maxIdx ? prev + 1 : 0));
+   242→    }
+   243→  };
+   244→
+   245→  // Keyboard navigation for gallery
+   246→  const handleKeyDown = useCallback((e: KeyboardEvent) => {
+   247→    if (!selectedProduct || !isDetailOpen) return;
+   248→    // Lightbox escape
+   249→    if (e.key === 'Escape' && lightboxOpen) {
+   250→      setLightboxOpen(false);
+   251→      setLightboxZoom(1);
+   252→      return;
+   253→    }
+   254→    // Lightbox navigation
+   255→    if (lightboxOpen) {
+   256→      const imgCount = currentImages.length;
+   257→      if (e.key === 'ArrowLeft') {
+   258→        setLightboxIndex((prev) => (prev > 0 ? prev - 1 : imgCount - 1));
+   259→        setLightboxZoom(1);
+   260→      } else if (e.key === 'ArrowRight') {
+   261→        setLightboxIndex((prev) => (prev < imgCount - 1 ? prev + 1 : 0));
+   262→        setLightboxZoom(1);
+   263→      }
+   264→      return;
+   265→    }
+   266→    if (totalSlides <= 1) return;
+   267→    const maxIdx = totalSlides - 1;
+   268→    if (e.key === 'ArrowLeft') {
+   269→      setActiveSlideIndex((prev) => (prev > 0 ? prev - 1 : maxIdx));
+   270→    } else if (e.key === 'ArrowRight') {
+   271→      setActiveSlideIndex((prev) => (prev < maxIdx ? prev + 1 : 0));
+   272→    }
+   273→  }, [selectedProduct, isDetailOpen, lightboxOpen, currentImages.length, totalSlides]);
+   274→
+   275→  useEffect(() => {
+   276→    window.addEventListener('keydown', handleKeyDown);
+   277→    return () => window.removeEventListener('keydown', handleKeyDown);
+   278→  }, [handleKeyDown]);
+   279→
+   280→  // Open lightbox at current image
+   281→  const openLightbox = useCallback((idx?: number) => {
+   282→    setLightboxIndex(idx ?? activeSlideIndex);
+   283→    setLightboxOpen(true);
+   284→    setLightboxZoom(1);
+   285→  }, [activeSlideIndex]);
+   286→
+   287→  // Double-tap zoom for mobile
+   288→  const handleDoubleTap = useCallback(() => {
+   289→    const now = Date.now();
+   290→    const lastTap = lastTapRef.current;
+   291→    if (now - lastTap < 300) {
+   292→      setLightboxZoom((prev) => (prev > 1 ? 1 : 2.5));
+   293→    }
+   294→    lastTapRef.current = now;
+   295→  }, []);
+   296→
+   297→  // Lightbox navigation
+   298→  const navigateLightbox = useCallback((direction: 'prev' | 'next') => {
+   299→    const imgCount = currentImages.length;
+   300→    if (imgCount <= 1) return;
+   301→    setLightboxZoom(1);
+   302→    if (direction === 'prev') {
+   303→      setLightboxIndex((prev) => (prev > 0 ? prev - 1 : imgCount - 1));
+   304→    } else {
+   305→      setLightboxIndex((prev) => (prev < imgCount - 1 ? prev + 1 : 0));
+   306→    }
+   307→  }, [currentImages.length]);
+   308→
+   309→  if (!selectedProduct) return null;
+   310→
+   311→  const isWished = selectedProduct ? wishlist.some((w) => w.productId === selectedProduct.id && w.colorName === selectedColor) : false;
+   312→
+   313→  // Current slide position for display (1-based)
+   314→  const currentSlidePosition = activeSlideIndex + 1;
+   315→
+   316→  return (
+   317→    <Dialog open={isDetailOpen} onOpenChange={setDetailOpen}>
+   318→      <DialogContent className="!max-w-6xl !w-[98vw] !h-[95vh] !flex !flex-col bg-[#000000]/98 backdrop-blur-xl border-white/10 !p-0 !gap-0 overflow-hidden rounded-3xl">
+   319→        <DialogTitle className="sr-only">{selectedProduct.name}</DialogTitle>
+   320→        <DialogDescription className="sr-only">{selectedProduct.description}</DialogDescription>
+   321→
+   322→        {/* ===== MOBILE LAYOUT (vertical stack) ===== */}
+   323→        <div className="flex flex-col h-full overflow-y-auto md:hidden [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full">
+   324→          {/* Title + Close + Heart */}
+   325→          <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-2">
+   326→            <div className="flex-1 min-w-0">
+   327→              <p className="text-[#E30613] text-[10px] font-montserrat-bold tracking-[0.15em] uppercase mb-0.5">
+   328→                {selectedProduct.category}
+   329→              </p>
+   330→              <h2 className="text-xl font-montserrat-extrabold text-white tracking-[-0.01em] leading-tight truncate">
+   331→                {selectedProduct.name}
+   332→              </h2>
+   333→            </div>
+   334→            <button
+   335→              className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer ${
+   336→                isWished
+   337→                  ? 'bg-white/5 border border-[#E30613]/40 text-[#E30613] shadow-lg shadow-[#E30613]/30'
+   338→                  : 'bg-white/5 border border-white/10 text-white/40 hover:text-[#E30613] hover:border-[#E30613]/30'
+   339→              }`}
+   340→              onClick={(e) => {
+   341→                e.stopPropagation();
+   342→                const wasWished = isWished;
+   343→                toggleWishlistItem(selectedProduct.id, selectedColor);
+   344→                if (!wasWished) {
+   345→                  toast({ title: 'Agregado a favoritos', description: `Se guardó en tu lista de deseos` });
+   346→                }
+   347→                setHeartAnimating(true);
+   348→                setTimeout(() => setHeartAnimating(false), 700);
+   349→              }}
+   350→              aria-label={isWished ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+   351→            >
+   352→              {heartAnimating && isWished && (
+   353→                <span className="absolute inset-0 rounded-full border-2 border-[#E30613] heart-burst-ring" />
+   354→              )}
+   355→              <Heart className={`h-4 w-4 transition-all duration-300 ${isWished ? 'fill-[#E30613] text-[#E30613]' : ''} ${heartAnimating ? 'heart-animate' : ''}`} />
+   356→            </button>
+   357→            <button
+   358→              onClick={() => setDetailOpen(false)}
+   359→              className="flex-shrink-0 w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/30 transition-all duration-300 cursor-pointer"
+   360→              aria-label="Cerrar"
+   361→            >
+   362→              <X className="h-4 w-4" />
+   363→            </button>
+   364→            {/* Share button - mobile */}
+   365→            <div className="relative" ref={shareRef}>
+   366→              <button
+   367→                className="flex-shrink-0 w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/40 hover:text-[#E30613] hover:border-[#E30613]/30 transition-all duration-300 cursor-pointer"
+   368→                aria-label="Compartir producto"
+   369→                onClick={() => setShareOpen(!shareOpen)}
+   370→              >
+   371→                <Share2 className="h-4 w-4" />
+   372→              </button>
+   373→              {shareOpen && (
+   374→                <div className="absolute right-0 top-full mt-2 bg-[#1A1A1A] border border-white/10 rounded-xl p-2 w-48 z-50 shadow-2xl shadow-black/50">
+   375→                  <button
+   376→                    onClick={() => { handleCopyLink(); setShareOpen(false); }}
+   377→                    className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+   378→                  >
+   379→                    <Link2 className="h-4 w-4" />
+   380→                    Copiar enlace
+   381→                  </button>
+   382→                  <button
+   383→                    onClick={() => { handleShareWhatsApp(); setShareOpen(false); }}
+   384→                    className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+   385→                  >
+   386→                    <MessageCircle className="h-4 w-4 text-green-500" />
+   387→                    WhatsApp
+   388→                  </button>
+   389→                  <button
+   390→                    onClick={() => { handleShareTwitter(); setShareOpen(false); }}
+   391→                    className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+   392→                  >
+   393→                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+   394→                    X (Twitter)
+   395→                  </button>
+   396→                </div>
+   397→              )}
+   398→            </div>
+   399→          </div>
+   400→
+   401→          {/* Price */}
+   402→          <div className="flex items-center gap-3 px-5 pb-3">
+   403→            <span className="text-2xl font-montserrat-extrabold text-white">
+   404→              ${selectedProduct.price.toFixed(2)}
+   405→            </span>
+   406→            {selectedProduct.originalPrice && (
+   407→              <>
+   408→                <span className="text-sm text-gray-500 line-through">
+   409→                  ${selectedProduct.originalPrice.toFixed(2)}
+   410→                </span>
+   411→                <Badge className="bg-[#E30613] text-white rounded-lg font-bold text-[10px]">
+   412→                  -{Math.round(((selectedProduct.originalPrice - selectedProduct.price) / selectedProduct.originalPrice) * 100)}% OFF
+   413→                </Badge>
+   414→              </>
+   415→            )}
+   416→            {selectedProduct.isNew && (
+   417→              <Badge className="bg-[#E30613] text-white font-bold rounded-lg text-[9px] px-2 py-0.5">NUEVO</Badge>
+   418→            )}
+   419→          </div>
+   420→
+   421→          {/* Color Selection */}
+   422→          <div className="px-5 pb-3">
+   423→            <p className="text-xs font-montserrat-bold text-white tracking-[0.06em] mb-1.5">
+   424→              Color: <span className="text-[#E30613]">{selectedColor}</span>
+   425→            </p>
+   426→            <div className="flex gap-2.5">
+   427→              {selectedProduct.colors.map((color) => (
+   428→                <button
+   429→                  key={color.name}
+   430→                  className={`relative w-8 h-8 rounded-full border-2 transition-all duration-300 cursor-pointer ${
+   431→                    selectedColor === color.name
+   432→                      ? 'border-[#E30613] scale-110 shadow-lg shadow-[#E30613]/25'
+   433→                      : 'border-white/20 hover:border-white/50 hover:scale-105'
+   434→                  }`}
+   435→                  style={{ backgroundColor: color.hex }}
+   436→                  onClick={() => handleColorChange(color.name)}
+   437→                  title={color.name}
+   438→                />
+   439→              ))}
+   440→            </div>
+   441→          </div>
+   442→
+   443→          {/* Size Selection */}
+   444→          <div className="px-5 pb-3">
+   445→            <div className="flex items-center justify-between mb-1.5">
+   446→              <p className="text-xs font-montserrat-bold text-white tracking-[0.06em]">
+   447→                Talla: <span className="text-[#E30613]">{selectedSize}</span>
+   448→              </p>
+   449→              <button
+   450→                onClick={() => setSizeGuideOpen(true)}
+   451→                className="flex items-center gap-1 text-[10px] text-gray-500 hover:text-[#E30613] transition-colors font-montserrat-bold tracking-wider uppercase cursor-pointer"
+   452→              >
+   453→                <Ruler className="h-3 w-3" />
+   454→                Guía de tallas
+   455→              </button>
+   456→            </div>
+   457→            <div className="flex flex-wrap gap-2">
+   458→              {selectedProduct.sizes.map((size) => (
+   459→                <button
+   460→                  key={size}
+   461→                  className={`min-w-[36px] h-9 px-2.5 text-xs font-bold uppercase rounded-lg transition-all duration-300 cursor-pointer ${
+   462→                    selectedSize === size
+   463→                      ? 'bg-[#E30613] text-white border-[#E30613] shadow-lg shadow-[#E30613]/20'
+   464→                      : 'bg-transparent text-gray-400 border border-white/20 hover:border-[#E30613] hover:text-white'
+   465→                  }`}
+   466→                  onClick={() => setUserSelectedSize(size)}
+   467→                >
+   468→                  {size}
+   469→                </button>
+   470→              ))}
+   471→            </div>
+   472→          </div>
+   473→
+   474→          {/* Quantity + Subtotal */}
+   475→          <div className="px-5 pb-4">
+   476→            <p className="text-xs font-montserrat-bold text-white tracking-[0.06em] mb-1.5">
+   477→              Cantidad
+   478→            </p>
+   479→            <div className="flex items-center gap-3">
+   480→              <div className="flex items-center border border-white/20 rounded-lg overflow-hidden">
+   481→                <Button
+   482→                  variant="ghost"
+   483→                  size="icon"
+   484→                  className="text-white hover:text-[#E30613] hover:bg-transparent h-9 w-9 cursor-pointer"
+   485→                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
+   486→                  aria-label="Reducir cantidad"
+   487→                >
+   488→                  <Minus className="h-3.5 w-3.5" />
+   489→                </Button>
+   490→                <span className="w-10 text-center text-white font-bold text-sm">
+   491→                  {quantity}
+   492→                </span>
+   493→                <Button
+   494→                  variant="ghost"
+   495→                  size="icon"
+   496→                  className="text-white hover:text-[#E30613] hover:bg-transparent h-9 w-9 cursor-pointer"
+   497→                  onClick={() => setQuantity(quantity + 1)}
+   498→                  aria-label="Aumentar cantidad"
+   499→                >
+   500→                  <Plus className="h-3.5 w-3.5" />
+   501→                </Button>
+   502→              </div>
+   503→              <span className="text-gray-500 text-xs">
+   504→                Subtotal: <span className="text-white font-bold">${(selectedProduct.price * quantity).toFixed(2)}</span>
+   505→              </span>
+   506→            </div>
+   507→          </div>
+   508→
+   509→          {/* Images */}
+   510→          <div className="relative bg-[#0A0A0A]">
+   511→            {/* Main Image with long-press for description */}
+   512→            <div
+   513→              className="relative aspect-[4/5] overflow-hidden select-none"
+   514→              onTouchStart={handleTouchStart}
+   515→              onTouchEnd={handleTouchEnd}
+   516→              onTouchCancel={handleTouchEnd}
+   517→              onMouseDown={handleMouseDown}
+   518→              onMouseUp={handleMouseUp}
+   519→              onMouseLeave={handleMouseUp}
+   520→            >
+   521→              {showingVideo ? (
+   522→                <video
+   523→                  ref={detailVideoRefMobile}
+   524→                  src={selectedProduct.video}
+   525→                  muted
+   526→                  loop
+   527→                  playsInline
+   528→                  autoPlay
+   529→                  className="w-full h-full object-contain"
+   530→                />
+   531→              ) : (
+   532→                <img
+   533→                  key={`main-${selectedColor}-${activeSlideIndex}`}
+   534→                  src={currentImages[activeSlideIndex] || currentImages[0]}
+   535→                  alt={`${selectedProduct.name} ${selectedColor} - imagen ${activeSlideIndex + 1}`}
+   536→                  className="w-full h-full object-contain transition-transform duration-700 ease-out cursor-zoom-in"
+   537→                  onClick={() => openLightbox()}
+   538→                />
+   539→              )}
+   540→
+   541→              {/* Zoom indicator - mobile */}
+   542→              {!showingVideo && (
+   543→                <div className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-10 sm:hidden">
+   544→                  <div className="w-8 h-8 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white/60 pointer-events-none">
+   545→                    <ZoomIn className="h-4 w-4" />
+   546→                  </div>
+   547→                </div>
+   548→              )}
+   549→
+   550→              {/* Description overlay — gradient from bottom to top, appears on long press */}
+   551→              <div
+   552→                className={`absolute inset-x-0 bottom-0 transition-opacity duration-300 pointer-events-none ${
+   553→                  showDescription ? 'opacity-100' : 'opacity-0'
+   554→                }`}
+   555→              >
+   556→                <div className="bg-gradient-to-t from-black/90 via-black/70 to-transparent pt-16 pb-6 px-5">
+   557→                  <p className="text-white text-xs leading-relaxed font-montserrat-medium">
+   558→                    {selectedProduct.description}
+   559→                  </p>
+   560→                </div>
+   561→              </div>
+   562→
+   563→              {/* Navigation arrows */}
+   564→              {totalSlides > 1 && (
+   565→                <>
+   566→                  <button
+   567→                    className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center hover:bg-[#E30613]/80 transition-all duration-300 cursor-pointer z-10"
+   568→                    onClick={() => navigateSlide('prev')}
+   569→                    aria-label="Imagen anterior"
+   570→                  >
+   571→                    <ChevronLeft className="h-4 w-4" />
+   572→                  </button>
+   573→                  <button
+   574→                    className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center hover:bg-[#E30613]/80 transition-all duration-300 cursor-pointer z-10"
+   575→                    onClick={() => navigateSlide('next')}
+   576→                    aria-label="Siguiente imagen"
+   577→                  >
+   578→                    <ChevronRight className="h-4 w-4" />
+   579→                  </button>
+   580→                </>
+   581→              )}
+   582→
+   583→              {/* Slide counter */}
+   584→              {totalSlides > 1 && (
+   585→                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/50 backdrop-blur-sm text-white text-[10px] font-bold px-2.5 py-1 rounded-full z-10">
+   586→                  {currentSlidePosition} / {totalSlides}
+   587→                </div>
+   588→              )}
+   589→            </div>
+   590→
+   591→            {/* Thumbnail strip — always visible, includes video thumbnail */}
+   592→            {totalSlides > 1 && (
+   593→              <div className="flex gap-2 px-3 py-2.5 bg-[#0A0A0A] overflow-x-auto justify-center">
+   594→                {/* Image thumbnails */}
+   595→                {currentImages.map((img, idx) => (
+   596→                  <button
+   597→                    key={`thumb-${selectedColor}-${idx}`}
+   598→                    className={`relative flex-shrink-0 w-12 h-15 rounded-lg overflow-hidden transition-all duration-300 cursor-pointer ${
+   599→                      activeSlideIndex === idx
+   600→                        ? 'ring-2 ring-[#E30613] scale-105 shadow-lg shadow-[#E30613]/20'
+   601→                        : 'ring-1 ring-white/10 opacity-50 hover:opacity-100 hover:ring-white/30'
+   602→                    }`}
+   603→                    onClick={() => setActiveSlideIndex(idx)}
+   604→                  >
+   605→                    <img
+   606→                      src={img}
+   607→                      alt={`Miniatura ${idx + 1}`}
+   608→                      className="w-full h-full object-cover"
+   609→                    />
+   610→                  </button>
+   611→                ))}
+   612→                {/* Video thumbnail — at the end */}
+   613→                {hasVideo && (
+   614→                  <button
+   615→                    key={`thumb-video`}
+   616→                    className={`relative flex-shrink-0 w-12 h-15 rounded-lg overflow-hidden transition-all duration-300 cursor-pointer ${
+   617→                      activeSlideIndex === videoSlideIndex
+   618→                        ? 'ring-2 ring-[#E30613] scale-105 shadow-lg shadow-[#E30613]/20'
+   619→                        : 'ring-1 ring-white/10 opacity-50 hover:opacity-100 hover:ring-white/30'
+   620→                    }`}
+   621→                    onClick={() => setActiveSlideIndex(videoSlideIndex)}
+   622→                    aria-label="Ver video"
+   623→                  >
+   624→                    <img
+   625→                      src={currentImages[0]}
+   626→                      alt="Video"
+   627→                      className="w-full h-full object-cover"
+   628→                    />
+   629→                    {/* Play icon overlay */}
+   630→                    <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+   631→                      <Play className="h-3.5 w-3.5 text-white fill-white" />
+   632→                    </div>
+   633→                  </button>
+   634→                )}
+   635→              </div>
+   636→            )}
+   637→          </div>
+   638→
+   639→          {/* Add to Cart — below images */}
+   640→          <div className="p-4 bg-[#0A0A0A]">
+   641→            <Button
+   642→              className="w-full bg-[#E30613] hover:bg-[#ff2d34] text-white font-montserrat-bold text-sm py-4 rounded-2xl tracking-[0.06em] shadow-lg shadow-[#E30613]/25 transition-all duration-300 hover:scale-[1.02] whitespace-nowrap cursor-pointer"
+   643→              onClick={handleAddToCart}
+   644→              disabled={!selectedSize || !selectedColor}
+   645→            >
+   646→              <ShoppingBag className="h-5 w-5 mr-2 flex-shrink-0" />
+   647→              Agregar al Carrito
+   648→            </Button>
+   649→          </div>
+   650→
+   651→          {/* Product Reviews - Mobile */}
+   652→          <div className="px-5 bg-[#0A0A0A]">
+   653→            <ProductReviews productId={selectedProduct.id} />
+   654→          </div>
+   655→
+   656→          {/* Customers Also Viewed - Mobile */}
+   657→          {relatedProducts.length > 0 && (
+   658→            <div className="px-5 py-4 bg-[#0A0A0A] border-t border-white/5">
+   659→              <p className="text-xs font-montserrat-bold text-white/60 tracking-[0.12em] uppercase mb-3">
+   660→                Clientes también vieron
+   661→              </p>
+   662→              <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+   663→                {relatedProducts.map((rp) => (
+   664→                  <button
+   665→                    key={rp.id}
+   666→                    className="flex-shrink-0 w-28 text-left cursor-pointer group"
+   667→                    onClick={() => {
+   668→                      setSelectedProduct(rp);
+   669→                      setPreselectedColor(null);
+   670→                    }}
+   671→                  >
+   672→                    <div className="relative aspect-[3/4] rounded-lg overflow-hidden bg-[#1A1A1A] border border-white/5 group-hover:border-[#E30613]/30 transition-all duration-300">
+   673→                      <img
+   674→                        src={rp.image}
+   675→                        alt={rp.name}
+   676→                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+   677→                        loading="lazy"
+   678→                      />
+   679→                    </div>
+   680→                    <p className="text-white text-[10px] font-montserrat-bold truncate mt-1.5 group-hover:text-[#E30613] transition-colors">
+   681→                      {rp.name}
+   682→                    </p>
+   683→                    <p className="text-[#E30613] text-[11px] font-montserrat-extrabold">
+   684→                      ${rp.price.toFixed(2)}
+   685→                    </p>
+   686→                  </button>
+   687→                ))}
+   688→              </div>
+   689→            </div>
+   690→          )}
+   691→        </div>
+   692→
+   693→        {/* ===== DESKTOP LAYOUT (side-by-side) ===== */}
+   694→        <div className="hidden md:flex md:flex-row h-full overflow-hidden">
+   695→          {/* LEFT: Product Info */}
+   696→          <div className="md:w-[45%] flex flex-col overflow-y-auto p-6 md:p-8 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full">
+   697→            {/* Category */}
+   698→            <p className="text-[#E30613] text-xs font-montserrat-bold tracking-[0.15em] uppercase mb-1">
+   699→              {selectedProduct.category}
+   700→            </p>
+   701→
+   702→            {/* Title + Heart + Close */}
+   703→            <div className="flex items-start justify-between gap-3 mb-3">
+   704→              <h2 className="text-2xl sm:text-3xl font-montserrat-extrabold text-white tracking-[-0.01em] leading-tight">
+   705→                {selectedProduct.name}
+   706→              </h2>
+   707→              <div className="flex items-center gap-2 flex-shrink-0">
+   708→                <button
+   709→                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer ${
+   710→                    isWished
+   711→                      ? 'bg-white/5 border border-[#E30613]/40 text-[#E30613] shadow-lg shadow-[#E30613]/30'
+   712→                      : 'bg-white/5 border border-white/10 text-white/40 hover:text-[#E30613] hover:border-[#E30613]/30'
+   713→                  }`}
+   714→                  onClick={(e) => {
+   715→                    e.stopPropagation();
+   716→                    const wasWished = isWished;
+   717→                    toggleWishlistItem(selectedProduct.id, selectedColor);
+   718→                    if (!wasWished) {
+   719→                      toast({ title: 'Agregado a favoritos', description: `Se guardó en tu lista de deseos` });
+   720→                    }
+   721→                    setHeartAnimating(true);
+   722→                    setTimeout(() => setHeartAnimating(false), 700);
+   723→                  }}
+   724→                  aria-label={isWished ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+   725→                >
+   726→                  {heartAnimating && isWished && (
+   727→                    <span className="absolute inset-0 rounded-full border-2 border-[#E30613] heart-burst-ring" />
+   728→                  )}
+   729→                  <Heart className={`h-5 w-5 transition-all duration-300 ${isWished ? 'fill-[#E30613] text-[#E30613]' : ''} ${heartAnimating ? 'heart-animate' : ''}`} />
+   730→                </button>
+   731→                <button
+   732→                  onClick={() => setDetailOpen(false)}
+   733→                  className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/30 transition-all duration-300 cursor-pointer"
+   734→                  aria-label="Cerrar"
+   735→                >
+   736→                  <X className="h-4 w-4" />
+   737→                </button>
+   738→                {/* Share button - desktop */}
+   739→                <div className="relative" ref={shareRef}>
+   740→                  <button
+   741→                    className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/40 hover:text-[#E30613] hover:border-[#E30613]/30 transition-all duration-300 cursor-pointer"
+   742→                    aria-label="Compartir producto"
+   743→                    onClick={() => setShareOpen(!shareOpen)}
+   744→                  >
+   745→                    <Share2 className="h-4 w-4" />
+   746→                  </button>
+   747→                  {shareOpen && (
+   748→                    <div className="absolute right-0 top-full mt-2 bg-[#1A1A1A] border border-white/10 rounded-xl p-2 w-48 z-50 shadow-2xl shadow-black/50">
+   749→                      <button
+   750→                        onClick={() => { handleCopyLink(); setShareOpen(false); }}
+   751→                        className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+   752→                      >
+   753→                        <Link2 className="h-4 w-4" />
+   754→                        Copiar enlace
+   755→                      </button>
+   756→                      <button
+   757→                        onClick={() => { handleShareWhatsApp(); setShareOpen(false); }}
+   758→                        className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+   759→                      >
+   760→                        <MessageCircle className="h-4 w-4 text-green-500" />
+   761→                        WhatsApp
+   762→                      </button>
+   763→                      <button
+   764→                        onClick={() => { handleShareTwitter(); setShareOpen(false); }}
+   765→                        className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+   766→                      >
+   767→                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+   768→                        X (Twitter)
+   769→                      </button>
+   770→                    </div>
+   771→                  )}
+   772→                </div>
+   773→              </div>
+   774→            </div>
+   775→
+   776→            {/* Price */}
+   777→            <div className="flex items-center gap-3 mb-4">
+   778→              <span className="text-3xl font-montserrat-extrabold text-white">
+   779→                ${selectedProduct.price.toFixed(2)}
+   780→              </span>
+   781→              {selectedProduct.originalPrice && (
+   782→                <>
+   783→                  <span className="text-lg text-gray-500 line-through">
+   784→                    ${selectedProduct.originalPrice.toFixed(2)}
+   785→                  </span>
+   786→                  <Badge className="bg-[#E30613] text-white rounded-xl font-bold text-xs">
+   787→                    -{Math.round(((selectedProduct.originalPrice - selectedProduct.price) / selectedProduct.originalPrice) * 100)}% OFF
+   788→                  </Badge>
+   789→                </>
+   790→              )}
+   791→            </div>
+   792→
+   793→            {/* Badges */}
+   794→            <div className="flex gap-2 mb-4">
+   795→              {selectedProduct.isNew && (
+   796→                <Badge className="bg-[#E30613] text-white font-bold rounded-lg text-[10px] px-2.5 py-0.5">NUEVO</Badge>
+   797→              )}
+   798→              {selectedProduct.isBestSeller && (
+   799→                <Badge className="bg-white/90 text-black font-bold rounded-lg text-[10px] px-2.5 py-0.5">TOP VENTAS</Badge>
+   800→              )}
+   801→            </div>
+   802→
+   803→            {/* Description */}
+   804→            <p className="text-gray-400 text-sm leading-relaxed mb-5 font-montserrat-medium">
+   805→              {selectedProduct.description}
+   806→            </p>
+   807→
+   808→            {/* Color Selection */}
+   809→            <div className="mb-4">
+   810→              <p className="text-sm font-montserrat-bold text-white tracking-[0.06em] mb-2">
+   811→                Color: <span className="text-[#E30613]">{selectedColor}</span>
+   812→              </p>
+   813→              <div className="flex gap-3">
+   814→                {selectedProduct.colors.map((color) => (
+   815→                  <button
+   816→                    key={color.name}
+   817→                    className={`relative w-9 h-9 rounded-full border-2 transition-all duration-300 cursor-pointer ${
+   818→                      selectedColor === color.name
+   819→                        ? 'border-[#E30613] scale-110 shadow-lg shadow-[#E30613]/25'
+   820→                        : 'border-white/20 hover:border-white/50 hover:scale-105'
+   821→                    }`}
+   822→                    style={{ backgroundColor: color.hex }}
+   823→                    onClick={() => handleColorChange(color.name)}
+   824→                    title={color.name}
+   825→                  >
+   826→
+   827→                  </button>
+   828→                ))}
+   829→              </div>
+   830→            </div>
+   831→
+   832→            {/* Size Selection */}
+   833→            <div className="mb-4">
+   834→              <div className="flex items-center justify-between mb-2">
+   835→                <p className="text-sm font-montserrat-bold text-white tracking-[0.06em]">
+   836→                  Talla: <span className="text-[#E30613]">{selectedSize}</span>
+   837→                </p>
+   838→                <button
+   839→                  onClick={() => setSizeGuideOpen(true)}
+   840→                  className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#E30613] transition-colors font-montserrat-bold tracking-wider uppercase cursor-pointer"
+   841→                >
+   842→                  <Ruler className="h-3.5 w-3.5" />
+   843→                  Guía de tallas
+   844→                </button>
+   845→              </div>
+   846→              <div className="flex flex-wrap gap-2">
+   847→                {selectedProduct.sizes.map((size) => (
+   848→                  <button
+   849→                    key={size}
+   850→                    className={`min-w-[40px] h-10 px-3 text-sm font-bold uppercase rounded-xl transition-all duration-300 cursor-pointer ${
+   851→                      selectedSize === size
+   852→                        ? 'bg-[#E30613] text-white border-[#E30613] shadow-lg shadow-[#E30613]/20'
+   853→                        : 'bg-transparent text-gray-400 border border-white/20 hover:border-[#E30613] hover:text-white'
+   854→                    }`}
+   855→                    onClick={() => setUserSelectedSize(size)}
+   856→                  >
+   857→                    {size}
+   858→                  </button>
+   859→                ))}
+   860→              </div>
+   861→            </div>
+   862→
+   863→            {/* Quantity + Subtotal */}
+   864→            <div className="mb-6">
+   865→              <p className="text-sm font-montserrat-bold text-white tracking-[0.06em] mb-2">
+   866→                Cantidad
+   867→              </p>
+   868→              <div className="flex items-center gap-4">
+   869→                <div className="flex items-center border border-white/20 rounded-xl overflow-hidden">
+   870→                  <Button
+   871→                    variant="ghost"
+   872→                    size="icon"
+   873→                    className="text-white hover:text-[#E30613] hover:bg-transparent h-10 w-10 cursor-pointer"
+   874→                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+   875→                    aria-label="Reducir cantidad"
+   876→                  >
+   877→                    <Minus className="h-4 w-4" />
+   878→                  </Button>
+   879→                  <span className="w-12 text-center text-white font-bold">
+   880→                    {quantity}
+   881→                  </span>
+   882→                  <Button
+   883→                    variant="ghost"
+   884→                    size="icon"
+   885→                    className="text-white hover:text-[#E30613] hover:bg-transparent h-10 w-10 cursor-pointer"
+   886→                    onClick={() => setQuantity(quantity + 1)}
+   887→                    aria-label="Aumentar cantidad"
+   888→                  >
+   889→                    <Plus className="h-4 w-4" />
+   890→                  </Button>
+   891→                </div>
+   892→                <span className="text-gray-500 text-sm">
+   893→                  Subtotal: <span className="text-white font-bold">${(selectedProduct.price * quantity).toFixed(2)}</span>
+   894→                </span>
+   895→              </div>
+   896→            </div>
+   897→
+   898→            {/* Product Reviews - Desktop */}
+   899→            <ProductReviews productId={selectedProduct.id} />
+   900→          </div>
+   901→
+   902→          {/* RIGHT: Images + Add to Cart */}
+   903→          <div className="md:w-[55%] flex flex-col h-full bg-[#0A0A0A]">
+   904→            {/* Main Image / Video */}
+   905→            <div className="relative flex-1 min-h-0 overflow-hidden">
+   906→              {showingVideo ? (
+   907→                <video
+   908→                  ref={detailVideoRef}
+   909→                  src={selectedProduct.video}
+   910→                  muted
+   911→                  loop
+   912→                  playsInline
+   913→                  autoPlay
+   914→                  className="w-full h-full object-contain"
+   915→                />
+   916→              ) : (
+   917→                <img
+   918→                  key={`main-${selectedColor}-${activeSlideIndex}`}
+   919→                  src={currentImages[activeSlideIndex] || currentImages[0]}
+   920→                  alt={`${selectedProduct.name} ${selectedColor} - imagen ${activeSlideIndex + 1}`}
+   921→                  className="w-full h-full object-contain transition-transform duration-700 ease-out cursor-zoom-in hidden md:block"
+   922→                  onClick={() => openLightbox()}
+   923→                />
+   924→              )}
+   925→
+   926→              {/* Zoom hint icon - desktop */}
+   927→              {!showingVideo && (
+   928→                <div className="absolute top-3 right-3 z-10 hidden md:block opacity-0 group-hover:opacity-60 transition-opacity duration-300 pointer-events-none">
+   929→                  <div className="w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white">
+   930→                    <ZoomIn className="h-4 w-4" />
+   931→                  </div>
+   932→                </div>
+   933→              )}
+   934→
+   935→              {/* Navigation arrows */}
+   936→              {totalSlides > 1 && (
+   937→                <>
+   938→                  <button
+   939→                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center hover:bg-[#E30613]/80 transition-all duration-300 hover:scale-110 cursor-pointer"
+   940→                    onClick={() => navigateSlide('prev')}
+   941→                    aria-label="Imagen anterior"
+   942→                  >
+   943→                    <ChevronLeft className="h-5 w-5" />
+   944→                  </button>
+   945→                  <button
+   946→                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center hover:bg-[#E30613]/80 transition-all duration-300 hover:scale-110 cursor-pointer"
+   947→                    onClick={() => navigateSlide('next')}
+   948→                    aria-label="Siguiente imagen"
+   949→                  >
+   950→                    <ChevronRight className="h-5 w-5" />
+   951→                  </button>
+   952→                </>
+   953→              )}
+   954→
+   955→              {/* Slide counter */}
+   956→              {totalSlides > 1 && (
+   957→                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/50 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full">
+   958→                  {currentSlidePosition} / {totalSlides}
+   959→                </div>
+   960→              )}
+   961→            </div>
+   962→
+   963→            {/* Thumbnail strip — always visible, includes video thumbnail */}
+   964→            {totalSlides > 1 && (
+   965→              <div className="flex gap-2 p-3 bg-[#0A0A0A] overflow-x-auto justify-center">
+   966→                {/* Image thumbnails */}
+   967→                {currentImages.map((img, idx) => (
+   968→                  <button
+   969→                    key={`thumb-${selectedColor}-${idx}`}
+   970→                    className={`relative flex-shrink-0 w-16 h-20 rounded-lg overflow-hidden transition-all duration-300 cursor-pointer ${
+   971→                      activeSlideIndex === idx
+   972→                        ? 'ring-2 ring-[#E30613] scale-105 shadow-lg shadow-[#E30613]/20'
+   973→                        : 'ring-1 ring-white/10 opacity-50 hover:opacity-100 hover:ring-white/30'
+   974→                    }`}
+   975→                    onClick={() => setActiveSlideIndex(idx)}
+   976→                  >
+   977→                    <img
+   978→                      src={img}
+   979→                      alt={`Miniatura ${idx + 1}`}
+   980→                      className="w-full h-full object-cover"
+   981→                    />
+   982→                  </button>
+   983→                ))}
+   984→                {/* Video thumbnail — at the end */}
+   985→                {hasVideo && (
+   986→                  <button
+   987→                    key={`thumb-video`}
+   988→                    className={`relative flex-shrink-0 w-16 h-20 rounded-lg overflow-hidden transition-all duration-300 cursor-pointer ${
+   989→                      activeSlideIndex === videoSlideIndex
+   990→                        ? 'ring-2 ring-[#E30613] scale-105 shadow-lg shadow-[#E30613]/20'
+   991→                        : 'ring-1 ring-white/10 opacity-50 hover:opacity-100 hover:ring-white/30'
+   992→                    }`}
+   993→                    onClick={() => setActiveSlideIndex(videoSlideIndex)}
+   994→                    aria-label="Ver video"
+   995→                  >
+   996→                    <img
+   997→                      src={currentImages[0]}
+   998→                      alt="Video"
+   999→                      className="w-full h-full object-cover"
+  1000→                    />
+  1001→                    {/* Play icon overlay */}
+  1002→                    <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+  1003→                      <Play className="h-5 w-5 text-white fill-white" />
+  1004→                    </div>
+  1005→                  </button>
+  1006→                )}
+  1007→              </div>
+  1008→            )}
+  1009→
+  1010→            {/* Add to Cart — below images */}
+  1011→            <div className="p-5 bg-[#0A0A0A]">
+  1012→              <Button
+  1013→                className="w-full bg-[#E30613] hover:bg-[#ff2d34] text-white font-montserrat-bold text-sm sm:text-base py-4 rounded-2xl tracking-[0.06em] shadow-lg shadow-[#E30613]/25 transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-[#E30613]/30 whitespace-nowrap cursor-pointer"
+  1014→                onClick={handleAddToCart}
+  1015→                disabled={!selectedSize || !selectedColor}
+  1016→              >
+  1017→                <ShoppingBag className="h-5 w-5 mr-2 flex-shrink-0" />
+  1018→                Agregar al Carrito
+  1019→              </Button>
+  1020→            </div>
+  1021→          </div>
+  1022→        </div>
+  1023→
+  1024→        {/* Customers Also Viewed - Desktop */}
+  1025→        {relatedProducts.length > 0 && (
+  1026→          <div className="hidden md:block border-t border-white/5 bg-[#0A0A0A] px-6 md:px-8 py-5">
+  1027→            <p className="text-xs font-montserrat-bold text-white/60 tracking-[0.12em] uppercase mb-3">
+  1028→              Clientes también vieron
+  1029→            </p>
+  1030→            <div className="flex gap-4">
+  1031→              {relatedProducts.map((rp) => (
+  1032→                <button
+  1033→                  key={rp.id}
+  1034→                  className="flex-1 max-w-[180px] text-left cursor-pointer group"
+  1035→                  onClick={() => {
+  1036→                    setSelectedProduct(rp);
+  1037→                    setPreselectedColor(null);
+  1038→                  }}
+  1039→                >
+  1040→                  <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-[#1A1A1A] border border-white/5 group-hover:border-[#E30613]/30 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-[#E30613]/10">
+  1041→                    <img
+  1042→                      src={rp.image}
+  1043→                      alt={rp.name}
+  1044→                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+  1045→                      loading="lazy"
+  1046→                    />
+  1047→                  </div>
+  1048→                  <p className="text-white text-xs font-montserrat-bold truncate mt-2 group-hover:text-[#E30613] transition-colors">
+  1049→                    {rp.name}
+  1050→                  </p>
+  1051→                  <p className="text-[#E30613] text-sm font-montserrat-extrabold">
+  1052→                    ${rp.price.toFixed(2)}
+  1053→                  </p>
+  1054→                </button>
+  1055→              ))}
+  1056→            </div>
+  1057→          </div>
+  1058→        )}
+  1059→      </DialogContent>
+  1060→
+  1061→      {/* Size Guide Modal */}
+  1062→      <SizeGuide isOpen={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} />
+  1063→
+  1064→      {/* Image Lightbox */}
+  1065→      {lightboxOpen && currentImages.length > 0 && (
+  1066→        <div
+  1067→          className="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center animate-lightbox-in"
+  1068→          onClick={() => { setLightboxOpen(false); setLightboxZoom(1); }}
+  1069→          role="dialog"
+  1070→          aria-label="Visor de imágenes"
+  1071→          aria-modal="true"
+  1072→        >
+  1073→          {/* Close button */}
+  1074→          <button
+  1075→            className="absolute top-4 right-4 z-10 w-11 h-11 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/20 transition-all duration-300 cursor-pointer"
+  1076→            onClick={(e) => { e.stopPropagation(); setLightboxOpen(false); setLightboxZoom(1); }}
+  1077→            aria-label="Cerrar visor"
+  1078→          >
+  1079→            <X className="h-5 w-5" />
+  1080→          </button>
+  1081→
+  1082→          {/* Image counter */}
+  1083→          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 bg-black/50 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full z-10">
+  1084→            {lightboxIndex + 1} / {currentImages.length}
+  1085→          </div>
+  1086→
+  1087→          {/* Left arrow */}
+  1088→          {currentImages.length > 1 && (
+  1089→            <button
+  1090→              className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/10 backdrop-blur-sm text-white flex items-center justify-center hover:bg-[#E30613]/70 transition-all duration-300 cursor-pointer"
+  1091→              onClick={(e) => { e.stopPropagation(); navigateLightbox('prev'); }}
+  1092→              aria-label="Imagen anterior"
+  1093→            >
+  1094→              <ChevronLeft className="h-5 w-5" />
+  1095→            </button>
+  1096→          )}
+  1097→
+  1098→          {/* Right arrow */}
+  1099→          {currentImages.length > 1 && (
+  1100→            <button
+  1101→              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/10 backdrop-blur-sm text-white flex items-center justify-center hover:bg-[#E30613]/70 transition-all duration-300 cursor-pointer"
+  1102→              onClick={(e) => { e.stopPropagation(); navigateLightbox('next'); }}
+  1103→              aria-label="Siguiente imagen"
+  1104→            >
+  1105→              <ChevronRight className="h-5 w-5" />
+  1106→            </button>
+  1107→          )}
+  1108→
+  1109→          {/* Main lightbox image */}
+  1110→          <div
+  1111→            className="relative max-w-[90vw] max-h-[85vh] flex items-center justify-center"
+  1112→            onClick={(e) => e.stopPropagation()}
+  1113→            onTouchEnd={handleDoubleTap}
+  1114→          >
+  1115→            <img
+  1116→              key={`lightbox-${selectedColor}-${lightboxIndex}`}
+  1117→              src={currentImages[lightboxIndex] || currentImages[0]}
+  1118→              alt={`${selectedProduct.name} ${selectedColor} - imagen ${lightboxIndex + 1}`}
+  1119→              className="max-w-full max-h-[85vh] object-contain transition-transform duration-300 ease-out select-none"
+  1120→              style={{
+  1121→                transform: `scale(${lightboxZoom})`,
+  1122→                transformOrigin: 'center center',
+  1123→              }}
+  1124→              draggable={false}
+  1125→            />
+  1126→          </div>
+  1127→
+  1128→          {/* Thumbnail strip at bottom */}
+  1129→          {currentImages.length > 1 && (
+  1130→            <div className="absolute bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+  1131→              {currentImages.map((img, idx) => (
+  1132→                <button
+  1133→                  key={`lb-thumb-${idx}`}
+  1134→                  className={`relative flex-shrink-0 w-10 h-12 sm:w-12 sm:h-15 rounded-lg overflow-hidden transition-all duration-300 cursor-pointer ${
+  1135→                    lightboxIndex === idx
+  1136→                      ? 'ring-2 ring-[#E30613] scale-110 shadow-lg shadow-[#E30613]/30'
+  1137→                      : 'ring-1 ring-white/20 opacity-50 hover:opacity-100 hover:ring-white/40'
+  1138→                  }`}
+  1139→                  onClick={(e) => { e.stopPropagation(); setLightboxIndex(idx); setLightboxZoom(1); }}
+  1140→                  aria-label={`Ir a imagen ${idx + 1}`}
+  1141→                >
+  1142→                  <img src={img} alt={`Miniatura ${idx + 1}`} className="w-full h-full object-cover" />
+  1143→                </button>
+  1144→              ))}
+  1145→            </div>
+  1146→          )}
+  1147→        </div>
+  1148→      )}
+  1149→    </Dialog>
+  1150→  );
+  1151→}
+  1152→

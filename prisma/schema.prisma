@@ -33,6 +33,7 @@ model Product {
   video         String?
   isNew         Boolean  @default(false)
   isBestSeller  Boolean  @default(false)
+  rating        Float    @default(0)
   sortOrder     Int      @default(0)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -64,10 +65,11 @@ model ProductColor {
 }
 
 model ProductSize {
-  id        String  @id @default(cuid())
-  label     String
-  productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  id          String  @id @default(cuid())
+  label       String
+  outOfStock  Boolean @default(false)
+  productId   String
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
 
 model CartItem {

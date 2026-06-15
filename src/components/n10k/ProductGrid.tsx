@@ -3,7 +3,7 @@
 import React from 'react';
 import { Product, useCartStore, categories, FetchStatus, fetchGuard } from '@/lib/store';
 import { Badge } from '@/components/ui/badge';
-import { Heart, ShoppingBag, ArrowRight, AlertCircle, RefreshCw, ChevronDown, GitCompare } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowRight, AlertCircle, RefreshCw, ChevronDown, GitCompare, Eye } from 'lucide-react';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useMouseGlow } from '@/hooks/use-scroll-animation';
 import { SplitWords, BlurIn } from '@/components/n10k/TextAnimations';
@@ -365,7 +365,9 @@ function ProductCard({
   colIndex?: number;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const [heartAnimating, setHeartAnimating] = useState(false);
+  const [parallaxStyle, setParallaxStyle] = useState({ transform: '' });
 
   // GSAP entrance animation with stagger cascade offset
   useEffect(() => {
@@ -396,6 +398,21 @@ function ProductCard({
   // Get current images based on selected color
   const currentImages = useMemo(() => getImagesForColor(product, activeColor), [product, activeColor]);
 
+  // Parallax effect on hover - shift image based on mouse position
+  const handleParallaxMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!imageRef.current) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setParallaxStyle({
+      transform: `translate(${x * -8}px, ${y * -8}px) scale(1.05)`,
+    });
+  }, []);
+
+  const handleParallaxLeave = useCallback(() => {
+    setParallaxStyle({ transform: '' });
+  }, []);
+
   return (
     <div
       ref={cardRef}
@@ -406,15 +423,19 @@ function ProductCard({
         className="group relative glass-card-strong-red gradient-border-red glass-glow overflow-hidden cursor-pointer"
         style={{ '--glow-x': '50%', '--glow-y': '50%' } as React.CSSProperties}
         onClick={() => onViewDetail(product, activeColor)}
+        onMouseMove={handleParallaxMove}
+        onMouseLeave={handleParallaxLeave}
       >
         {/* Image Area with Zoom + Frosted Blur Effect */}
         <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12px] sm:rounded-t-[24px]">
-          {/* Primary image - zooms and blurs on hover */}
+          {/* Primary image - zooms and blurs on hover, parallax on mouse move */}
           <img
+            ref={imageRef}
             key={`primary-${activeColor}`}
             src={currentImages[0]}
             alt={product.name}
-            className="product-card-image w-full h-full object-cover"
+            className="product-card-image product-card-parallax w-full h-full object-cover"
+            style={parallaxStyle}
           />
 
           {/* Badges - always visible at top-left */}
@@ -462,6 +483,29 @@ function ProductCard({
 
           {/* ===== FROSTED GLASS OVERLAY - appears on hover ===== */}
           <div className="frost-overlay" />
+
+          {/* ===== Floating Quick-Action Buttons - slide up on hover ===== */}
+          <div className="product-card-actions">
+            <button
+              className="product-card-action-primary product-card-action-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                onViewDetail(product, activeColor);
+              }}
+            >
+              Ver Detalle
+            </button>
+            <button
+              className="product-card-action-secondary product-card-action-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                onQuickAdd(product, activeColor);
+              }}
+              aria-label="Vista rápida"
+            >
+              <Eye className="h-3.5 w-3.5" />
+            </button>
+          </div>
 
           {/* Frosted content that slides in on hover */}
           <div className="frost-content">
@@ -642,7 +686,9 @@ function ColorProductCard({
   colIndex?: number;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const [heartAnimating, setHeartAnimating] = useState(false);
+  const [parallaxStyle, setParallaxStyle] = useState({ transform: '' });
 
   useEffect(() => {
     if (!cardRef.current) return;
@@ -663,6 +709,21 @@ function ColorProductCard({
     });
   }, [index, staggerOffset, colIndex]);
 
+  // Parallax effect on hover
+  const handleParallaxMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!imageRef.current) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setParallaxStyle({
+      transform: `translate(${x * -8}px, ${y * -8}px) scale(1.05)`,
+    });
+  }, []);
+
+  const handleParallaxLeave = useCallback(() => {
+    setParallaxStyle({ transform: '' });
+  }, []);
+
   return (
     <div
       ref={cardRef}
@@ -673,13 +734,17 @@ function ColorProductCard({
         className="group relative glass-card-strong-red gradient-border-red glass-glow overflow-hidden cursor-pointer"
         style={{ '--glow-x': '50%', '--glow-y': '50%' } as React.CSSProperties}
         onClick={() => onViewDetail(product, color.name)}
+        onMouseMove={handleParallaxMove}
+        onMouseLeave={handleParallaxLeave}
       >
         <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12px] sm:rounded-t-[24px]">
           <img
+            ref={imageRef}
             key={`primary-${color.name}`}
             src={images[0]}
             alt={`${product.name} — ${color.name}`}
-            className="product-card-image w-full h-full object-cover"
+            className="product-card-image product-card-parallax w-full h-full object-cover"
+            style={parallaxStyle}
           />
 
           {/* Badges */}
@@ -726,6 +791,29 @@ function ColorProductCard({
 
           {/* Frosted overlay */}
           <div className="frost-overlay" />
+
+          {/* ===== Floating Quick-Action Buttons - slide up on hover ===== */}
+          <div className="product-card-actions">
+            <button
+              className="product-card-action-primary product-card-action-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                onViewDetail(product, color.name);
+              }}
+            >
+              Ver Detalle
+            </button>
+            <button
+              className="product-card-action-secondary product-card-action-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                onQuickAdd(product, color.name);
+              }}
+              aria-label="Vista rápida"
+            >
+              <Eye className="h-3.5 w-3.5" />
+            </button>
+          </div>
 
           {/* Frosted content */}
           <div className="frost-content">

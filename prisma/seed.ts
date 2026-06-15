@@ -23,6 +23,7 @@ async function main() {
       description: 'Shorts deportivos para caballero con logo N10K "LIVE LIMITLESS". Tela suave y ligera con cintura elástica y cordón ajustable. Disponible en 7 colores — frescura y actitud sin límites.',
       isNew: true,
       isBestSeller: true,
+      rating: 4.9,
       sortOrder: 1,
       video: '/videos/shorts-breeze.mp4',
       images: {
@@ -67,7 +68,7 @@ async function main() {
       },
       sizes: {
         create: [
-          { label: 'S' }, { label: 'M' }, { label: 'L' }, { label: 'XL' },
+          { label: 'S' }, { label: 'M' }, { label: 'L' }, { label: 'XL', outOfStock: true },
         ]
       },
     },
@@ -80,6 +81,7 @@ async function main() {
       description: 'Hoodie oversize para caballero que no pide permiso. Algodón premium 80/20 con forro polar, logo N10K bordado y actitud que se siente. 4 colores, cero miedo.',
       isNew: true,
       isBestSeller: true,
+      rating: 4.8,
       sortOrder: 2,
       video: '/videos/hoodie-bold.mp4',
       images: {
@@ -104,7 +106,7 @@ async function main() {
       },
       sizes: {
         create: [
-          { label: 'S' }, { label: 'M' }, { label: 'L' }, { label: 'XL' },
+          { label: 'S', outOfStock: true }, { label: 'M' }, { label: 'L' }, { label: 'XL' },
         ]
       },
     },
@@ -117,6 +119,7 @@ async function main() {
       description: 'Suéter cuello redondo para caballero, corte relajado y presencia que no pasa desapercibida. Algodón suave con logo N10K bordado. Hecho para los que brillan de noche.',
       isNew: true,
       isBestSeller: true,
+      rating: 4.5,
       sortOrder: 3,
       images: {
         create: [
@@ -137,7 +140,7 @@ async function main() {
       },
       sizes: {
         create: [
-          { label: 'S' }, { label: 'M' }, { label: 'L' }, { label: 'XL' },
+          { label: 'S' }, { label: 'M' }, { label: 'L', outOfStock: true }, { label: 'XL' },
         ]
       },
     },
@@ -150,6 +153,7 @@ async function main() {
       description: 'Edición limitada para caballero. Un tono perla que rompe el molde, algodón premium y logo N10K bordado. Para los que saben que lo exclusivo no se repite.',
       isNew: true,
       isBestSeller: false,
+      rating: 4.2,
       sortOrder: 4,
       images: {
         create: [
@@ -177,6 +181,7 @@ async function main() {
       description: 'Franela oversize para caballero con estampado N10K. Algodón peinado 100% para los que usan las calles como pasarela. Sin límites, sin reglas.',
       isNew: false,
       isBestSeller: true,
+      rating: 4.7,
       sortOrder: 5,
       images: {
         create: [
@@ -192,7 +197,7 @@ async function main() {
       },
       sizes: {
         create: [
-          { label: 'S' }, { label: 'M' }, { label: 'L' }, { label: 'XL' },
+          { label: 'S' }, { label: 'M' }, { label: 'L' }, { label: 'XL', outOfStock: true },
         ]
       },
     },
@@ -205,6 +210,7 @@ async function main() {
       description: 'Franelilla para caballero con actitud. Tela suave y stretch, sin disculpas. Muestra lo que quieres, esconde lo que te da la gana.',
       isNew: false,
       isBestSeller: false,
+      rating: 3.9,
       sortOrder: 6,
       images: {
         create: [
@@ -220,7 +226,7 @@ async function main() {
       },
       sizes: {
         create: [
-          { label: 'S' }, { label: 'M' }, { label: 'L' }, { label: 'XL' },
+          { label: 'S' }, { label: 'M', outOfStock: true }, { label: 'L' }, { label: 'XL' },
         ]
       },
     },
