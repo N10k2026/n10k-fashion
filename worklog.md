@@ -559,3 +559,44 @@ Stage Summary:
 - Overlay is fixed-positioned so it remains visible as page scrolls past
 - CTA buttons (Comprar Ahora, Ver Novedades) confirmed visible in DOM and viewport
 - Files modified: ScrollVideoHero.tsx (major update), globals.css (shimmer-border + floating-particle CSS)
+
+---
+Task ID: 2
+Agent: Main Agent
+Task: Fix multiple UI bugs reported by user
+
+Work Log:
+- Analyzed user screenshots showing overlay appearing during entire scroll, WhatsApp button issue, black flash, and giant black space
+- Root cause: Portal-rendered overlay with `position: fixed` stayed visible even after scrolling past the pinned section because fixed elements escape GSAP pin bounds
+- Complete rewrite of ScrollVideoHero overlay approach:
+  - Removed React Portal approach entirely
+  - Changed overlay from `position: fixed` to `position: absolute` inside the section
+  - Since GSAP pins the section to viewport, `absolute` works same as `fixed` during pin phase
+  - When scrolling past, overlay naturally scrolls away with the section
+- Added `onLeave` callback to explicitly hide overlay when scrolling past the section
+- Removed WhatsApp button from overlay (user said "elimínalo del inicio")
+- Removed flash of light effect (was creating a strange black flash) - replaced with smooth dark gradient fade-in
+- Reduced scroll distance from `+=400%` to `+=300%` to fix giant black space
+- Updated progress mapping: 0-0.7 → video frames, 0.7-1.0 → overlay
+- Added killOverlayAnims() helper to properly clean up GSAP animations when hiding overlay
+- Added WhatsApp button data-whatsapp-btn attribute for CSS hiding during video scroll
+- Updated CSS to also hide WhatsApp button during video hero scroll (body.video-hero-active)
+- Made scroll hint large and centered on screen with ChevronDown arrows (not just small bottom hint)
+- Removed HeroSection import from page.tsx (was already not rendered)
+- Added CSS animation for scroll-hint-large-pulse keyframes
+- ProductDetail fixes:
+  - Removed "AGOTADO" badges and "Notificarme" bell icons from size buttons (both mobile + desktop)
+  - Removed Notify email form sections (both mobile + desktop)
+  - OOS sizes are just visually disabled (line-through, reduced opacity) without the AGOTADO label
+  - Made "Porque te puede interesar" section smaller (reduced padding, font sizes, card widths)
+  - Removed star ratings from recommended products to save space
+
+Stage Summary:
+- Fixed: Overlay no longer persists over other page sections after scrolling past video hero
+- Fixed: No more giant black space before collections (reduced scroll distance)
+- Fixed: No more strange black flash (removed flash effect, using smooth gradient transition)
+- Fixed: Scroll hint now large and centered on screen
+- Fixed: WhatsApp button hidden during video scroll, removed from overlay
+- Fixed: AGOTADO/Notificarme removed from product sizes
+- Fixed: "Porque te puede interesar" section is now smaller
+- Files modified: ScrollVideoHero.tsx, WhatsAppButton.tsx, ProductDetail.tsx, globals.css, page.tsx
