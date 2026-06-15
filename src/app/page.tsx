@@ -59,11 +59,10 @@ export default function Home() {
         {/* Wishlist horizontal section — below header */}
         <WishlistSection />
         <main id="main-content" className="flex-1">
-          {/* Scroll-driven video hero — appears after loading screen */}
+          {/* Scroll-driven video hero — fullscreen pure video, page appears after */}
           <ScrollVideoHero />
-          <HeroSection />
 
-          {/* Marquee 1: Between Hero and Collection - RED banner */}
+          {/* Marquee 1: Between Video Hero and Collection - RED banner */}
           <section className="py-1.5 sm:py-7 bg-[#E30613] relative overflow-hidden">
             <div
               className="absolute inset-0 opacity-[0.04] pointer-events-none"

@@ -430,3 +430,34 @@ Stage Summary:
 - Video hero shows N10K hoodie content at 1080p 60fps
 - Scroll-driven playback verified: video at 2.09s when scrolled 800px
 - Cinematic 3D entrance animation with blur + rotate working
+
+---
+
+Task ID: 16
+Agent: Main Agent
+Task: Make video hero pure fullscreen — remove all text/overlays, fluid scroll, page appears after video
+
+Work Log:
+- User requested: "Desaparecer el texto" — remove ALL text overlays, banners, scroll hints from video hero
+- Rewrote ScrollVideoHero.tsx:
+  - Removed: text overlay ("N10K Caballero", "LIVE LIMITLESS", "Nueva Colección 2026"), scroll hint, vignette overlay, red accent glow, top/bottom gradients
+  - Now: PURE fullscreen video with ONLY the 3D entrance animation, nothing else
+  - Scrub set to 0.3 (very responsive for fluid scroll feel)
+  - ScrollTrigger pins for 300% scroll distance for complete video playback
+- Updated page.tsx: removed HeroSection (no longer needed, video replaces it)
+- Cleaned up globals.css:
+  - Removed: @keyframes scroll-indicator, .animate-scroll-indicator, @keyframes hero-text-entrance, @keyframes hero-hint-entrance, .hero-text-*, .hero-hint-*, .text-gradient-red
+  - Kept: @keyframes hero-video-entrance, .hero-video-hidden, .hero-video-entered, GPU rendering rules, reduced motion
+- Verified with agent-browser:
+  - Desktop (1280x800): Video enters with 3D animation, scroll drives playback, page content appears after video ends ✅
+  - Mobile (375x812): Same behavior, video fills screen, entrance animation works ✅
+  - Video plays to completion (6.3s) when scrolled 5000px, then page content is visible ✅
+  - No console errors ✅
+  - Lint: 0 errors ✅
+
+Stage Summary:
+- ScrollVideoHero is now a pure fullscreen video experience
+- No text, no overlays, no banners — just the video
+- After the video finishes (via scroll), the rest of the page appears naturally
+- HeroSection component removed from page.tsx (still exists as file but unused)
+- Very fluid scroll with scrub: 0.3

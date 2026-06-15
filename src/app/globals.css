@@ -2315,28 +2315,8 @@ textarea:focus-visible {
 }
 
 /* ========================================
-   SCROLL VIDEO HERO
+   SCROLL VIDEO HERO — Pure fullscreen video
    ======================================== */
-
-/* Scroll indicator animation */
-@keyframes scroll-indicator {
-  0% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-  50% {
-    transform: translateY(6px);
-    opacity: 0.3;
-  }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-.animate-scroll-indicator {
-  animation: scroll-indicator 1.8s ease-in-out infinite;
-}
 
 /* ── Cinematic 3D Entrance Animation ──
    0%:  translate3d(-370px, 50px, 390px) rotate3d(80,105,40,95deg) scale(0.6) blur(20px)
@@ -2349,8 +2329,8 @@ textarea:focus-visible {
     filter: blur(20px);
   }
   40% {
-    opacity: 0.6;
-    filter: blur(8px);
+    opacity: 0.7;
+    filter: blur(6px);
   }
   100% {
     opacity: 1;
@@ -2359,27 +2339,7 @@ textarea:focus-visible {
   }
 }
 
-@keyframes hero-text-entrance {
-  0% {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes hero-hint-entrance {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-/* Hidden states (before entrance) */
+/* Hidden state (before entrance) */
 .hero-video-hidden {
   opacity: 0;
   transform: translate3d(-370px, 50px, 390px) rotate3d(80, 105, 40, 95deg) scale(0.6);
@@ -2388,25 +2348,6 @@ textarea:focus-visible {
 
 .hero-video-entered {
   animation: hero-video-entrance 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.hero-text-hidden {
-  opacity: 0;
-  transform: translateY(40px);
-}
-
-.hero-text-entered {
-  animation: hero-text-entrance 1.2s cubic-bezier(0.16, 1, 0.3, 1) 1.4s forwards;
-  opacity: 0; /* stays hidden until animation starts */
-}
-
-.hero-hint-hidden {
-  opacity: 0;
-}
-
-.hero-hint-entered {
-  animation: hero-hint-entrance 0.8s ease-out 2.2s forwards;
-  opacity: 0;
 }
 
 /* Scroll video hero — smooth 3D rendering */
@@ -2425,25 +2366,12 @@ textarea:focus-visible {
   backface-visibility: hidden;
 }
 
-/* Text gradient for video hero */
-#scroll-video-hero .text-gradient-red {
-  background: linear-gradient(135deg, #E30613 0%, #ff4d4f 50%, #E30613 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .hero-video-entered,
-  .hero-text-entered,
-  .hero-hint-entered {
+  .hero-video-entered {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
-  }
-  .animate-scroll-indicator {
-    animation: none;
   }
 }
