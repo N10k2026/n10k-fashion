@@ -2358,12 +2358,31 @@ textarea:focus-visible {
   transform-style: preserve-3d;
 }
 
-/* GPU-accelerated video rendering */
-#scroll-video-hero video {
+/* GPU-accelerated canvas rendering */
+#scroll-video-hero canvas {
   -webkit-transform: translateZ(0);
   transform: translateZ(0);
   will-change: transform;
   backface-visibility: hidden;
+}
+
+/* Scroll hint animations */
+@keyframes scroll-hint-pulse {
+  0%, 100% { opacity: 0.6; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-4px); }
+}
+
+@keyframes scroll-line-move {
+  0% { transform: translateY(-12px); }
+  100% { transform: translateY(32px); }
+}
+
+.animate-scroll-hint {
+  animation: scroll-hint-pulse 2s ease-in-out infinite;
+}
+
+.animate-scroll-line {
+  animation: scroll-line-move 1.5s ease-in-out infinite;
 }
 
 /* Reduced motion */
@@ -2373,5 +2392,9 @@ textarea:focus-visible {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
+  }
+  .animate-scroll-hint,
+  .animate-scroll-line {
+    animation: none !important;
   }
 }

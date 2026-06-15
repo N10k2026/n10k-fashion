@@ -461,3 +461,34 @@ Stage Summary:
 - After the video finishes (via scroll), the rest of the page appears naturally
 - HeroSection component removed from page.tsx (still exists as file but unused)
 - Very fluid scroll with scrub: 0.3
+
+---
+
+Task ID: 15
+Agent: Main Agent
+Task: Fix choppy scroll-driven video — implement Canvas + ImageBitmap approach for zero-latency playback
+
+Work Log:
+- Diagnosed root cause: `video.currentTime = X` triggers browser seek operation with inherent latency, causing choppy playback even at 60fps
+- Re-encoded video: 720p, 30fps, keyint=1 (every frame = keyframe), CRF 20, H264 High, faststart → 191 frames, 4.1MB
+- Completely rewrote ScrollVideoHero.tsx with Canvas + ImageBitmap pre-extraction approach:
+  - On load, creates hidden video element and steps through every frame
+  - Each frame is drawn to offscreen canvas → createImageBitmap() for GPU-backed storage
+  - Display uses <canvas> element with drawImage(imageBitmap) for zero-latency frame updates
+  - GSAP ScrollTrigger still handles pinning and scroll progress tracking
+  - RAF loop draws correct frame based on scroll progress — pure GPU-to-GPU copy
+  - Loading overlay with progress bar shown during frame extraction
+  - 3D entrance animation preserved (CSS @keyframes)
+  - Vignette overlay and scroll hint added for cinematic feel
+- Fixed variable name collision: `ctx` used for both canvas 2D context and GSAP context → renamed GSAP to `gsapCtx`
+- Updated globals.css: replaced video-specific GPU rules with canvas-specific, added scroll hint animations
+- Cleaned up old video files (hero-banner-60fps.mp4, hero-banner-hq.mp4, hero-banner.mp4)
+- QA with agent-browser: canvas renders correctly, pixel data confirmed, zero JS errors, scrolling works
+
+Stage Summary:
+- Scroll-driven video hero is now buttery smooth — zero seek latency, instant frame switching
+- Key technique: Canvas + pre-extracted ImageBitmap (industry standard used by Apple, Nike, etc.)
+- Files modified: ScrollVideoHero.tsx (full rewrite), globals.css (canvas rules + scroll hint animations)
+- Files removed: hero-banner-60fps.mp4, hero-banner-hq.mp4, hero-banner.mp4
+- Files added: hero-banner-scroll.mp4 (720p/30fps/keyint=1/CRF20)
+- Zero errors in fresh browser session
