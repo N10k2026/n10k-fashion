@@ -3,7 +3,7 @@
 import React from 'react';
 import { Home, Grid3X3, ShoppingBag, Sparkles, Headset } from 'lucide-react';
 import { useCartStore, selectTotalItems } from '@/lib/store';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 
 interface NavItem {
   label: string;
@@ -19,6 +19,13 @@ function FloatingNavBar() {
   const setOpen = useCartStore((state) => state.setOpen);
   // Derived selector for totalItems (PERF-9)
   const totalItems = useCartStore(selectTotalItems);
+
+  // Hydration-safe: don't render localStorage-dependent UI until client mounts
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   // Track scroll position to update active nav item
   useEffect(() => {
@@ -109,7 +116,7 @@ function FloatingNavBar() {
               <span className="hidden sm:inline">{item.label}</span>
 
               {/* Cart badge */}
-              {isCart && totalItems > 0 && (
+              {isCart && mounted && totalItems > 0 && (
                 <span className="absolute -top-1.5 -right-1.5 bg-white text-[#E30613] text-[10px] font-black rounded-full h-5 min-w-[20px] flex items-center justify-center shadow-md">
                   {totalItems}
                 </span>

@@ -3,10 +3,9 @@
 import { useCartStore, selectTotalItems } from '@/lib/store';
 import { useAuthStore } from '@/lib/auth-store';
 import { ShoppingCart, Menu, X, Search, User, Heart } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
-
 
 export default function Header() {
   // Zustand selectors — subscribe only to what we need
@@ -25,6 +24,13 @@ export default function Header() {
   const totalItems = useCartStore(selectTotalItems);
 
   const isSearchOpen = useCartStore((state) => state.isSearchOpen);
+
+  // Hydration-safe: don't render localStorage-dependent UI until client mounts
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -121,7 +127,7 @@ export default function Header() {
               onClick={handleAccountClick}
               aria-label="Cuenta"
             >
-              {user ? (
+              {mounted && user ? (
                 <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#E30613] to-[#ff4d4f] flex items-center justify-center">
                   <span className="text-[10px] font-black text-white">{user.name.charAt(0).toUpperCase()}</span>
                 </div>
@@ -139,7 +145,7 @@ export default function Header() {
               aria-label="Favoritos"
             >
               <Heart className="h-5 w-5" />
-              {wishlist.length > 0 && (
+              {mounted && wishlist.length > 0 && (
                 <span className="absolute -top-1 -right-1 bg-[#E30613] text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse-red">
                   {wishlist.length}
                 </span>
@@ -155,7 +161,7 @@ export default function Header() {
               aria-label="Carrito"
             >
               <ShoppingCart className="h-5 w-5" />
-              {totalItems > 0 && (
+              {mounted && totalItems > 0 && (
                 <span className="absolute -top-1 -right-1 bg-[#E30613] text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse-red">
                   {totalItems}
                 </span>
@@ -188,7 +194,7 @@ export default function Header() {
           <nav className="absolute right-0 top-0 h-full w-72 bg-card/98 backdrop-blur-2xl border-l border-border pointer-events-auto animate-slide-in-right">
             <div className="flex flex-col px-5 py-6 gap-1">
               {/* User info at top */}
-              {user && (
+              {mounted && user && (
                 <div className="flex items-center gap-3 pb-4 mb-2 border-b border-border">
                   <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#E30613] to-[#ff4d4f] flex items-center justify-center">
                     <span className="text-xs font-montserrat-black text-white">{user.name.charAt(0).toUpperCase()}</span>

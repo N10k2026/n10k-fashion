@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   // Allow preview panel cross-origin requests
   allowedDevOrigins: [
     'preview-chat-74dbc56d-4ece-4b21-8aaf-46e532a4d0fb.space-z.ai',
+    'preview-chat-3dedfb8f-205b-42df-b720-4d4398b77e4d.space-z.ai',
   ],
   // Production optimizations
   poweredByHeader: false,

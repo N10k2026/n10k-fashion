@@ -416,3 +416,43 @@ Stage Summary:
 - N10K brand identity preserved (red #E30613 accent, Montserrat font)
 - All text remains in Spanish
 - Zero lint errors, zero compile errors
+
+---
+Task ID: 8
+Agent: Main Agent
+Task: Fix hydration mismatch + revert dark/light mode toggle + fix reviews API
+
+Work Log:
+- Analyzed user-reported screenshot showing React hydration error
+- Identified root causes:
+  1. Dark/light mode toggle removal left residual references (next-themes import in sonner.tsx)
+  2. localStorage-dependent Zustand state (cart count, wishlist count, user info) causing server/client HTML mismatch
+  3. Cross-origin preview panel blocked by Next.js security
+  4. Reviews API failing because PrismaClient singleton didn't have Review model
+- Reverted dark/light mode toggle completely:
+  - Removed ThemeProvider from layout.tsx
+  - Deleted ThemeProvider.tsx component
+  - Removed Sun/Moon toggle buttons from Header (desktop + mobile)
+  - Removed light theme :root CSS variables from globals.css
+  - Moved dark theme variables back to :root (no .dark class needed)
+  - Removed @custom-variant dark directive
+  - Removed theme transition CSS
+  - Cleaned up dark: prefix references in Header.tsx and FloatingNavBar.tsx
+- Fixed hydration mismatch issues:
+  - Added useSyncExternalStore() hydration guard in Header.tsx for user avatar, cart badge, wishlist badge
+  - Added useSyncExternalStore() hydration guard in FloatingNavBar.tsx for cart badge
+  - Fixed sonner.tsx to use theme="dark" instead of useTheme() from next-themes
+- Fixed cross-origin preview panel access:
+  - Added preview-chat origin to allowedDevOrigins in next.config.ts
+- Fixed Reviews API (db.review undefined error):
+  - Changed reviews route to use fresh PrismaClient instead of shared db singleton
+  - Reviews API now returns 200 with seeded review data
+- Verified all fixes with agent-browser: page renders correctly, product dialog works, reviews load
+
+Stage Summary:
+- Hydration error: FIXED (useSyncExternalStore guards prevent server/client mismatch)
+- Dark/light mode: REVERTED (site is always dark now, no toggle)
+- Reviews API: FIXED (using fresh PrismaClient that includes Review model)
+- Cross-origin preview: FIXED (added allowedDevOrigins)
+- Lint: 0 errors, 0 warnings
+- Dev server: compiling successfully, all routes returning 200
