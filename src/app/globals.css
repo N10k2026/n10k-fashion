@@ -1094,6 +1094,20 @@ body.is-loading {
   100% { left: 200%; }
 }
 
+/* Shimmer border for CTA buttons — animated red border glow */
+.shimmer-border {
+  position: relative;
+  background: linear-gradient(135deg, rgba(227,6,19,0.3), rgba(227,6,19,0.05), rgba(227,6,19,0.3));
+  background-size: 200% 200%;
+  animation: shimmer-border-move 3s ease-in-out infinite;
+}
+
+@keyframes shimmer-border-move {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
 /* Glow ring for featured elements */
 .glow-ring {
   box-shadow:
@@ -1303,6 +1317,18 @@ body.is-loading {
 
 .animate-float {
   animation: n10k-float 3s ease-in-out infinite;
+}
+
+/* Floating particles — subtle drift */
+.floating-particle {
+  animation: particle-drift 10s ease-in-out infinite;
+}
+
+@keyframes particle-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: var(--particle-opacity, 0.15); }
+  25% { transform: translate(10px, -15px) scale(1.2); }
+  50% { transform: translate(-5px, -30px) scale(0.9); opacity: var(--particle-opacity, 0.25); }
+  75% { transform: translate(15px, -15px) scale(1.1); }
 }
 
 /* Pulsing glow effect with box-shadow */

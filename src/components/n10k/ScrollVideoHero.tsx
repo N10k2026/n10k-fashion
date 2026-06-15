@@ -1,47 +1,99 @@
 'use client';
 
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState, useMemo } from 'react';
 import { gsap, ScrollTrigger } from '@/lib/gsap-init';
+import { Button } from '@/components/ui/button';
+import { Zap } from 'lucide-react';
+import Image from 'next/image';
 
 /**
  * ScrollVideoHero — Canvas-based scroll-driven video hero.
  *
- * Strategy: Pre-extract ALL video frames as ImageBitmap objects,
- * then draw them on a <canvas> based on scroll position.
- * This eliminates video seek latency entirely — frame updates
- * are pure GPU-to-GPU drawImage calls, achieving buttery smooth
- * 60fps scroll playback.
- *
- * - Fullscreen canvas with 3D entrance animation
- * - GSAP ScrollTrigger pins the section for scroll-driven progress
- * - Frame extraction happens once on load (shown via loading progress)
- * - Once extracted, scroll is instant / zero-latency
- * - Body gets class 'video-hero-active' while pinned → hides header/nav
+ * Flow:
+ * 1. Pre-extract ALL video frames as ImageBitmap (loading progress shown)
+ * 2. 3D entrance animation on canvas
+ * 3. Scroll drives frame-by-frame playback (zero seek latency)
+ * 4. When scroll reaches last frame → freeze, flash/light transition
+ * 5. Logo + CTAs animate in over frozen last frame
+ * 6. Header & nav reappear, page content is accessible below
  */
 
 const VIDEO_SRC = '/video/hero-banner-hd.mp4';
-const FRAME_RATE = 30; // Must match the re-encoded video fps
-const SCROLL_DISTANCE = '+=300%'; // 300% viewport height for full playback
-
-// Body class to signal video hero is active (hides header + floating nav)
+const FRAME_RATE = 30;
+const SCROLL_DISTANCE = '+=400%'; // 300% for video + 100% for overlay display
 const BODY_CLASS = 'video-hero-active';
+
+interface Particle {
+  id: number;
+  x: number;
+  y: number;
+  size: number;
+  opacity: number;
+  duration: number;
+  delay: number;
+}
+
+function FloatingParticles() {
+  const particles = useMemo<Particle[]>(() => {
+    const arr: Particle[] = [];
+    for (let i = 0; i < 18; i++) {
+      arr.push({
+        id: i,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        size: 2 + Math.random() * 3,
+        opacity: 0.1 + Math.random() * 0.25,
+        duration: 8 + Math.random() * 12,
+        delay: Math.random() * 6,
+      });
+    }
+    return arr;
+  }, []);
+
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-[5]">
+      {particles.map((p) => (
+        <div
+          key={p.id}
+          className="floating-particle absolute rounded-full bg-[#E30613]"
+          style={{
+            left: `${p.x}%`,
+            top: `${p.y}%`,
+            width: `${p.size}px`,
+            height: `${p.size}px`,
+            opacity: p.opacity,
+            animationDuration: `${p.duration}s`,
+            animationDelay: `${p.delay}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
 
 export default function ScrollVideoHero() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const flashRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const badgeRef = useRef<HTMLDivElement>(null);
+  const brandRef = useRef<HTMLDivElement>(null);
+  const logoImgRef = useRef<HTMLImageElement>(null);
+  const taglineRef = useRef<HTMLDivElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
 
-  // State
-  const [extractionProgress, setExtractionProgress] = useState(0); // 0..1
+  const [extractionProgress, setExtractionProgress] = useState(0);
   const [framesReady, setFramesReady] = useState(false);
   const [showEntrance, setShowEntrance] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(false);
 
-  // Refs for animation loop
   const framesRef = useRef<ImageBitmap[]>([]);
   const scrollProgressRef = useRef(0);
   const rafIdRef = useRef(0);
   const currentFrameRef = useRef(-1);
   const canvasReadyRef = useRef(false);
+  const overlayTriggeredRef = useRef(false);
 
   // ── Phase 0: Load video & extract frames ──
   useEffect(() => {
@@ -53,7 +105,6 @@ export default function ScrollVideoHero() {
     video.src = VIDEO_SRC;
 
     const extractFrames = async () => {
-      // Wait for video to be fully loaded
       await new Promise<void>((resolve, reject) => {
         const onReady = () => {
           video.removeEventListener('canplaythrough', onReady);
@@ -78,18 +129,13 @@ export default function ScrollVideoHero() {
       const totalFrames = Math.floor(duration * FRAME_RATE);
       const frames: ImageBitmap[] = [];
 
-      // Offscreen canvas for capturing frames
       const offCanvas = document.createElement('canvas');
       offCanvas.width = video.videoWidth;
       offCanvas.height = video.videoHeight;
       const offCtx = offCanvas.getContext('2d')!;
 
-      // Extract frames by seeking through the video
       for (let i = 0; i < totalFrames; i++) {
-        const time = i / FRAME_RATE;
-
-        // Seek to frame time
-        video.currentTime = time;
+        video.currentTime = i / FRAME_RATE;
         await new Promise<void>((resolve) => {
           const onSeeked = () => {
             video.removeEventListener('seeked', onSeeked);
@@ -98,15 +144,12 @@ export default function ScrollVideoHero() {
           video.addEventListener('seeked', onSeeked, { once: true });
         });
 
-        // Draw current video frame to offscreen canvas
         offCtx.drawImage(video, 0, 0, offCanvas.width, offCanvas.height);
 
-        // Create ImageBitmap from canvas (GPU-backed, zero-latency draw)
         try {
           const bitmap = await createImageBitmap(offCanvas);
           frames.push(bitmap);
         } catch {
-          // Fallback: store as canvas snapshot (slower but works)
           const snap = document.createElement('canvas');
           snap.width = offCanvas.width;
           snap.height = offCanvas.height;
@@ -114,14 +157,12 @@ export default function ScrollVideoHero() {
           frames.push(snap as unknown as ImageBitmap);
         }
 
-        // Update progress
         setExtractionProgress((i + 1) / totalFrames);
       }
 
       framesRef.current = frames;
       setFramesReady(true);
 
-      // Clean up — no longer need the video element
       video.src = '';
       video.load();
       offCanvas.width = 0;
@@ -133,7 +174,6 @@ export default function ScrollVideoHero() {
     });
 
     return () => {
-      // Dispose all ImageBitmaps
       framesRef.current.forEach((f) => {
         try { (f as ImageBitmap).close?.(); } catch { /* ok */ }
       });
@@ -144,16 +184,15 @@ export default function ScrollVideoHero() {
     };
   }, []);
 
-  // ── Phase 1: Entrance animation after frames are ready ──
+  // ── Phase 1: Entrance animation ──
   useEffect(() => {
     if (!framesReady) return;
-    // Add body class to hide header and floating nav
     document.body.classList.add(BODY_CLASS);
     const timer = setTimeout(() => setShowEntrance(true), 300);
     return () => clearTimeout(timer);
   }, [framesReady]);
 
-  // ── Phase 2: Set up canvas + ScrollTrigger ──
+  // ── Phase 2: Canvas + ScrollTrigger + Overlay ──
   useEffect(() => {
     if (!framesReady || !sectionRef.current || !canvasRef.current) return;
 
@@ -163,27 +202,10 @@ export default function ScrollVideoHero() {
 
     if (frames.length === 0) return;
 
-    // Set canvas size to match viewport
-    const resizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
-      canvas.style.width = '100%';
-      canvas.style.height = '100%';
-      // Redraw current frame after resize
-      drawFrame(currentFrameRef.current >= 0 ? currentFrameRef.current : 0);
-    };
-
-    const ctx = canvas.getContext('2d', { alpha: false })!;
-    // Enable image smoothing for better quality when scaling
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-
-    // Draw a specific frame to the canvas
+    // Helper: draw frame to canvas with cover fit
     const drawFrame = (frameIndex: number) => {
       const clampedIndex = Math.max(0, Math.min(frameIndex, frames.length - 1));
       const source = frames[clampedIndex];
-
       if (!source) return;
 
       const canvasW = canvas.width;
@@ -191,20 +213,16 @@ export default function ScrollVideoHero() {
       const sourceW = (source as ImageBitmap).width || (source as HTMLCanvasElement).width;
       const sourceH = (source as ImageBitmap).height || (source as HTMLCanvasElement).height;
 
-      // Calculate "object-fit: cover" dimensions
       const sourceAspect = sourceW / sourceH;
       const canvasAspect = canvasW / canvasH;
 
       let drawW: number, drawH: number, drawX: number, drawY: number;
-
       if (sourceAspect > canvasAspect) {
-        // Source is wider — fit height, crop sides
         drawH = canvasH;
         drawW = canvasH * sourceAspect;
         drawX = (canvasW - drawW) / 2;
         drawY = 0;
       } else {
-        // Source is taller — fit width, crop top/bottom
         drawW = canvasW;
         drawH = canvasW / sourceAspect;
         drawX = 0;
@@ -213,16 +231,27 @@ export default function ScrollVideoHero() {
 
       ctx.clearRect(0, 0, canvasW, canvasH);
       ctx.drawImage(source, drawX, drawY, drawW, drawH);
-
       currentFrameRef.current = clampedIndex;
     };
 
-    // Initial draw
+    const resizeCanvas = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      drawFrame(currentFrameRef.current >= 0 ? currentFrameRef.current : 0);
+    };
+
+    const ctx = canvas.getContext('2d', { alpha: false })!;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
     resizeCanvas();
     drawFrame(0);
     canvasReadyRef.current = true;
 
-    // RAF loop: draw frame based on scroll progress
+    // RAF loop
     const tick = () => {
       if (canvasReadyRef.current && frames.length > 0) {
         const targetFrame = Math.floor(scrollProgressRef.current * (frames.length - 1));
@@ -234,7 +263,95 @@ export default function ScrollVideoHero() {
     };
     rafIdRef.current = requestAnimationFrame(tick);
 
-    // GSAP ScrollTrigger: pin + progress + body class management
+    // ── Overlay trigger/hide functions (defined inside useEffect) ──
+    const triggerOverlay = () => {
+      if (overlayTriggeredRef.current) return;
+      overlayTriggeredRef.current = true;
+
+      // Freeze canvas on last frame
+      drawFrame(frames.length - 1);
+
+      // Show overlay
+      setShowOverlay(true);
+
+      // Animate after React renders — use double-rAF to ensure DOM is ready
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (!flashRef.current || !overlayRef.current) return;
+
+        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+        // 1. Flash of light
+        tl.fromTo(flashRef.current,
+          { opacity: 0 },
+          { opacity: 0.8, duration: 0.3 }
+        ).to(flashRef.current, { opacity: 0, duration: 0.5 });
+
+        // 2. Overlay background
+        tl.fromTo(overlayRef.current,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.6 },
+          '-=0.3'
+        );
+
+        // 3. Badge
+        if (badgeRef.current) {
+          gsap.set(badgeRef.current, { autoAlpha: 0, y: -20, scale: 0.9 });
+          tl.to(badgeRef.current, { autoAlpha: 1, y: 0, scale: 1, duration: 0.8 }, '-=0.3');
+        }
+
+        // 4. Logo
+        if (brandRef.current) {
+          gsap.set(brandRef.current, { autoAlpha: 0, scale: 0.6, y: 60 });
+          tl.to(brandRef.current, { autoAlpha: 1, scale: 1, y: 0, duration: 1.4, ease: 'power4.out' }, '-=0.4');
+        }
+
+        // 5. Tagline
+        if (taglineRef.current) {
+          gsap.set(taglineRef.current, { autoAlpha: 0, y: 20 });
+          tl.to(taglineRef.current, { autoAlpha: 1, y: 0, duration: 0.8 }, '-=0.3');
+        }
+
+        // 6. CTAs
+        if (ctaRef.current) {
+          gsap.set(ctaRef.current, { autoAlpha: 0, y: 30 });
+          tl.to(ctaRef.current, { autoAlpha: 1, y: 0, duration: 0.7 }, '-=0.4');
+        }
+
+        // Logo floating
+        if (brandRef.current) {
+          gsap.to(brandRef.current, { y: -12, duration: 3, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.5 });
+        }
+
+        // Logo glow pulse
+        if (logoImgRef.current) {
+          gsap.to(logoImgRef.current, { filter: 'drop-shadow(0 0 30px rgba(227,6,19,0.6))', duration: 2, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.8 });
+        }
+
+        // Badge pulse
+        if (badgeRef.current) {
+          gsap.to(badgeRef.current, { scale: 1.03, duration: 2, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 2 });
+        }
+        }); // end inner rAF
+      }); // end outer rAF
+    };
+
+    const hideOverlay = () => {
+      if (!overlayTriggeredRef.current) return;
+      overlayTriggeredRef.current = false;
+
+      if (overlayRef.current) {
+        gsap.to(overlayRef.current, {
+          opacity: 0,
+          duration: 0.4,
+          onComplete: () => setShowOverlay(false),
+        });
+      } else {
+        setShowOverlay(false);
+      }
+    };
+
+    // GSAP ScrollTrigger
     const gsapCtx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: section,
@@ -244,30 +361,39 @@ export default function ScrollVideoHero() {
         pinSpacing: true,
         scrub: 0.1,
         onEnter: () => {
-          // Entering the video hero zone — hide header & nav
           document.body.classList.add(BODY_CLASS);
         },
         onLeave: () => {
-          // Scrolled past the video hero — show header & nav
           document.body.classList.remove(BODY_CLASS);
         },
         onEnterBack: () => {
-          // Scrolled back into the video hero zone — hide header & nav
           document.body.classList.add(BODY_CLASS);
         },
         onLeaveBack: () => {
-          // Scrolled back before the video hero — show header & nav
-          // But we want to keep hidden when at the very top since the hero IS at the top
-          // Only show if user scrolls above the hero start (shouldn't happen since hero is at top)
           document.body.classList.remove(BODY_CLASS);
         },
         onUpdate: (self) => {
-          scrollProgressRef.current = self.progress;
+          // Map progress: 0-0.75 → video frames, 0.75-1.0 → overlay displayed
+          const videoProgress = Math.min(self.progress / 0.75, 1);
+          scrollProgressRef.current = videoProgress;
+
+          // Trigger overlay when video reaches end (progress >= 0.75)
+          if (self.progress >= 0.75 && !overlayTriggeredRef.current) {
+            triggerOverlay();
+          } else if (self.progress < 0.7 && overlayTriggeredRef.current) {
+            hideOverlay();
+          }
+
+          // Show/hide header based on scroll position
+          if (self.progress < 0.98) {
+            document.body.classList.add(BODY_CLASS);
+          } else {
+            document.body.classList.remove(BODY_CLASS);
+          }
         },
       });
     }, section);
 
-    // Handle resize
     window.addEventListener('resize', resizeCanvas);
 
     return () => {
@@ -285,23 +411,20 @@ export default function ScrollVideoHero() {
       id="scroll-video-hero"
       className="relative w-full h-screen overflow-hidden bg-black"
     >
-      {/* Loading overlay while extracting frames */}
+      {/* Loading overlay */}
       {!framesReady && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black">
-          {/* N10K Logo / Loading text */}
           <div className="mb-6">
-            <span className="text-2xl font-bold tracking-[0.3em] text-white/90 font-[var(--font-montserrat)]">
+            <span className="text-2xl font-bold tracking-[0.3em] text-white/90">
               N10K
             </span>
           </div>
-          {/* Progress bar */}
           <div className="w-48 h-[2px] bg-white/10 rounded-full overflow-hidden">
             <div
               className="h-full bg-[#E30613] rounded-full transition-all duration-200 ease-out"
               style={{ width: `${Math.round(extractionProgress * 100)}%` }}
             />
           </div>
-          {/* Progress text */}
           <span className="mt-3 text-xs text-white/40 tracking-widest uppercase">
             {Math.round(extractionProgress * 100)}%
           </span>
@@ -322,10 +445,10 @@ export default function ScrollVideoHero() {
         />
       </div>
 
-      {/* Subtle vignette overlay for cinematic feel */}
+      {/* Vignette — always visible */}
       {framesReady && (
         <div
-          className="absolute inset-0 pointer-events-none z-10"
+          className="absolute inset-0 pointer-events-none z-[2]"
           style={{
             background:
               'radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.4) 100%)',
@@ -333,8 +456,8 @@ export default function ScrollVideoHero() {
         />
       )}
 
-      {/* Scroll hint — fades out on scroll */}
-      {framesReady && (
+      {/* Scroll hint — only before overlay */}
+      {framesReady && !showOverlay && (
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 animate-scroll-hint">
           <span className="text-[10px] tracking-[0.25em] uppercase text-white/40">
             Scroll
@@ -342,6 +465,96 @@ export default function ScrollVideoHero() {
           <div className="w-[1px] h-8 bg-gradient-to-b from-white/30 to-transparent relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-3 bg-white/60 animate-scroll-line" />
           </div>
+        </div>
+      )}
+
+      {/* Flash of light (fixed so it covers viewport) */}
+      <div
+        ref={flashRef}
+        className="fixed inset-0 z-[15] pointer-events-none"
+        style={{
+          opacity: 0,
+          background: 'radial-gradient(ellipse at center, rgba(227,6,19,0.5) 0%, rgba(255,255,255,0.3) 40%, transparent 70%)',
+        }}
+      />
+
+      {/* Hero content overlay — logo + CTAs over frozen last frame (fixed so it stays visible) */}
+      {showOverlay && (
+        <div
+          ref={overlayRef}
+          className="fixed inset-0 z-[10] flex items-center justify-center"
+          style={{ opacity: 0 }}
+        >
+          {/* Dark gradient overlay for text readability */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60 pointer-events-none" />
+
+          {/* Radial red glow behind content */}
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-[#E30613]/8 rounded-full blur-[150px] pointer-events-none" />
+
+          {/* Floating particles */}
+          <FloatingParticles />
+
+          {/* Content */}
+          <div className="relative z-10 text-center px-5 sm:px-4 max-w-5xl mx-auto">
+            {/* Badge */}
+            <div ref={badgeRef} className="inline-flex items-center gap-2 glass-card badge-pulse px-3 sm:px-5 py-2 sm:py-2.5 mb-6 sm:mb-8">
+              <Zap className="h-3 w-3 sm:h-4 sm:w-4 text-[#E30613]" />
+              <span className="text-animated-gradient text-[10px] sm:text-sm font-montserrat-extrabold tracking-[0.1em] sm:tracking-[0.15em] uppercase whitespace-nowrap">
+                Nueva Colección 2026
+              </span>
+            </div>
+
+            {/* Brand Logo */}
+            <div ref={brandRef} className="mb-10 flex justify-center px-2 animate-panda-float">
+              <Image
+                ref={logoImgRef}
+                src="/brand/logo-01-n10kcaballero-xl.webp"
+                alt="N10K Caballero"
+                width={1200}
+                height={431}
+                priority
+                className="w-[200px] sm:w-[350px] md:w-[420px] lg:w-[500px] h-auto max-w-full"
+                style={{
+                  filter: 'drop-shadow(0 0 20px rgba(227,6,19,0.4)) drop-shadow(0 4px 30px rgba(227,6,19,0.2))',
+                }}
+              />
+            </div>
+
+            {/* Tagline */}
+            <div ref={taglineRef} className="mt-4 sm:mt-6 mb-6 sm:mb-10">
+              <p className="text-gradient-red font-montserrat-black text-sm sm:text-xl md:text-2xl tracking-[0.3em] sm:tracking-[0.4em] uppercase animate-text-glow">
+                LIVE LIMITLESS
+              </p>
+            </div>
+
+            {/* CTAs */}
+            <div ref={ctaRef} className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+              <div className="shimmer-border rounded-2xl p-[2px]">
+                <Button
+                  size="lg"
+                  className="bg-[#E30613] hover:bg-[#ff1a22] text-white font-montserrat-black text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 rounded-2xl tracking-[0.1em] uppercase shadow-lg shadow-[#E30613]/25 hover:shadow-[#E30613]/40 hover:scale-105 hover:-translate-y-0.5 transition-all duration-300 btn-press btn-inner-highlight cta-shimmer w-full"
+                  asChild
+                >
+                  <a href="#collection">Comprar Ahora</a>
+                </Button>
+              </div>
+              <div className="shimmer-border rounded-2xl p-[2px]">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="bg-background/80 backdrop-blur-sm border border-white/10 text-foreground hover:bg-foreground/5 font-montserrat-bold text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 rounded-2xl tracking-[0.1em] uppercase hover:scale-105 hover:-translate-y-0.5 transition-all duration-300 btn-press btn-inner-highlight w-full"
+                  asChild
+                >
+                  <a href="#new-arrivals">Ver Novedades</a>
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {/* Floating accent circles */}
+          <div className="absolute top-[15%] right-[10%] w-2 h-2 bg-[#E30613]/30 rounded-full animate-float z-[5]" style={{ animationDelay: '0.5s' }} />
+          <div className="absolute top-[60%] left-[5%] w-1.5 h-1.5 bg-[#E30613]/20 rounded-full animate-float z-[5]" style={{ animationDelay: '1.5s' }} />
+          <div className="absolute bottom-[20%] right-[15%] w-1 h-1 bg-[#E30613]/15 rounded-full animate-float z-[5]" style={{ animationDelay: '2s' }} />
         </div>
       )}
     </section>

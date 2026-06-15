@@ -524,3 +524,38 @@ Stage Summary:
 - Files modified: ScrollVideoHero.tsx, FloatingNavBar.tsx, ScrollProgress.tsx, globals.css, page.tsx
 - Files removed: hero-banner-scroll.mp4 (720p), InstallBanner removed from page
 - Files added: hero-banner-hd.mp4 (1080p)
+
+---
+
+Task ID: 17
+Agent: Main Agent
+Task: Freeze last video frame as background, flash transition, overlay logo+CTAs with glow effects
+
+Work Log:
+- Read old HeroSection.tsx to understand original layout: badge, logo, tagline, CTAs, particles, glow effects
+- Redesigned ScrollVideoHero to add overlay phase after video playback:
+  - Scroll distance increased from 300% to 400% (300% for video, 100% for overlay display)
+  - Progress mapping: 0-75% → video frames, 75-100% → overlay visible
+  - onUpdate callback triggers overlay when progress >= 0.75
+  - Overlay uses `position: fixed` so it stays visible even after section unpins
+- Overlay content recreated from old HeroSection:
+  - Badge: "NUEVA COLECCIÓN 2026" with Zap icon and glass-card styling
+  - Logo: N10K Caballero image with red glow drop-shadow + GSAP pulse animation
+  - Tagline: "LIVE LIMITLESS" with gradient-red text + glow animation
+  - CTAs: "Comprar Ahora" (red) + "Ver Novedades" (outline) with shimmer-border
+  - Floating particles (18 red particles with drift animation)
+  - Dark gradient overlay + radial red glow behind content
+  - Accent floating circles
+- Flash of light transition: radial gradient (red center → white → transparent) with GSAP fade
+- GSAP timeline animates elements sequentially: flash → overlay → badge → logo → tagline → CTAs
+- Added CSS: shimmer-border, floating-particle animations
+- Fixed overlay positioning: `fixed inset-0` instead of `absolute inset-0` so it stays on screen
+- Fixed animation timing: double-requestAnimationFrame to ensure React DOM is ready before GSAP animates
+- Scrolling back (<70% progress) hides overlay smoothly
+
+Stage Summary:
+- Scroll video hero now has complete cinematic flow: video → freeze → flash → logo/CTA overlay
+- All visual effects from old HeroSection preserved: glow, particles, shimmer, badge pulse
+- Overlay is fixed-positioned so it remains visible as page scrolls past
+- CTA buttons (Comprar Ahora, Ver Novedades) confirmed visible in DOM and viewport
+- Files modified: ScrollVideoHero.tsx (major update), globals.css (shimmer-border + floating-particle CSS)
