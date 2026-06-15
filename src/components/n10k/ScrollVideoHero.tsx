@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useEffect, useState, useCallback } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { gsap, ScrollTrigger } from '@/lib/gsap-init';
 
 /**
@@ -16,16 +16,19 @@ import { gsap, ScrollTrigger } from '@/lib/gsap-init';
  * - GSAP ScrollTrigger pins the section for scroll-driven progress
  * - Frame extraction happens once on load (shown via loading progress)
  * - Once extracted, scroll is instant / zero-latency
+ * - Body gets class 'video-hero-active' while pinned → hides header/nav
  */
 
-const VIDEO_SRC = '/video/hero-banner-scroll.mp4';
+const VIDEO_SRC = '/video/hero-banner-hd.mp4';
 const FRAME_RATE = 30; // Must match the re-encoded video fps
 const SCROLL_DISTANCE = '+=300%'; // 300% viewport height for full playback
+
+// Body class to signal video hero is active (hides header + floating nav)
+const BODY_CLASS = 'video-hero-active';
 
 export default function ScrollVideoHero() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null); // hidden, for extraction only
   const wrapRef = useRef<HTMLDivElement>(null);
 
   // State
@@ -48,7 +51,6 @@ export default function ScrollVideoHero() {
     video.preload = 'auto';
     video.crossOrigin = 'anonymous';
     video.src = VIDEO_SRC;
-    videoRef.current = video;
 
     const extractFrames = async () => {
       // Wait for video to be fully loaded
@@ -138,12 +140,15 @@ export default function ScrollVideoHero() {
       framesRef.current = [];
       video.src = '';
       video.load();
+      document.body.classList.remove(BODY_CLASS);
     };
   }, []);
 
   // ── Phase 1: Entrance animation after frames are ready ──
   useEffect(() => {
     if (!framesReady) return;
+    // Add body class to hide header and floating nav
+    document.body.classList.add(BODY_CLASS);
     const timer = setTimeout(() => setShowEntrance(true), 300);
     return () => clearTimeout(timer);
   }, [framesReady]);
@@ -181,7 +186,6 @@ export default function ScrollVideoHero() {
 
       if (!source) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const canvasW = canvas.width;
       const canvasH = canvas.height;
       const sourceW = (source as ImageBitmap).width || (source as HTMLCanvasElement).width;
@@ -230,7 +234,7 @@ export default function ScrollVideoHero() {
     };
     rafIdRef.current = requestAnimationFrame(tick);
 
-    // GSAP ScrollTrigger: pin + progress
+    // GSAP ScrollTrigger: pin + progress + body class management
     const gsapCtx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: section,
@@ -238,7 +242,25 @@ export default function ScrollVideoHero() {
         end: SCROLL_DISTANCE,
         pin: true,
         pinSpacing: true,
-        scrub: 0.1, // Very responsive for fluid feel
+        scrub: 0.1,
+        onEnter: () => {
+          // Entering the video hero zone — hide header & nav
+          document.body.classList.add(BODY_CLASS);
+        },
+        onLeave: () => {
+          // Scrolled past the video hero — show header & nav
+          document.body.classList.remove(BODY_CLASS);
+        },
+        onEnterBack: () => {
+          // Scrolled back into the video hero zone — hide header & nav
+          document.body.classList.add(BODY_CLASS);
+        },
+        onLeaveBack: () => {
+          // Scrolled back before the video hero — show header & nav
+          // But we want to keep hidden when at the very top since the hero IS at the top
+          // Only show if user scrolls above the hero start (shouldn't happen since hero is at top)
+          document.body.classList.remove(BODY_CLASS);
+        },
         onUpdate: (self) => {
           scrollProgressRef.current = self.progress;
         },
@@ -253,6 +275,7 @@ export default function ScrollVideoHero() {
       cancelAnimationFrame(rafIdRef.current);
       window.removeEventListener('resize', resizeCanvas);
       canvasReadyRef.current = false;
+      document.body.classList.remove(BODY_CLASS);
     };
   }, [framesReady]);
 

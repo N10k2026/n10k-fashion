@@ -492,3 +492,35 @@ Stage Summary:
 - Files removed: hero-banner-60fps.mp4, hero-banner-hq.mp4, hero-banner.mp4
 - Files added: hero-banner-scroll.mp4 (720p/30fps/keyint=1/CRF20)
 - Zero errors in fresh browser session
+
+---
+
+Task ID: 16
+Agent: Main Agent
+Task: Fix header/nav overlay on video hero + improve video quality to 1080p
+
+Work Log:
+- User reported: header (Inicio, Colección, Novedades) and bottom nav (FloatingNavBar) appear on top of the scroll video hero — should be hidden during video playback
+- User also reported: video quality is poor (720p) — needs higher resolution
+- Re-encoded video: 1920x1080 (1080p), 30fps, keyint=1, CRF 18, H264 High → 191 frames, 8.7MB
+- Updated ScrollVideoHero.tsx: VIDEO_SRC now points to hero-banner-hd.mp4 (1080p)
+- Added body class management: `video-hero-active` class toggled on <body> via GSAP ScrollTrigger callbacks (onEnter/onLeave/onEnterBack/onLeaveBack)
+- Added data-floating-nav attribute to FloatingNavBar wrapper div for CSS targeting
+- Added data-scroll-progress attribute to ScrollProgress wrapper div for CSS targeting
+- Added CSS rules in globals.css: when body.video-hero-active → header, [data-floating-nav], [data-scroll-progress] get opacity:0 and pointer-events:none with 0.4s transition
+- Removed InstallBanner component from page.tsx (user request from previous session)
+- Removed old hero-banner-scroll.mp4 (720p version)
+- QA with agent-browser verified:
+  - During video hero: header opacity=0, nav opacity=0, body has video-hero-active class ✅
+  - After scrolling past hero: header opacity=1, nav opacity=1, body class removed ✅
+  - Scrolling back up re-hides header and nav ✅
+  - Canvas renders 1080p source frames ✅
+  - Zero JS errors ✅
+
+Stage Summary:
+- Header and bottom nav now properly hidden during scroll video hero playback
+- Video upgraded from 720p to 1080p for much better visual quality
+- Smooth fade transitions (0.4s) when hiding/showing nav elements
+- Files modified: ScrollVideoHero.tsx, FloatingNavBar.tsx, ScrollProgress.tsx, globals.css, page.tsx
+- Files removed: hero-banner-scroll.mp4 (720p), InstallBanner removed from page
+- Files added: hero-banner-hd.mp4 (1080p)
