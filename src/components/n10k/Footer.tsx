@@ -1,6 +1,6 @@
 'use client';
 
-import { Instagram, Mail, MapPin, Phone } from 'lucide-react';
+import { Instagram, Mail, MapPin, Phone, CreditCard, Wallet } from 'lucide-react';
 import { useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { gsap, ScrollTrigger } from '@/lib/gsap-init';
@@ -51,13 +51,20 @@ export default function Footer() {
     return () => ctx.revert();
   }, []);
 
+  const paymentMethods = [
+    { name: 'Visa', icon: <CreditCard className="h-3 w-3" />, color: 'bg-blue-600/20 text-blue-400 border-blue-500/30' },
+    { name: 'MC', icon: <CreditCard className="h-3 w-3" />, color: 'bg-red-600/20 text-red-400 border-red-500/30' },
+    { name: 'PayPal', icon: <Wallet className="h-3 w-3" />, color: 'bg-blue-500/20 text-blue-300 border-blue-400/30' },
+    { name: 'Zelle', icon: <Wallet className="h-3 w-3" />, color: 'bg-purple-600/20 text-purple-400 border-purple-500/30' },
+  ];
+
   return (
-    <footer ref={footerRef} id="contact" className="bg-[#E30613] pt-4 sm:pt-10 pb-2 sm:pb-6 px-4 sm:px-6">
+    <footer ref={footerRef} id="contact" className="footer-gradient-border bg-[#E30613] pt-6 sm:pt-12 pb-2 sm:pb-6 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         {/* Mobile: Compact layout */}
-        <div className="sm:hidden mb-2">
+        <div className="sm:hidden mb-3">
           {/* Row 1: Logo + Social */}
-          <div className="footer-col flex items-center justify-between mb-3">
+          <div className="footer-col flex items-center justify-between mb-4">
             <Image
               src="/brand/logo-3-n10kcaballero.webp"
               alt="N10K Caballero"
@@ -65,42 +72,42 @@ export default function Footer() {
               height={449}
               className="h-7 w-auto object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.15)]"
             />
-            <div className="flex gap-1.5">
+            <div className="flex gap-2">
               <a
                 href="https://www.instagram.com/n10kstore?igsh=MXZmM284YWx1MXBjbA=="
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-7 h-7 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 transition-all duration-300 rounded-lg"
+                className="w-8 h-8 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 hover:scale-110 transition-all duration-300 rounded-lg"
                 aria-label="Instagram"
               >
-                <Instagram className="h-3 w-3" />
+                <Instagram className="h-3.5 w-3.5" />
               </a>
               <a
                 href="https://www.tiktok.com/@n10kstore"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-7 h-7 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 transition-all duration-300 rounded-lg"
+                className="w-8 h-8 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 hover:scale-110 transition-all duration-300 rounded-lg"
                 aria-label="TikTok"
               >
-                <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.73a8.19 8.19 0 004.76 1.52v-3.4a4.85 4.85 0 01-1-.16z"/></svg>
+                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.73a8.19 8.19 0 004.76 1.52v-3.4a4.85 4.85 0 01-1-.16z"/></svg>
               </a>
             </div>
           </div>
 
           {/* Row 2: Contact info */}
-          <div className="footer-col mb-2">
-            <h4 className="text-white font-montserrat-extrabold text-[10px] tracking-[0.1em] mb-1.5">Contacto</h4>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-white/60">
-              <span className="flex items-center gap-1">
-                <Mail className="h-2.5 w-2.5" />
-                <a href="mailto:info@nutrition10k.com" className="hover:text-white transition-colors">info@nutrition10k.com</a>
-              </span>
-              <span className="flex items-center gap-1">
-                <Phone className="h-2.5 w-2.5" />
-                <a href="https://wa.me/584122880228?text=Hola%20N10K%2C%20quiero%20información" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">+58 412-2880228</a>
-              </span>
-              <span className="flex items-center gap-1">
-                <MapPin className="h-2.5 w-2.5" />
+          <div className="footer-col mb-3">
+            <h4 className="text-white font-montserrat-extrabold text-[10px] tracking-[0.1em] mb-2">Contacto</h4>
+            <div className="flex flex-col gap-1.5 text-[10px] text-white/60">
+              <a href="mailto:info@nutrition10k.com" className="footer-link flex items-center gap-1.5 hover:text-white">
+                <Mail className="h-2.5 w-2.5 flex-shrink-0" />
+                info@nutrition10k.com
+              </a>
+              <a href="https://wa.me/584122880228?text=Hola%20N10K%2C%20quiero%20información" target="_blank" rel="noopener noreferrer" className="footer-link flex items-center gap-1.5 hover:text-white">
+                <Phone className="h-2.5 w-2.5 flex-shrink-0" />
+                +58 412-2880228
+              </a>
+              <span className="flex items-center gap-1.5">
+                <MapPin className="h-2.5 w-2.5 flex-shrink-0" />
                 Caracas, Venezuela
               </span>
             </div>
@@ -108,27 +115,26 @@ export default function Footer() {
 
           {/* Row 3: Payment methods inline */}
           <div className="footer-col">
-            <div className="flex items-center gap-2">
-              <span className="text-white/40 text-[9px] uppercase tracking-wider">Pago:</span>
-              <div className="flex gap-1">
-                {['Visa', 'MC', 'PayPal', 'Zelle'].map((method) => (
-                  <div
-                    key={method}
-                    className="bg-black/15 backdrop-blur-sm px-1.5 py-0.5 text-[9px] text-white/70 font-bold rounded"
-                  >
-                    {method}
-                  </div>
-                ))}
-              </div>
+            <p className="text-white/40 text-[9px] uppercase tracking-wider mb-1.5 font-montserrat-bold">Métodos de Pago</p>
+            <div className="flex gap-1.5">
+              {paymentMethods.map((method) => (
+                <div
+                  key={method.name}
+                  className={`backdrop-blur-sm px-2 py-1 text-[9px] font-bold rounded-md border flex items-center gap-1 transition-transform duration-200 hover:scale-105 ${method.color}`}
+                >
+                  {method.icon}
+                  {method.name}
+                </div>
+              ))}
             </div>
           </div>
         </div>
 
-        {/* Desktop: Compact centered layout */}
-        <div className="hidden sm:flex sm:flex-row sm:items-start sm:justify-between sm:gap-10 mb-8">
+        {/* Desktop: Enhanced centered layout */}
+        <div className="hidden sm:flex sm:flex-row sm:items-start sm:justify-between sm:gap-12 mb-10">
           {/* Brand + Social */}
           <div className="footer-col">
-            <div className="flex items-center gap-3 mb-3">
+            <div className="flex items-center gap-3 mb-4">
               <Image
                 src="/brand/logo-3-n10kcaballero.webp"
                 alt="N10K Caballero"
@@ -137,7 +143,7 @@ export default function Footer() {
                 className="h-12 w-auto object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.15)]"
               />
             </div>
-            <p className="text-white/70 text-sm leading-relaxed mb-3">
+            <p className="text-white/70 text-sm leading-relaxed mb-4">
               Ropa masculina urbana y deportiva. Streetwear con actitud.
             </p>
             <div className="flex gap-3">
@@ -145,7 +151,7 @@ export default function Footer() {
                 href="https://www.instagram.com/n10kstore?igsh=MXZmM284YWx1MXBjbA=="
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 transition-all duration-300 rounded-lg"
+                className="w-10 h-10 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 hover:scale-110 transition-all duration-300 rounded-lg"
                 aria-label="Instagram"
               >
                 <Instagram className="h-4 w-4" />
@@ -154,12 +160,41 @@ export default function Footer() {
                 href="https://www.tiktok.com/@n10kstore"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 transition-all duration-300 rounded-lg"
+                className="w-10 h-10 bg-black/15 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white hover:bg-black/30 hover:scale-110 transition-all duration-300 rounded-lg"
                 aria-label="TikTok"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.73a8.19 8.19 0 004.76 1.52v-3.4a4.85 4.85 0 01-1-.16z"/></svg>
               </a>
             </div>
+          </div>
+
+          {/* Quick Links */}
+          <div className="footer-col">
+            <h4 className="text-white font-montserrat-extrabold text-sm tracking-[0.1em] mb-4">
+              Navegación
+            </h4>
+            <ul className="space-y-2.5">
+              {[
+                { label: 'Inicio', href: '#hero' },
+                { label: 'Colección', href: '#collection' },
+                { label: 'Novedades', href: '#new-arrivals' },
+                { label: 'Nosotros', href: '#about' },
+              ].map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      const el = document.querySelector(link.href);
+                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="footer-link text-white/60 text-sm hover:text-white transition-all duration-300"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* Contact */}
@@ -172,14 +207,14 @@ export default function Footer() {
                 <Mail className="h-4 w-4 text-white/60 mt-0.5 flex-shrink-0" />
                 <a
                   href="mailto:info@nutrition10k.com"
-                  className="text-white/60 text-sm hover:text-white transition-colors duration-300"
+                  className="footer-link text-white/60 text-sm hover:text-white transition-colors duration-300"
                 >
                   info@nutrition10k.com
                 </a>
               </li>
               <li className="flex items-start gap-3">
                 <Phone className="h-4 w-4 text-white/60 mt-0.5 flex-shrink-0" />
-                <a href="https://wa.me/584122880228?text=Hola%20N10K%2C%20quiero%20información" target="_blank" rel="noopener noreferrer" className="text-white/60 text-sm hover:text-white transition-colors duration-300">+58 412-2880228</a>
+                <a href="https://wa.me/584122880228?text=Hola%20N10K%2C%20quiero%20información" target="_blank" rel="noopener noreferrer" className="footer-link text-white/60 text-sm hover:text-white transition-colors duration-300">+58 412-2880228</a>
               </li>
               <li className="flex items-start gap-3">
                 <MapPin className="h-4 w-4 text-white/60 mt-0.5 flex-shrink-0" />
@@ -187,15 +222,16 @@ export default function Footer() {
               </li>
             </ul>
 
-            <div className="mt-4">
-              <p className="text-white/40 text-xs uppercase tracking-wider mb-2">Métodos de Pago</p>
+            <div className="mt-5">
+              <p className="text-white/40 text-xs uppercase tracking-wider mb-2.5 font-montserrat-bold">Métodos de Pago</p>
               <div className="flex gap-2">
-                {['Visa', 'MC', 'PayPal', 'Zelle'].map((method) => (
+                {paymentMethods.map((method) => (
                   <div
-                    key={method}
-                    className="bg-black/15 backdrop-blur-sm px-2.5 py-1 text-[10px] text-white/70 font-bold rounded"
+                    key={method.name}
+                    className={`backdrop-blur-sm px-2.5 py-1.5 text-[10px] font-bold rounded-md border flex items-center gap-1.5 transition-all duration-200 hover:scale-110 cursor-default ${method.color}`}
                   >
-                    {method}
+                    {method.icon}
+                    {method.name}
                   </div>
                 ))}
               </div>
@@ -204,7 +240,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom */}
-        <div className="footer-bottom border-t border-white/15 pt-2 sm:pt-4 flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-4">
+        <div className="footer-bottom border-t border-white/15 pt-3 sm:pt-5 flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-4">
           <p className="text-white/40 text-[10px] sm:text-xs">
             &copy; {new Date().getFullYear()} N10K. Todos los derechos reservados.
           </p>

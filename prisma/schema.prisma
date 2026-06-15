@@ -43,6 +43,7 @@ model Product {
   cartItems    CartItem[]
   wishlists    WishlistItem[]
   orderItems   OrderItem[]
+  reviews      Review[]
 }
 
 model ProductImage {
@@ -124,4 +125,15 @@ model NewsletterSubscriber {
   id        String   @id @default(cuid())
   email     String   @unique
   createdAt DateTime @default(now())
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  userName  String
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 }

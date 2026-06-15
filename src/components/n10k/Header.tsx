@@ -1,89 +1,32 @@
 'use client';
 
-import { useCartStore, Product, selectTotalItems } from '@/lib/store';
+import { useCartStore, selectTotalItems } from '@/lib/store';
 import { useAuthStore } from '@/lib/auth-store';
-import { ShoppingCart, Menu, X, Search, User, Heart } from 'lucide-react';
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { ShoppingCart, Menu, X, Search, User, Heart, Sun, Moon } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import Image from 'next/image';
+import { useTheme } from 'next-themes';
 
 export default function Header() {
   // Zustand selectors — subscribe only to what we need
   const setOpen = useCartStore((state) => state.setOpen);
   const wishlist = useCartStore((state) => state.wishlist);
   const setWishlistOpen = useCartStore((state) => state.setWishlistOpen);
-  const products = useCartStore((state) => state.products);
-  const setSelectedProduct = useCartStore((state) => state.setSelectedProduct);
-  const setDetailOpen = useCartStore((state) => state.setDetailOpen);
+  const setSearchOpen = useCartStore((state) => state.setSearchOpen);
 
   const user = useAuthStore((state) => state.user);
   const setAuthModalOpen = useAuthStore((state) => state.setAuthModalOpen);
   const setAuthMode = useAuthStore((state) => state.setAuthMode);
-  const logout = useAuthStore((state) => state.logout);
+
+  const { setTheme } = useTheme();
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
   const headerRef = useRef<HTMLElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const searchContainerRef = useRef<HTMLDivElement>(null);
   // Derived: use selector for totalItems (PERF-9)
   const totalItems = useCartStore(selectTotalItems);
 
-  // Filter products based on search query
-  const searchResults = useMemo(() => {
-    if (!searchQuery.trim()) return [];
-    const q = searchQuery.toLowerCase().trim();
-    return products.filter((p: Product) =>
-      p.name.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q) ||
-      p.description.toLowerCase().includes(q) ||
-      p.colors.some((c) => c.name.toLowerCase().includes(q))
-    ).slice(0, 6);
-  }, [searchQuery, products]);
-
-  const handleCloseSearch = () => {
-    setSearchOpen(false);
-    setSearchQuery('');
-  };
-
-  // Focus input when search opens
-  useEffect(() => {
-    if (searchOpen && searchInputRef.current) {
-      searchInputRef.current.focus();
-    }
-  }, [searchOpen]);
-
-  // Close search on click outside
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
-        handleCloseSearch();
-      }
-    };
-    if (searchOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [searchOpen]);
-
-  // Close search on Escape
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleCloseSearch();
-    };
-    if (searchOpen) {
-      document.addEventListener('keydown', handleKeyDown);
-    }
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [searchOpen]);
-
-  const handleSelectProduct = (product: Product) => {
-    setSelectedProduct(product);
-    setDetailOpen(true);
-    handleCloseSearch();
-  };
+  const isSearchOpen = useCartStore((state) => state.isSearchOpen);
 
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -118,12 +61,18 @@ export default function Header() {
     setAuthModalOpen(true);
   };
 
+  const toggleTheme = () => {
+    // Toggle between dark and light by checking the current class on html
+    const isDark = document.documentElement.classList.contains('dark');
+    setTheme(isDark ? 'light' : 'dark');
+  };
+
   return (
     <header
       ref={headerRef}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
-          ? 'bg-[#000000]/95 backdrop-blur-md shadow-lg shadow-[#E30613]/5'
+          ? 'bg-background/80 backdrop-blur-xl shadow-lg shadow-[#E30613]/5 border-b border-border/50'
           : 'bg-transparent'
       }`}
     >
@@ -140,7 +89,7 @@ export default function Header() {
               alt="N10K Caballero"
               width={400}
               height={132}
-              className="h-9 sm:h-11 w-auto object-contain group-hover:drop-shadow-[0_0_8px_rgba(227,6,19,0.5)] transition-all duration-300"
+              className="h-9 sm:h-11 w-auto object-contain group-hover:drop-shadow-[0_0_8px_rgba(227,6,19,0.5)] transition-all duration-300 dark:drop-shadow-none"
               priority
             />
           </a>
@@ -152,7 +101,7 @@ export default function Header() {
                 key={link.href}
                 href={link.href}
                 onClick={(e) => { e.preventDefault(); handleNavClick(link.href); }}
-                className="text-sm font-montserrat-bold text-gray-300 hover:text-[#E30613] transition-colors tracking-[0.08em]"
+                className="text-sm font-montserrat-bold text-muted-foreground hover:text-[#E30613] transition-colors duration-300 tracking-[0.08em]"
               >
                 {link.label}
               </a>
@@ -165,18 +114,30 @@ export default function Header() {
             <Button
               variant="ghost"
               size="icon"
-              className="text-gray-300 hover:text-[#E30613] hover:bg-transparent"
-              onClick={() => setSearchOpen(!searchOpen)}
+              className={`text-muted-foreground hover:text-[#E30613] hover:bg-transparent transition-colors duration-300 ${isSearchOpen ? 'text-[#E30613]' : ''}`}
+              onClick={() => setSearchOpen(true)}
               aria-label="Buscar"
             >
               <Search className="h-5 w-5" />
+            </Button>
+
+            {/* Theme Toggle — CSS-based to avoid hydration mismatch */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground hover:text-[#E30613] hover:bg-transparent transition-colors duration-300"
+              onClick={toggleTheme}
+              aria-label="Cambiar tema"
+            >
+              <Sun className="h-5 w-5 transition-transform duration-300 hover:rotate-45 hidden dark:block" />
+              <Moon className="h-5 w-5 transition-transform duration-300 hover:-rotate-12 block dark:hidden" />
             </Button>
 
             {/* Account */}
             <Button
               variant="ghost"
               size="icon"
-              className="relative text-gray-300 hover:text-[#E30613] hover:bg-transparent"
+              className="relative text-muted-foreground hover:text-[#E30613] hover:bg-transparent transition-colors duration-300"
               onClick={handleAccountClick}
               aria-label="Cuenta"
             >
@@ -193,7 +154,7 @@ export default function Header() {
             <Button
               variant="ghost"
               size="icon"
-              className="relative text-gray-300 hover:text-[#E30613] hover:bg-transparent"
+              className="relative text-muted-foreground hover:text-[#E30613] hover:bg-transparent transition-colors duration-300"
               onClick={() => setWishlistOpen(true)}
               aria-label="Favoritos"
             >
@@ -209,7 +170,7 @@ export default function Header() {
             <Button
               variant="ghost"
               size="icon"
-              className="relative text-gray-300 hover:text-[#E30613] hover:bg-transparent"
+              className="relative text-muted-foreground hover:text-[#E30613] hover:bg-transparent transition-colors duration-300"
               onClick={() => setOpen(true)}
               aria-label="Carrito"
             >
@@ -225,7 +186,7 @@ export default function Header() {
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden text-gray-300 hover:text-[#E30613] hover:bg-transparent"
+              className="md:hidden text-muted-foreground hover:text-[#E30613] hover:bg-transparent transition-colors duration-300"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
             >
@@ -233,70 +194,6 @@ export default function Header() {
             </Button>
           </div>
         </div>
-
-        {/* Search bar + Results */}
-        {searchOpen && (
-          <div ref={searchContainerRef} className="pb-4 animate-slide-up relative">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-              <Input
-                ref={searchInputRef}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Buscar por nombre, categoría, color..."
-                className="pl-10 pr-10 bg-[#1A1A1A] border-[#E30613]/30 text-white placeholder:text-gray-500 focus:border-[#E30613] rounded-xl"
-              />
-              <button
-                onClick={handleCloseSearch}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors cursor-pointer"
-                aria-label="Cerrar búsqueda"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Search Results Dropdown */}
-            {searchQuery.trim() && (
-              <div className="absolute left-0 right-0 mt-2 bg-[#1A1A1A]/98 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden z-50 max-h-[400px] overflow-y-auto">
-                {searchResults.length > 0 ? (
-                  <div className="py-2">
-                    <p className="px-4 py-2 text-xs font-montserrat-bold tracking-[0.15em] text-gray-500 uppercase">
-                      {searchResults.length} resultado{searchResults.length > 1 ? 's' : ''}
-                    </p>
-                    {searchResults.map((product) => (
-                      <button
-                        key={product.id}
-                        onClick={() => handleSelectProduct(product)}
-                        className="w-full flex items-center gap-4 px-4 py-3 hover:bg-white/5 transition-colors cursor-pointer text-left"
-                      >
-                        <img
-                          src={product.images[0] || product.image}
-                          alt={product.name}
-                          className="w-12 h-12 rounded-lg object-cover shrink-0"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-white text-sm font-montserrat-extrabold truncate">{product.name}</p>
-                          <p className="text-gray-500 text-xs font-montserrat-bold tracking-wider uppercase">{product.category}</p>
-                        </div>
-                        <div className="text-right shrink-0">
-                          <p className="text-[#E30613] text-sm font-montserrat-extrabold">${product.price.toFixed(2)}</p>
-                          {product.isNew && (
-                            <span className="text-[9px] font-montserrat-bold tracking-wider text-white/50 uppercase">Nuevo</span>
-                          )}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="py-8 text-center">
-                    <p className="text-gray-500 text-sm font-montserrat-medium">No encontramos resultados para</p>
-                    <p className="text-white text-sm font-montserrat-bold mt-1">"{searchQuery}"</p>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Mobile Menu - Slide in from right */}
@@ -308,17 +205,17 @@ export default function Header() {
             onClick={() => setMenuOpen(false)}
           />
           {/* Menu panel */}
-          <nav className="absolute right-0 top-0 h-full w-72 bg-[#0D0D0D]/98 backdrop-blur-2xl border-l border-white/5 pointer-events-auto animate-slide-in-right">
+          <nav className="absolute right-0 top-0 h-full w-72 bg-card/98 backdrop-blur-2xl border-l border-border pointer-events-auto animate-slide-in-right">
             <div className="flex flex-col px-5 py-6 gap-1">
               {/* User info at top */}
               {user && (
-                <div className="flex items-center gap-3 pb-4 mb-2 border-b border-white/5">
+                <div className="flex items-center gap-3 pb-4 mb-2 border-b border-border">
                   <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#E30613] to-[#ff4d4f] flex items-center justify-center">
                     <span className="text-xs font-montserrat-black text-white">{user.name.charAt(0).toUpperCase()}</span>
                   </div>
                   <div>
-                    <p className="text-white text-sm font-montserrat-bold">{user.name}</p>
-                    <p className="text-gray-500 text-[10px]">{user.email}</p>
+                    <p className="text-foreground text-sm font-montserrat-bold">{user.name}</p>
+                    <p className="text-muted-foreground text-[10px]">{user.email}</p>
                   </div>
                 </div>
               )}
@@ -330,10 +227,10 @@ export default function Header() {
                     key={link.href}
                     href={link.href}
                     onClick={(e) => { e.preventDefault(); handleNavClick(link.href); }}
-                    className={`flex items-center gap-3 text-sm font-montserrat-bold py-3 px-3 rounded-xl transition-all duration-200 tracking-[0.06em] ${
+                    className={`flex items-center gap-3 text-sm font-montserrat-bold py-3 px-3 rounded-xl transition-all duration-300 tracking-[0.06em] ${
                       isActive
                         ? 'text-[#E30613] bg-[#E30613]/10'
-                        : 'text-gray-300 hover:text-white hover:bg-white/5'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-accent/10'
                     }`}
                   >
                     {link.label}
@@ -342,12 +239,23 @@ export default function Header() {
               })}
 
               {/* Divider */}
-              <div className="h-px bg-white/5 my-2" />
+              <div className="h-px bg-border my-2" />
+
+              {/* Theme toggle in mobile menu */}
+              <button
+                onClick={toggleTheme}
+                className="flex items-center gap-3 text-sm font-montserrat-bold text-muted-foreground hover:text-[#E30613] transition-colors duration-300 py-3 px-3 rounded-xl hover:bg-accent/10 tracking-[0.06em] cursor-pointer"
+              >
+                <Sun className="h-4 w-4 hidden dark:block" />
+                <Moon className="h-4 w-4 block dark:hidden" />
+                <span className="dark:hidden">Modo Oscuro</span>
+                <span className="hidden dark:inline">Modo Claro</span>
+              </button>
 
               {/* Account */}
               <button
                 onClick={handleAccountClick}
-                className="flex items-center gap-3 text-sm font-montserrat-bold text-gray-300 hover:text-[#E30613] transition-colors py-3 px-3 rounded-xl hover:bg-white/5 tracking-[0.06em] cursor-pointer"
+                className="flex items-center gap-3 text-sm font-montserrat-bold text-muted-foreground hover:text-[#E30613] transition-colors duration-300 py-3 px-3 rounded-xl hover:bg-accent/10 tracking-[0.06em] cursor-pointer"
               >
                 <User className="h-4 w-4" />
                 {user ? 'Mi Cuenta' : 'Iniciar Sesión'}

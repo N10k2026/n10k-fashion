@@ -3,7 +3,7 @@
 import React from 'react';
 import { Product, useCartStore, categories, FetchStatus, fetchGuard } from '@/lib/store';
 import { Badge } from '@/components/ui/badge';
-import { Heart, ShoppingBag, ArrowRight, AlertCircle, RefreshCw, ChevronDown } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowRight, AlertCircle, RefreshCw, ChevronDown, GitCompare } from 'lucide-react';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useMouseGlow } from '@/hooks/use-scroll-animation';
 import { SplitWords, BlurIn } from '@/components/n10k/TextAnimations';
@@ -188,7 +188,7 @@ export default function ProductGrid() {
             <SplitWords
               text="Colecciones"
               tag="h2"
-              className="font-montserrat-black text-white leading-[.95] mb-3 break-words"
+              className="font-montserrat-black text-foreground leading-[.95] mb-3 break-words"
               style={{ fontSize: 'clamp(2rem, 10vw, 5.5rem)', letterSpacing: 'clamp(0.01em, 0.04em, 0.04em)' }}
               staggerDelay={0.08}
               threshold={0.2}
@@ -196,7 +196,7 @@ export default function ProductGrid() {
 
             {/* Description — muted, left-aligned, max-width */}
             <BlurIn delay={0.4} duration={0.8}>
-              <p className="text-sm sm:text-[.88rem] text-gray-500 leading-[1.7] max-w-[380px] mb-8 font-montserrat-medium break-words hyphens-auto">
+              <p className="text-sm sm:text-[.88rem] text-muted-foreground leading-[1.7] max-w-[380px] mb-8 font-montserrat-medium break-words hyphens-auto">
                 Una selección de prendas masculinas que reflejan nuestra esencia — audaz, auténtica y hecha para el hombre que marca su propio estilo urbano.
               </p>
             </BlurIn>
@@ -210,7 +210,7 @@ export default function ProductGrid() {
                     className={`px-3 sm:px-4 py-1.5 text-[.65rem] sm:text-[.7rem] font-montserrat-semibold tracking-[.08em] uppercase transition-all duration-200 cursor-pointer border ${
                       activeCategory === cat
                         ? 'bg-[#E30613] border-[#E30613] text-white'
-                        : 'bg-transparent border-white/10 text-gray-500 hover:text-white hover:border-white/25'
+                        : 'bg-transparent border-border text-muted-foreground hover:text-foreground hover:border-foreground/25'
                     }`}
                     onClick={() => setActiveCategory(cat)}
                   >
@@ -222,7 +222,7 @@ export default function ProductGrid() {
                 {productsStatus === 'success' && filteredProducts.length > 0 && (
                   <div ref={sortRef} className="sort-dropdown ml-auto">
                     <button
-                      className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 text-[.65rem] sm:text-[.7rem] font-montserrat-semibold tracking-[.08em] uppercase transition-all duration-200 cursor-pointer border border-white/10 text-gray-500 hover:text-white hover:border-white/25"
+                      className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 text-[.65rem] sm:text-[.7rem] font-montserrat-semibold tracking-[.08em] uppercase transition-all duration-200 cursor-pointer border border-border text-muted-foreground hover:text-foreground hover:border-foreground/25"
                       onClick={() => setSortOpen(!sortOpen)}
                     >
                       <span className="hidden sm:inline">Ordenar:</span> {activeSortLabel}
@@ -260,7 +260,7 @@ export default function ProductGrid() {
           {productsStatus === 'error' && (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
               <AlertCircle className="h-10 w-10 text-[#E30613]" />
-              <p className="text-white/70 text-sm font-montserrat-medium text-center max-w-xs">{productsError || 'Error al cargar productos'}</p>
+              <p className="text-muted-foreground text-sm font-montserrat-medium text-center max-w-xs">{productsError || 'Error al cargar productos'}</p>
               <button
                 onClick={handleRetry}
                 className="flex items-center gap-2 px-5 py-2 rounded-full bg-[#E30613] text-white text-xs font-montserrat-bold tracking-wider uppercase hover:bg-[#c20510] transition-colors cursor-pointer"
@@ -273,7 +273,7 @@ export default function ProductGrid() {
 
           {productsStatus === 'success' && filteredProducts.length === 0 && (
             <div className="flex flex-col items-center justify-center py-20 gap-3">
-              <p className="text-white/50 text-sm font-montserrat-medium">No hay productos en esta categoría</p>
+              <p className="text-muted-foreground text-sm font-montserrat-medium">No hay productos en esta categoría</p>
             </div>
           )}
 
@@ -546,22 +546,41 @@ function ProductCard({
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
+
+              <button
+                className="frost-icon-btn-red"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const compareList = useCartStore.getState().compareList;
+                  if (compareList.length >= 2 && !compareList.some((p) => p.id === product.id)) {
+                    toast({ title: 'Máximo 2 productos para comparar', variant: 'destructive' });
+                    return;
+                  }
+                  useCartStore.getState().addToCompare(product);
+                  if (!compareList.some((p) => p.id === product.id)) {
+                    toast({ title: 'Agregado a comparación' });
+                  }
+                }}
+                aria-label="Comparar producto"
+              >
+                <GitCompare className="h-4 w-4" />
+              </button>
             </div>
           </div>
         </div>
 
         {/* Below-Image Info Section — always visible */}
         <div className="product-card-info">
-          <p className="text-white text-[11px] sm:text-xs font-montserrat-bold tracking-[0.04em] truncate mb-1.5">
+          <p className="text-foreground text-[11px] sm:text-xs font-montserrat-bold tracking-[0.04em] truncate mb-1.5">
             {product.name}
           </p>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <span className="text-white text-[11px] sm:text-xs font-montserrat-black">
+              <span className="text-foreground text-[11px] sm:text-xs font-montserrat-black">
                 ${product.price.toFixed(2)}
               </span>
               {product.originalPrice && (
-                <span className="text-white/30 text-[9px] sm:text-[10px] line-through">
+                <span className="text-muted-foreground text-[9px] sm:text-[10px] line-through">
                   ${product.originalPrice.toFixed(2)}
                 </span>
               )}
@@ -573,15 +592,15 @@ function ProductCard({
                     key={color.name}
                     className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full border transition-all duration-200 ${
                       activeColor === color.name
-                        ? 'border-white/60 scale-110'
-                        : 'border-white/15'
+                        ? 'border-foreground/60 scale-110'
+                        : 'border-border'
                     }`}
                     style={{ backgroundColor: color.hex }}
                     title={color.name}
                   />
                 ))}
                 {product.colors.length > 4 && (
-                  <span className="text-white/30 text-[8px] sm:text-[9px] self-center ml-0.5">
+                  <span className="text-muted-foreground text-[8px] sm:text-[9px] self-center ml-0.5">
                     +{product.colors.length - 4}
                   </span>
                 )}
@@ -778,32 +797,51 @@ function ColorProductCard({
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
+
+              <button
+                className="frost-icon-btn-red"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const compareList = useCartStore.getState().compareList;
+                  if (compareList.length >= 2 && !compareList.some((p) => p.id === product.id)) {
+                    toast({ title: 'Máximo 2 productos para comparar', variant: 'destructive' });
+                    return;
+                  }
+                  useCartStore.getState().addToCompare(product);
+                  if (!compareList.some((p) => p.id === product.id)) {
+                    toast({ title: 'Agregado a comparación' });
+                  }
+                }}
+                aria-label="Comparar producto"
+              >
+                <GitCompare className="h-4 w-4" />
+              </button>
             </div>
           </div>
         </div>
 
         {/* Below-Image Info Section — always visible */}
         <div className="product-card-info">
-          <p className="text-white text-[11px] sm:text-xs font-montserrat-bold tracking-[0.04em] truncate mb-1.5">
+          <p className="text-foreground text-[11px] sm:text-xs font-montserrat-bold tracking-[0.04em] truncate mb-1.5">
             {product.name}
           </p>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <span className="text-white text-[11px] sm:text-xs font-montserrat-black">
+              <span className="text-foreground text-[11px] sm:text-xs font-montserrat-black">
                 ${product.price.toFixed(2)}
               </span>
               {product.originalPrice && (
-                <span className="text-white/30 text-[9px] sm:text-[10px] line-through">
+                <span className="text-muted-foreground text-[9px] sm:text-[10px] line-through">
                   ${product.originalPrice.toFixed(2)}
                 </span>
               )}
             </div>
             <div className="flex items-center gap-1">
               <span
-                className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full border border-white/20"
+                className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full border border-border"
                 style={{ backgroundColor: color.hex }}
               />
-              <span className="text-white/40 text-[9px] sm:text-[10px] capitalize">{color.name}</span>
+              <span className="text-muted-foreground text-[9px] sm:text-[10px] capitalize">{color.name}</span>
             </div>
           </div>
         </div>
@@ -1004,16 +1042,36 @@ function NewArrivalCard({
                   )}
                 </div>
 
-                <button
-                  className="shrink-0 flex items-center gap-1.5 px-3 py-2 sm:px-3 sm:py-1.5 rounded-full bg-[#E30613] text-white text-[11px] sm:text-[10px] font-montserrat-bold tracking-[0.06em] uppercase transition-colors duration-200 active:bg-[#c20510] sm:hover:bg-[#c20510] cursor-pointer border-none shadow-sm shadow-[#E30613]/30"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onQuickAdd(product, activeColor);
-                  }}
-                >
-                  <ShoppingBag className="h-3 w-3 sm:h-3 sm:w-3" />
-                  <span>Ver</span>
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    className="shrink-0 flex items-center gap-1.5 px-3 py-2 sm:px-3 sm:py-1.5 rounded-full bg-[#E30613] text-white text-[11px] sm:text-[10px] font-montserrat-bold tracking-[0.06em] uppercase transition-colors duration-200 active:bg-[#c20510] sm:hover:bg-[#c20510] cursor-pointer border-none shadow-sm shadow-[#E30613]/30"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onQuickAdd(product, activeColor);
+                    }}
+                  >
+                    <ShoppingBag className="h-3 w-3 sm:h-3 sm:w-3" />
+                    <span>Ver</span>
+                  </button>
+                  <button
+                    className="shrink-0 w-8 h-8 sm:w-8 sm:h-8 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white/60 hover:text-white hover:bg-white/20 transition-all duration-200 cursor-pointer border-none"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const compareList = useCartStore.getState().compareList;
+                      if (compareList.length >= 2 && !compareList.some((p) => p.id === product.id)) {
+                        toast({ title: 'Máximo 2 productos para comparar', variant: 'destructive' });
+                        return;
+                      }
+                      useCartStore.getState().addToCompare(product);
+                      if (!compareList.some((p) => p.id === product.id)) {
+                        toast({ title: 'Agregado a comparación' });
+                      }
+                    }}
+                    aria-label="Comparar producto"
+                  >
+                    <GitCompare className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
 

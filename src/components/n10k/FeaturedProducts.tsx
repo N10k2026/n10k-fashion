@@ -85,7 +85,7 @@ export default function FeaturedProducts() {
   if (featuredProducts.length === 0) return null;
 
   return (
-    <section ref={sectionRef} className="py-10 sm:py-20 px-4 overflow-hidden">
+    <section ref={sectionRef} className="py-10 sm:py-20 px-4 overflow-hidden bg-background">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-end justify-between mb-6 sm:mb-10">
@@ -99,7 +99,7 @@ export default function FeaturedProducts() {
             <SplitWords
               text="Productos Destacados"
               tag="h2"
-              className="font-montserrat-black text-white leading-[.95] mb-1"
+              className="gradient-underline font-montserrat-black text-foreground leading-[.95] mb-1"
               style={{ fontSize: 'clamp(1.5rem, 6vw, 3.5rem)', letterSpacing: 'clamp(0.01em, 0.03em, 0.03em)' }}
               staggerDelay={0.06}
               threshold={0.2}
@@ -107,7 +107,7 @@ export default function FeaturedProducts() {
           </div>
           <button
             onClick={handleViewAll}
-            className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full border border-white/20 text-white/60 text-xs font-montserrat-bold tracking-[0.1em] uppercase hover:border-[#E30613] hover:text-[#E30613] transition-all duration-300 cursor-pointer"
+            className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full border border-border text-muted-foreground text-xs font-montserrat-bold tracking-[0.1em] uppercase hover:border-[#E30613] hover:text-[#E30613] transition-all duration-300 cursor-pointer btn-press"
           >
             Ver Todo
             <ArrowRight className="h-3.5 w-3.5" />
@@ -117,7 +117,7 @@ export default function FeaturedProducts() {
         {/* Horizontal scrollable products */}
         <div
           ref={scrollContainerRef}
-          className="flex gap-4 sm:gap-6 overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent -mx-4 px-4"
+          className="flex gap-4 sm:gap-6 overflow-x-auto pb-4 scrollbar-thin -mx-4 px-4"
         >
           {featuredProducts.map((product) => {
             const primaryColor = product.colors[0]?.name || '';
@@ -126,11 +126,11 @@ export default function FeaturedProducts() {
             return (
               <div
                 key={product.id}
-                className="fp-card flex-shrink-0 w-[260px] sm:w-[300px] lg:w-[320px] group cursor-pointer"
+                className="fp-card product-card-gradient-hover flex-shrink-0 w-[260px] sm:w-[300px] lg:w-[320px] group cursor-pointer rounded-2xl sm:rounded-3xl"
                 onClick={() => handleViewDetail(product, primaryColor)}
               >
                 {/* Image container with parallax-like hover effect */}
-                <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#1A1A1A] border border-white/5 group-hover:border-[#E30613]/30 transition-all duration-500 group-hover:shadow-xl group-hover:shadow-[#E30613]/10">
+                <div className="relative aspect-[3/4] rounded-2xl sm:rounded-3xl overflow-hidden bg-card border border-border group-hover:border-[#E30613]/30 transition-all duration-500 group-hover:shadow-xl group-hover:shadow-[#E30613]/10">
                   <img
                     src={images[0]}
                     alt={product.name}
@@ -162,7 +162,7 @@ export default function FeaturedProducts() {
 
                   {/* Quick add button - appears on hover */}
                   <button
-                    className="absolute bottom-3 right-3 z-10 w-10 h-10 rounded-full bg-[#E30613] text-white flex items-center justify-center shadow-lg shadow-[#E30613]/30 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 cursor-pointer hover:bg-[#ff2d34] hover:scale-110"
+                    className="absolute bottom-3 right-3 z-10 w-10 h-10 rounded-full bg-[#E30613] text-white flex items-center justify-center shadow-lg shadow-[#E30613]/30 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 cursor-pointer hover:bg-[#ff2d34] hover:scale-110 btn-press"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleQuickAdd(product, primaryColor);
@@ -212,7 +212,7 @@ export default function FeaturedProducts() {
         <div className="mt-4 sm:hidden flex justify-center">
           <button
             onClick={handleViewAll}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/20 text-white/60 text-xs font-montserrat-bold tracking-[0.1em] uppercase hover:border-[#E30613] hover:text-[#E30613] transition-all duration-300 cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-border text-muted-foreground text-xs font-montserrat-bold tracking-[0.1em] uppercase hover:border-[#E30613] hover:text-[#E30613] transition-all duration-300 cursor-pointer btn-press"
           >
             Ver Todo
             <ArrowRight className="h-3.5 w-3.5" />

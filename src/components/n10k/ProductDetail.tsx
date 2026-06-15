@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { X, ShoppingBag, Heart, Minus, Plus, ChevronLeft, ChevronRight, Play, Ruler, Share2, Link2, MessageCircle } from 'lucide-react';
 import SizeGuide from '@/components/n10k/SizeGuide';
+import ProductReviews from '@/components/n10k/ProductReviews';
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { toast } from '@/hooks/use-toast';
@@ -32,6 +33,8 @@ export default function ProductDetail() {
   const detailVideoRefMobile = useRef<HTMLVideoElement>(null);
   const longPressTimer = useRef<NodeJS.Timeout | null>(null);
   const [openedProductId, setOpenedProductId] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareRef = useRef<HTMLDivElement>(null);
 
   // Computed defaults — first size and first color (or preselected)
   const defaultSize = selectedProduct?.sizes[0] || '';
@@ -126,10 +129,6 @@ export default function ProductDetail() {
     });
     setDetailOpen(false);
   }, [selectedProduct, selectedSize, selectedColor, quantity, addItem, setDetailOpen]);
-
-  // Share handlers
-  const [shareOpen, setShareOpen] = useState(false);
-  const shareRef = useRef<HTMLDivElement>(null);
 
   // Close share dropdown on click outside
   useEffect(() => {
@@ -583,6 +582,11 @@ export default function ProductDetail() {
             </Button>
           </div>
 
+          {/* Product Reviews - Mobile */}
+          <div className="px-5 bg-[#0A0A0A]">
+            <ProductReviews productId={selectedProduct.id} />
+          </div>
+
           {/* Customers Also Viewed - Mobile */}
           {relatedProducts.length > 0 && (
             <div className="px-5 py-4 bg-[#0A0A0A] border-t border-white/5">
@@ -824,6 +828,9 @@ export default function ProductDetail() {
                 </span>
               </div>
             </div>
+
+            {/* Product Reviews - Desktop */}
+            <ProductReviews productId={selectedProduct.id} />
           </div>
 
           {/* RIGHT: Images + Add to Cart */}

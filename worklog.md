@@ -1,4 +1,63 @@
 ---
+Task ID: 7-b
+Agent: New Features Agent (Round 4)
+Task: Product Reviews/Ratings + Enhanced Search + Product Compare
+
+Work Log:
+- Read worklog.md and assessed current project status (6 previous task rounds + 7-a styling round completed)
+- Read all key files: schema.prisma, store.ts, ProductDetail.tsx, ProductGrid.tsx, Header.tsx, page.tsx
+- Added Review model to Prisma schema (id, productId, userName, rating, comment, createdAt, Product relation)
+- Added reviews relation to Product model
+- Ran `bun run db:push` to apply schema changes
+- Created /api/reviews API route with GET (fetch by productId) and POST (create with validation)
+- Created ProductReviews component with:
+  - Average rating display (stars + number + total count)
+  - Rating distribution bar chart (5→1 stars with percentage bars)
+  - Review list with user avatar, name, date, star rating, comment
+  - "Escribir Reseña" button opening a form (name, interactive star selector, comment)
+  - Form validation and success/error toasts
+  - "Ver más" / "Ver menos" to expand beyond 3 reviews
+  - Loading and empty states
+- Created seed-reviews.ts and seeded 2-3 reviews per product (17 total) with Spanish names/comments
+- Integrated ProductReviews into ProductDetail dialog (mobile + desktop layouts)
+- Added search modal state (isSearchOpen, setSearchOpen) to Zustand store
+- Added compare state (compareList, isCompareOpen, addToCompare, removeFromCompare, clearCompare) to Zustand store
+- Created SearchModal component with:
+  - Full modal overlay with backdrop blur
+  - Large search input with auto-focus
+  - Debounced search (300ms) with client-side product filtering
+  - Search results with image thumbnail, name, category badge, price
+  - Highlighted matching text in results
+  - Recent searches section (localStorage, max 5, with delete option)
+  - Keyboard navigation (ArrowUp/Down + Enter)
+  - "No se encontraron resultados" empty state
+  - Close with Escape key or backdrop click
+- Updated Header.tsx to use SearchModal instead of inline search (removed old search bar/dropdown code)
+- Created ProductCompare component with:
+  - Sticky comparison bar at bottom when products selected (thumbnails + "Comparar Ahora" button)
+  - Comparison modal with side-by-side grid (image, name, category, price, colors, sizes, description, badges)
+  - Max 2 products limit with toast notifications
+  - Remove individual products and clear all comparison
+- Added compare buttons (GitCompare icon) to all three product card types: ProductCard, ColorProductCard, NewArrivalCard
+- Integrated SearchModal and ProductCompare into page.tsx
+- Ran `bun run lint` — 0 errors, 0 warnings
+- Dev server compiling successfully
+
+Stage Summary:
+- 3 new features added: Product Reviews/Ratings, Enhanced Search Modal, Product Comparison
+- Prisma schema updated with Review model
+- 1 new API route: /api/reviews (GET + POST)
+- 3 new components: ProductReviews.tsx, SearchModal.tsx, ProductCompare.tsx
+- 1 new seed script: prisma/seed-reviews.ts (17 reviews seeded)
+- Zustand store extended with search modal + compare state
+- Header.tsx simplified (old inline search removed, now opens SearchModal)
+- ProductGrid.tsx: compare buttons added to all card types
+- ProductDetail.tsx: ProductReviews integrated in mobile + desktop layouts
+- page.tsx: SearchModal + ProductCompare components added
+- All text in Spanish, N10K brand identity maintained
+- Zero lint errors, zero compile errors
+
+---
 Task ID: 6
 Agent: Auto Dev Review (Cron)
 Task: QA + Bug Fixes + Styling + Features Round 3
@@ -285,3 +344,75 @@ Stage Summary:
 - All 6 products loading from database with correct images
 - Core features working: navigation, product browsing, cart, wishlist, auth modals
 - Known issue: old 404s in log from initial seed (now fixed with re-seed)
+
+---
+Task ID: 7-a
+Agent: Styling Improvements Agent (Round 4)
+Task: Dark/Light Mode + Glass Morphism + Gradient Accents + Footer Enhancement + Micro-interactions
+
+Work Log:
+- Read worklog.md and assessed current project status (6 previous task rounds completed)
+- Read all key component files to understand current state before making changes
+- Implemented Dark/Light Mode Toggle:
+  - Created ThemeProvider component wrapping next-themes (`src/components/ThemeProvider.tsx`)
+  - Updated layout.tsx to wrap app with ThemeProvider (attribute="class", defaultTheme="dark")
+  - Added Sun/Moon toggle button to Header (desktop + mobile menu)
+  - Used CSS-based approach (hidden dark:block / block dark:hidden) to avoid hydration mismatch
+  - Defined complete light theme CSS variables in globals.css (:root for light, .dark for dark)
+  - Light mode: white/light gray backgrounds, dark text, red #E30613 accent preserved
+  - Dark mode: existing dark theme preserved exactly (black/charcoal backgrounds, white text)
+  - Added smooth CSS transitions between themes (background-color, color)
+  - Updated theme-aware scrollbar styles for both modes
+  - Converted hardcoded colors throughout components to theme-aware CSS variables:
+    - Header: text-gray-300 → text-muted-foreground, bg-[#000000]/95 → bg-background/80
+    - CartSidebar: bg-[#000000] → glass-sidebar, bg-[#1A1A1A] → bg-card, text-white → text-foreground
+    - WishlistSidebar: same theme-aware conversions
+    - ProductGrid: text-white → text-foreground, text-gray-500 → text-muted-foreground, border-white/10 → border-border
+    - ProductCard/ColorProductCard below-image info sections fully theme-aware
+    - FeaturedProducts: bg-background, text-foreground, border-border
+    - HeroSection: bg-background, text-foreground for CTA buttons
+    - FloatingNavBar: glass-nav class with theme-aware backgrounds
+- Implemented Glass Morphism Effects:
+  - FloatingNavBar: Added glass-nav class with backdrop-blur(20px) saturate(1.5) + semi-transparent bg
+  - Header on scroll: bg-background/80 with backdrop-blur-xl + border-b border-border/50
+  - CartSidebar: glass-sidebar class with backdrop-blur(24px) saturate(1.3) + theme-aware bg
+  - WishlistSidebar: same glass-sidebar styling
+  - Dialog/Sheet overlays: glass-dialog-overlay class with backdrop-blur(8px) + theme-aware bg
+  - Updated dialog.tsx and sheet.tsx to use glass-dialog-overlay instead of bg-black/50
+- Implemented Animated Gradient Accents:
+  - Hero CTA buttons: Added cta-gradient-border class with animated gradient border that shimmers
+  - "Productos Destacados" heading: Added gradient-underline class with animated gradient underline
+  - Featured product cards: Added product-card-gradient-hover class with gradient border on hover
+  - New CSS animations: gradient-border-spin (4s infinite), gradient-shift for underlines
+- Enhanced Footer Design:
+  - Added footer-gradient-border class with animated gradient top border (red to transparent)
+  - Better spacing and alignment: increased padding, consistent gaps
+  - Added footer-link class with hover animation (translateX(3px) + underline width transition)
+  - New "Navegación" quick links column on desktop
+  - Payment method icons more visually distinct with colored borders (Visa=blue, MC=red, PayPal=cyan, Zelle=purple)
+  - Added icons (CreditCard, Wallet) alongside payment method text
+  - Hover scale animations on social icons and payment badges
+- Implemented Micro-interactions Polish:
+  - All buttons: active:scale(0.96) via global CSS rule (button:active, a:active, [role="button"]:active)
+  - btn-press class: more pronounced active:scale(0.95) for primary action buttons
+  - Focus ring animation: keyframe focus-ring-pulse with red glow on focus-visible
+  - Smooth color transitions: all interactive elements have transition on color, background-color, border-color, box-shadow
+  - Product card stagger entrance: card-stagger-enter animation class (0.5s translateY + opacity + scale)
+  - Reduced motion support for all new animations
+- Fixed CSS syntax error: `brightness(0.5)` standalone property → `filter: blur(5px) brightness(0.5)`
+- Fixed lint error: setState in useEffect → CSS-based theme toggle approach
+- All lint errors: 0
+- Dev server compiles successfully
+
+Stage Summary:
+- 5 major styling improvements completed as specified
+- 1 new file created: ThemeProvider.tsx
+- 10 files modified: layout.tsx, globals.css, page.tsx, Header.tsx, Footer.tsx, FloatingNavBar.tsx, CartSidebar.tsx, WishlistSidebar.tsx, FeaturedProducts.tsx, HeroSection.tsx, dialog.tsx, sheet.tsx, ProductGrid.tsx
+- Dark/Light mode fully functional with smooth transitions
+- Glass morphism applied to nav, header, sidebars, and dialog overlays
+- Animated gradient accents on CTA buttons, section headings, and product cards
+- Enhanced footer with gradient border, hover animations, distinct payment icons
+- Micro-interactions polished across all interactive elements
+- N10K brand identity preserved (red #E30613 accent, Montserrat font)
+- All text remains in Spanish
+- Zero lint errors, zero compile errors

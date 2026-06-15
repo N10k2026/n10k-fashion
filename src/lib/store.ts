@@ -50,6 +50,16 @@ interface CartStore {
   preselectedColor: string | null;
   // Recently viewed
   recentlyViewed: string[];
+  // Search modal
+  isSearchOpen: boolean;
+  setSearchOpen: (open: boolean) => void;
+  // Compare
+  compareList: Product[];
+  isCompareOpen: boolean;
+  setCompareOpen: (open: boolean) => void;
+  addToCompare: (product: Product) => void;
+  removeFromCompare: (productId: string) => void;
+  clearCompare: () => void;
   setOpen: (open: boolean) => void;
   setDetailOpen: (open: boolean) => void;
   setSelectedProduct: (product: Product | null) => void;
@@ -141,6 +151,23 @@ export const useCartStore = create<CartStore>()(
       wishlist: [],
       // Recently viewed — stores product IDs (max 10)
       recentlyViewed: [],
+      // Search modal
+      isSearchOpen: false,
+      setSearchOpen: (open) => set({ isSearchOpen: open }),
+      // Compare
+      compareList: [],
+      isCompareOpen: false,
+      setCompareOpen: (open) => set({ isCompareOpen: open }),
+      addToCompare: (product) => {
+        const current = get().compareList;
+        if (current.length >= 2) return; // Max 2 products
+        if (current.some((p) => p.id === product.id)) return; // Already in compare
+        set({ compareList: [...current, product] });
+      },
+      removeFromCompare: (productId) => {
+        set({ compareList: get().compareList.filter((p) => p.id !== productId) });
+      },
+      clearCompare: () => set({ compareList: [], isCompareOpen: false }),
       isWishlistOpen: false,
       setWishlistOpen: (open) => set({ isWishlistOpen: open }),
       toggleWishlistItem: (productId, colorName) => {
@@ -216,6 +243,7 @@ export const useCartStore = create<CartStore>()(
         items: state.items,
         wishlist: state.wishlist,
         recentlyViewed: state.recentlyViewed,
+        compareList: state.compareList,
       }),
     }
   )

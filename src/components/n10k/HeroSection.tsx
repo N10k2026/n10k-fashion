@@ -117,8 +117,8 @@ export default function HeroSection() {
       className="relative min-h-screen flex items-center justify-center overflow-hidden"
     >
       {/* Background */}
-      <div className="absolute inset-0 bg-[#000000]">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#E30613]/10 via-transparent to-[#000000]" />
+      <div className="absolute inset-0 bg-background">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#E30613]/10 via-transparent to-background" />
         <div className="n10k-pattern-diagonal absolute inset-0" />
         {/* Dual radial glow */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-[#E30613]/5 rounded-full blur-[150px]" />
@@ -158,11 +158,11 @@ export default function HeroSection() {
           </p>
         </div>
 
-        {/* CTAs */}
+        {/* CTAs — with animated gradient border accent */}
         <div ref={ctaRef} className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
           <Button
             size="lg"
-            className="bg-[#E30613] hover:bg-[#ff1a22] text-white font-montserrat-black text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 rounded-2xl tracking-[0.1em] uppercase shadow-lg shadow-[#E30613]/25 hover:shadow-[#E30613]/40 hover:scale-105 transition-all duration-300 cta-shimmer glow-ring"
+            className="cta-gradient-border bg-[#E30613] hover:bg-[#ff1a22] text-white font-montserrat-black text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 rounded-2xl tracking-[0.1em] uppercase shadow-lg shadow-[#E30613]/25 hover:shadow-[#E30613]/40 hover:scale-105 transition-all duration-300 cta-shimmer glow-ring btn-press"
             asChild
           >
             <a href="#collection">Comprar Ahora</a>
@@ -170,7 +170,7 @@ export default function HeroSection() {
           <Button
             variant="outline"
             size="lg"
-            className="border-white/20 text-white hover:bg-white/5 hover:border-[#E30613] font-montserrat-bold text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 rounded-2xl tracking-[0.1em] uppercase hover:scale-105 transition-all duration-300"
+            className="border-foreground/20 text-foreground hover:bg-foreground/5 hover:border-[#E30613] font-montserrat-bold text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 rounded-2xl tracking-[0.1em] uppercase hover:scale-105 transition-all duration-300 btn-press"
             asChild
           >
             <a href="#new-arrivals">Ver Novedades</a>
@@ -181,7 +181,7 @@ export default function HeroSection() {
       {/* Floating brand accent circles */}
       <div className="absolute top-[15%] right-[10%] w-2 h-2 bg-[#E30613]/30 rounded-full animate-float" style={{ animationDelay: '0.5s' }} />
       <div className="absolute top-[60%] left-[5%] w-1.5 h-1.5 bg-[#E30613]/20 rounded-full animate-float" style={{ animationDelay: '1.5s' }} />
-      <div className="absolute bottom-[20%] right-[15%] w-1 h-1 bg-white/15 rounded-full animate-float" style={{ animationDelay: '2s' }} />
+      <div className="absolute bottom-[20%] right-[15%] w-1 h-1 bg-[#E30613]/15 rounded-full animate-float" style={{ animationDelay: '2s' }} />
     </section>
   );
 }

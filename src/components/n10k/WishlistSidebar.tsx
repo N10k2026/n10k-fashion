@@ -43,10 +43,10 @@ const WishlistSidebar = function WishlistSidebar() {
 
   return (
     <Sheet open={isWishlistOpen} onOpenChange={setWishlistOpen}>
-      <SheetContent side="left" className="w-full sm:max-w-md bg-[#000000] border-r border-white/10 p-0 flex flex-col">
-        <SheetHeader className="p-6 pb-4 border-b border-white/5">
+      <SheetContent side="left" className="glass-sidebar w-full sm:max-w-md border-r border-border p-0 flex flex-col">
+        <SheetHeader className="p-6 pb-4 border-b border-border">
           <div className="flex items-center justify-between">
-            <SheetTitle className="text-white font-black tracking-wider flex items-center gap-3">
+            <SheetTitle className="text-foreground font-black tracking-wider flex items-center gap-3">
               <Heart className="h-5 w-5 text-[#E30613]" />
               FAVORITOS
               <span className="text-sm text-[#E30613] font-bold">({wishlist.length})</span>
@@ -58,16 +58,16 @@ const WishlistSidebar = function WishlistSidebar() {
         {/* Wishlist Items */}
         {wishlist.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center px-6">
-            <div className="w-20 h-20 bg-[#1A1A1A] rounded-full flex items-center justify-center mb-4">
-              <Heart className="h-8 w-8 text-gray-600" />
+            <div className="w-20 h-20 bg-muted rounded-full flex items-center justify-center mb-4">
+              <Heart className="h-8 w-8 text-muted-foreground" />
             </div>
-            <p className="text-gray-400 font-bold text-lg mb-1.5">No tienes favoritos aún</p>
-            <p className="text-gray-600 text-sm text-center mb-6">
+            <p className="text-foreground font-bold text-lg mb-1.5">No tienes favoritos aún</p>
+            <p className="text-muted-foreground text-sm text-center mb-6">
               <span className="block">Explora nuestras colecciones y</span>
               <span className="block">guarda las prendas que más te gusten</span>
             </p>
             <Button
-              className="bg-[#E30613] hover:bg-[#ff2d34] text-white font-bold text-sm px-6 py-2.5 rounded-full tracking-wide"
+              className="bg-[#E30613] hover:bg-[#ff2d34] text-white font-bold text-sm px-6 py-2.5 rounded-full tracking-wide btn-press"
               onClick={() => setWishlistOpen(false)}
               asChild
             >
@@ -86,7 +86,7 @@ const WishlistSidebar = function WishlistSidebar() {
                 return (
                   <div
                     key={`${product.id}-${colorName}`}
-                    className="wishlist-item-enter flex gap-4 bg-[#1A1A1A] p-3 border border-white/5 group hover:border-[#E30613]/20 transition-colors"
+                    className="wishlist-item-enter flex gap-4 bg-card p-3 border border-border group hover:border-[#E30613]/30 transition-colors duration-300"
                   >
                     {/* Product image */}
                     <div
@@ -109,27 +109,27 @@ const WishlistSidebar = function WishlistSidebar() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between">
                         <div>
-                          <h4 className="text-sm font-bold text-white line-clamp-1">
+                          <h4 className="text-sm font-bold text-foreground line-clamp-1">
                             {product.name}
                           </h4>
-                          <p className="text-xs text-gray-500 mt-0.5">
+                          <p className="text-xs text-muted-foreground mt-0.5">
                             {product.category}
                           </p>
                           {/* Color indicator */}
                           {colorObj && (
                             <div className="flex items-center gap-1.5 mt-2">
                               <span
-                                className="w-3 h-3 rounded-full border border-white/20"
+                                className="w-3 h-3 rounded-full border border-border"
                                 style={{ backgroundColor: colorObj.hex }}
                               />
-                              <span className="text-[10px] text-gray-400 capitalize">{colorName}</span>
+                              <span className="text-[10px] text-muted-foreground capitalize">{colorName}</span>
                             </div>
                           )}
                         </div>
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-6 w-6 text-gray-500 hover:text-[#E30613] -mt-1 -mr-1"
+                          className="h-6 w-6 text-muted-foreground hover:text-[#E30613] -mt-1 -mr-1 transition-colors duration-300"
                           onClick={() => removeWishlistItem(product.id, colorName)}
                           aria-label="Quitar de favoritos"
                         >
@@ -139,11 +139,11 @@ const WishlistSidebar = function WishlistSidebar() {
 
                       <div className="flex items-center justify-between mt-3">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-sm font-black text-white">
+                          <span className="text-sm font-black text-foreground">
                             ${product.price.toFixed(2)}
                           </span>
                           {product.originalPrice && (
-                            <span className="text-[10px] text-white/40 line-through">
+                            <span className="text-[10px] text-muted-foreground line-through">
                               ${product.originalPrice.toFixed(2)}
                             </span>
                           )}
@@ -151,7 +151,7 @@ const WishlistSidebar = function WishlistSidebar() {
 
                         {/* Quick add to cart — uses the specific color */}
                         <button
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E30613]/15 backdrop-blur-sm text-[#E30613] text-[10px] font-montserrat-bold tracking-[0.08em] uppercase transition-all duration-300 hover:bg-[#E30613] hover:text-white cursor-pointer border border-[#E30613]/20 hover:border-[#E30613]/60"
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E30613]/15 backdrop-blur-sm text-[#E30613] text-[10px] font-montserrat-bold tracking-[0.08em] uppercase transition-all duration-300 hover:bg-[#E30613] hover:text-white cursor-pointer border border-[#E30613]/20 hover:border-[#E30613]/60 btn-press"
                           onClick={() => {
                             addItem({
                               product,
@@ -176,9 +176,9 @@ const WishlistSidebar = function WishlistSidebar() {
             </div>
 
             {/* Footer */}
-            <div className="border-t border-white/5 p-6 space-y-4 bg-[#0D0D0D]">
+            <div className="border-t border-border p-6 space-y-4 bg-muted/50">
               <Button
-                className="w-full bg-[#E30613] hover:bg-[#ff2d34] text-white font-black text-base py-6 rounded-none tracking-wider uppercase shadow-lg shadow-[#E30613]/20"
+                className="w-full bg-[#E30613] hover:bg-[#ff2d34] text-white font-black text-base py-6 rounded-none tracking-wider uppercase shadow-lg shadow-[#E30613]/20 btn-press transition-colors duration-300"
                 onClick={() => {
                   // Add all wishlist items to cart with their specific colors
                   wishlistEntries.forEach((entry) => {
@@ -199,14 +199,14 @@ const WishlistSidebar = function WishlistSidebar() {
 
               <Button
                 variant="outline"
-                className="w-full border-white/10 text-gray-400 hover:text-white hover:border-white/30 font-montserrat-bold rounded-none"
+                className="w-full border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 font-montserrat-bold rounded-none transition-colors duration-300"
                 onClick={() => setWishlistOpen(false)}
               >
                 Seguir Explorando
               </Button>
 
               <button
-                className="w-full text-center text-xs text-gray-600 hover:text-[#E30613] transition-colors"
+                className="w-full text-center text-xs text-muted-foreground hover:text-[#E30613] transition-colors duration-300"
                 onClick={clearWishlist}
               >
                 Vaciar Favoritos

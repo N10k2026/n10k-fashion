@@ -61,10 +61,10 @@ const CartSidebar = function CartSidebar() {
 
   return (
     <Sheet open={isOpen} onOpenChange={setOpen}>
-      <SheetContent className="w-full sm:max-w-md bg-[#000000] border-l border-white/10 p-0 flex flex-col">
-        <SheetHeader className="p-6 pb-4 border-b border-white/5">
+      <SheetContent className="glass-sidebar w-full sm:max-w-md border-l border-border p-0 flex flex-col">
+        <SheetHeader className="p-6 pb-4 border-b border-border">
           <div className="flex items-center justify-between">
-            <SheetTitle className="text-white font-black tracking-wider flex items-center gap-3">
+            <SheetTitle className="text-foreground font-black tracking-wider flex items-center gap-3">
               <ShoppingBag className="h-5 w-5 text-[#E30613]" />
               CARRITO
               <span className="text-sm text-[#E30613] font-bold">({totalItems})</span>
@@ -76,16 +76,16 @@ const CartSidebar = function CartSidebar() {
         {/* Cart Items */}
         {items.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center px-6">
-            <div className="w-20 h-20 bg-[#1A1A1A] rounded-full flex items-center justify-center mb-4">
-              <ShoppingBag className="h-8 w-8 text-gray-600" />
+            <div className="w-20 h-20 bg-muted rounded-full flex items-center justify-center mb-4">
+              <ShoppingBag className="h-8 w-8 text-muted-foreground" />
             </div>
-            <p className="text-gray-400 font-bold text-lg mb-1.5">Tu carrito está vacío</p>
-            <p className="text-gray-600 text-sm text-center mb-6">
+            <p className="text-foreground font-bold text-lg mb-1.5">Tu carrito está vacío</p>
+            <p className="text-muted-foreground text-sm text-center mb-6">
               <span className="block">Explora nuestras colecciones y</span>
               <span className="block">encuentra tu próximo look N10K</span>
             </p>
             <Button
-              className="bg-[#E30613] hover:bg-[#ff2d34] text-white font-bold text-sm px-6 py-2.5 rounded-full tracking-wide"
+              className="bg-[#E30613] hover:bg-[#ff2d34] text-white font-bold text-sm px-6 py-2.5 rounded-full tracking-wide btn-press"
               onClick={() => setOpen(false)}
               asChild
             >
@@ -103,7 +103,7 @@ const CartSidebar = function CartSidebar() {
                 return (
                 <div
                   key={`${item.product.id}-${item.selectedSize}-${item.selectedColor}`}
-                  className="cart-item-enter flex gap-4 bg-[#1A1A1A] p-3 border border-white/5"
+                  className="cart-item-enter flex gap-4 bg-card p-3 border border-border"
                 >
                   <div className="w-20 h-24 flex-shrink-0 overflow-hidden">
                     <img
@@ -115,17 +115,17 @@ const CartSidebar = function CartSidebar() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between">
                       <div>
-                        <h4 className="text-sm font-bold text-white line-clamp-1">
+                        <h4 className="text-sm font-bold text-foreground line-clamp-1">
                           {item.product.name}
                         </h4>
                         <div className="flex items-center gap-1.5 mt-1">
                           {colorObj && (
                             <span
-                              className="w-2.5 h-2.5 rounded-full border border-white/20 flex-shrink-0"
+                              className="w-2.5 h-2.5 rounded-full border border-border flex-shrink-0"
                               style={{ backgroundColor: colorObj.hex }}
                             />
                           )}
-                          <span className="text-xs text-gray-500">
+                          <span className="text-xs text-muted-foreground">
                             {item.selectedSize} · {item.selectedColor}
                           </span>
                         </div>
@@ -133,7 +133,7 @@ const CartSidebar = function CartSidebar() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6 text-gray-500 hover:text-[#E30613] -mt-1 -mr-1"
+                        className="h-6 w-6 text-muted-foreground hover:text-[#E30613] -mt-1 -mr-1"
                         onClick={() =>
                           removeItem(item.product.id, item.selectedSize, item.selectedColor)
                         }
@@ -143,9 +143,9 @@ const CartSidebar = function CartSidebar() {
                       </Button>
                     </div>
                     <div className="flex items-center justify-between mt-3">
-                      <div className="flex items-center border border-white/10">
+                      <div className="flex items-center border border-border">
                         <button
-                          className="h-7 w-7 flex items-center justify-center text-gray-400 hover:text-white"
+                          className="h-7 w-7 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors duration-200"
                           onClick={() =>
                             updateQuantity(
                               item.product.id,
@@ -158,11 +158,11 @@ const CartSidebar = function CartSidebar() {
                         >
                           <Minus className="h-3 w-3" />
                         </button>
-                        <span className="w-8 text-center text-white text-xs font-bold">
+                        <span className="w-8 text-center text-foreground text-xs font-bold">
                           {item.quantity}
                         </span>
                         <button
-                          className="h-7 w-7 flex items-center justify-center text-gray-400 hover:text-white"
+                          className="h-7 w-7 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors duration-200"
                           onClick={() =>
                             updateQuantity(
                               item.product.id,
@@ -176,7 +176,7 @@ const CartSidebar = function CartSidebar() {
                           <Plus className="h-3 w-3" />
                         </button>
                       </div>
-                      <span className="text-sm font-black text-white">
+                      <span className="text-sm font-black text-foreground">
                         ${(item.product.price * item.quantity).toFixed(2)}
                       </span>
                     </div>
@@ -187,30 +187,30 @@ const CartSidebar = function CartSidebar() {
             </div>
 
             {/* Summary */}
-            <div className="border-t border-white/5 p-6 space-y-4 bg-[#0D0D0D]">
+            <div className="border-t border-border p-6 space-y-4 bg-muted/50">
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-400">Subtotal</span>
-                  <span className="text-white font-bold">${totalPrice.toFixed(2)}</span>
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span className="text-foreground font-bold">${totalPrice.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-sm items-start">
-                  <span className="text-gray-400">Envío</span>
+                  <span className="text-muted-foreground">Envío</span>
                   <div className="text-right">
-                    <span className="text-white font-bold text-xs">Cobro a destino</span>
+                    <span className="text-foreground font-bold text-xs">Cobro a destino</span>
                     <div className="flex items-center justify-end gap-1.5 mt-0.5">
-                      <span className="text-[10px] text-gray-500">MRW · Solo Venezuela</span>
+                      <span className="text-[10px] text-muted-foreground">MRW · Solo Venezuela</span>
                     </div>
                   </div>
                 </div>
-                <Separator className="bg-white/10" />
+                <Separator className="bg-border" />
                 <div className="flex justify-between">
-                  <span className="text-white font-bold text-lg">Total</span>
+                  <span className="text-foreground font-bold text-lg">Total</span>
                   <span className="text-[#E30613] font-black text-xl">${totalPrice.toFixed(2)}</span>
                 </div>
               </div>
 
               <Button
-                className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-black text-base py-6 rounded-none tracking-wider uppercase shadow-lg shadow-[#25D366]/20 transition-all duration-300 hover:scale-[1.02]"
+                className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-black text-base py-6 rounded-none tracking-wider uppercase shadow-lg shadow-[#25D366]/20 transition-all duration-300 hover:scale-[1.02] btn-press"
                 onClick={handleWhatsAppCheckout}
               >
                 <MessageCircle className="h-5 w-5 mr-2" />
@@ -219,14 +219,14 @@ const CartSidebar = function CartSidebar() {
 
               <Button
                 variant="outline"
-                className="w-full border-white/10 text-gray-400 hover:text-white hover:border-white/30 font-montserrat-bold rounded-none"
+                className="w-full border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 font-montserrat-bold rounded-none transition-colors duration-300"
                 onClick={() => setOpen(false)}
               >
                 Seguir Comprando
               </Button>
 
               <button
-                className="w-full text-center text-xs text-gray-600 hover:text-[#E30613] transition-colors"
+                className="w-full text-center text-xs text-muted-foreground hover:text-[#E30613] transition-colors duration-300"
                 onClick={clearCart}
               >
                 Vaciar Carrito

@@ -71,13 +71,13 @@ function FloatingNavBar() {
     <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] sm:w-auto">
       <nav
         className="
+          glass-nav
           flex items-center justify-center gap-1 sm:gap-2
           px-3 sm:px-6 py-2.5 sm:py-3
-          bg-[#1A1A1A]/80
-          backdrop-blur-2xl
-          border border-white/[0.06]
           rounded-[28px]
           shadow-[0_8px_32px_rgba(0,0,0,0.4)]
+          dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)]
+          shadow-[0_8px_32px_rgba(0,0,0,0.08)]
           sm:min-w-[480px]
         "
       >
@@ -102,8 +102,8 @@ function FloatingNavBar() {
                   isCart
                     ? 'bg-[#E30613] text-white shadow-lg shadow-[#E30613]/25 hover:bg-[#ff2d34] hover:shadow-[#E30613]/40 hover:scale-105'
                     : isActive
-                      ? 'bg-white/10 text-white'
-                      : 'text-gray-400 hover:text-white hover:bg-white/5'
+                      ? 'bg-foreground/10 text-foreground'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'
                 }
               `}
             >

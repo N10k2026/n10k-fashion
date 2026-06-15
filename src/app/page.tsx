@@ -19,6 +19,8 @@ import FloatingNavBar from '@/components/n10k/FloatingNavBar';
 import AuthModal from '@/components/n10k/AuthModal';
 import BackToTop from '@/components/n10k/BackToTop';
 import CookieConsent from '@/components/n10k/CookieConsent';
+import SearchModal from '@/components/n10k/SearchModal';
+import ProductCompare from '@/components/n10k/ProductCompare';
 import { Marquee } from '@/components/n10k/TextAnimations';
 import dynamic from 'next/dynamic';
 
@@ -37,7 +39,7 @@ export default function Home() {
   }, [checkSession]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#000000] relative">
+    <div className="min-h-screen flex flex-col bg-background relative">
       {/* Accessibility: Skip Link */}
       <a href="#main-content" className="skip-link">Saltar al contenido principal</a>
 
@@ -73,8 +75,8 @@ export default function Home() {
           {/* Recently Viewed Products */}
           <RecentlyViewedSection />
 
-          {/* Marquee 2: Between New Arrivals and About - BLACK banner */}
-          <section className="py-1.5 sm:py-7 bg-[#000000] border-y border-white/5 relative overflow-hidden">
+          {/* Marquee 2: Between New Arrivals and About - themed banner */}
+          <section className="py-1.5 sm:py-7 bg-background border-y border-border relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-[#E30613]/5 via-transparent to-[#E30613]/5 pointer-events-none" />
             <Marquee
               texts={['N10K', 'ROPA MASCULINA', 'STYLE']}
@@ -104,7 +106,7 @@ export default function Home() {
               />
             </div>
             {/* Red glow gradient overlay spanning both sections */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#000000]/80 via-[#000000]/30 to-[#000000]/60 pointer-events-none z-[1]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/30 to-background/60 pointer-events-none z-[1]" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#E30613]/8 via-transparent to-[#E30613]/8 pointer-events-none z-[1]" />
             <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] bg-[#E30613]/6 rounded-full blur-[200px] pointer-events-none z-[1]" />
 
@@ -131,6 +133,8 @@ export default function Home() {
       <CartSidebar />
       <WishlistSidebar />
       <AuthModal />
+      <SearchModal />
+      <ProductCompare />
     </div>
   );
 }
