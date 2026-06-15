@@ -22,7 +22,6 @@ import ScrollProgress from '@/components/n10k/ScrollProgress';
 import CookieConsent from '@/components/n10k/CookieConsent';
 import SearchModal from '@/components/n10k/SearchModal';
 import WhatsAppButton from '@/components/n10k/WhatsAppButton';
-import InstallBanner from '@/components/n10k/InstallBanner';
 import WishlistSection from '@/components/n10k/WishlistSection';
 import { Marquee } from '@/components/n10k/TextAnimations';
 import ScrollVideoHero from '@/components/n10k/ScrollVideoHero';
@@ -140,9 +139,6 @@ export default function Home() {
 
       {/* WhatsApp floating button */}
       <WhatsAppButton />
-
-      {/* PWA install banner */}
-      <InstallBanner />
 
       {/* Modals */}
       <ProductDetail />
